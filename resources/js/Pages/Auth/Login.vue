@@ -1,0 +1,48 @@
+<script setup>
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import Logo from '@/Components/Logo.vue';
+import Icon from '@/Components/Icon.vue';
+
+const form = useForm({ email: '', password: '', remember: true });
+</script>
+
+<template>
+    <Head title="Connexion" />
+    <div class="grid min-h-screen lg:grid-cols-2">
+        <div class="hidden flex-col justify-between bg-gradient-to-br from-navy-900 to-navy-600 p-12 text-white lg:flex">
+            <Logo light />
+            <div>
+                <h1 class="text-4xl font-extrabold leading-tight">Le marché de gros du Sénégal,<br /><span class="text-gold-500">au bout des doigts.</span></h1>
+                <ul class="mt-6 space-y-3 text-white/85">
+                    <li class="flex items-center gap-2"><Icon name="shield" class="text-gold-500" /> Fournisseurs vérifiés</li>
+                    <li class="flex items-center gap-2"><Icon name="tag" class="text-gold-500" /> Prix dégressifs selon la quantité</li>
+                    <li class="flex items-center gap-2"><Icon name="wallet" class="text-gold-500" /> Wave, Orange Money, Free Money et carte</li>
+                </ul>
+            </div>
+            <p class="text-xs text-white/60">© DEAL TO DEAL · Dakar</p>
+        </div>
+
+        <div class="flex items-center justify-center p-6">
+            <form class="w-full max-w-sm space-y-4" @submit.prevent="form.post('/connexion', { onFinish: () => form.reset('password') })">
+                <div class="lg:hidden"><Logo /></div>
+                <div>
+                    <h2 class="text-2xl font-extrabold">Connexion</h2>
+                    <p class="text-sm text-muted">Pas encore de compte ? <Link href="/inscription" class="font-semibold">Créer un compte</Link></p>
+                </div>
+                <div>
+                    <label class="label" for="email">Adresse e-mail</label>
+                    <input id="email" v-model="form.email" type="email" class="field" autocomplete="username" required autofocus />
+                    <p v-if="form.errors.email" class="error">{{ form.errors.email }}</p>
+                </div>
+                <div>
+                    <label class="label" for="password">Mot de passe</label>
+                    <input id="password" v-model="form.password" type="password" class="field" autocomplete="current-password" required />
+                    <p v-if="form.errors.password" class="error">{{ form.errors.password }}</p>
+                </div>
+                <label class="flex items-center gap-2 text-sm"><input v-model="form.remember" type="checkbox" class="accent-navy-900" /> Rester connecté</label>
+                <button class="btn-primary w-full" :disabled="form.processing">Se connecter</button>
+                <Link href="/" class="block text-center text-xs font-semibold">Continuer sans compte</Link>
+            </form>
+        </div>
+    </div>
+</template>

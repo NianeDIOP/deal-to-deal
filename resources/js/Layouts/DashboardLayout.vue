@@ -1,0 +1,74 @@
+<script setup>
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import Logo from '@/Components/Logo.vue';
+import Icon from '@/Components/Icon.vue';
+import FlashMessages from '@/Components/FlashMessages.vue';
+
+defineProps({ title: { type: String, default: '' } });
+
+const page = usePage();
+const user = computed(() => page.props.auth.user);
+const open = ref(false);
+
+const menus = {
+    fournisseur: [
+        { href: '/fournisseur', label: 'Tableau de bord', icon: 'chart', exact: true },
+        { href: '/fournisseur/produits', label: 'Produits et stock', icon: 'box' },
+        { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
+    ],
+    admin: [
+        { href: '/admin', label: 'Vue d\'ensemble', icon: 'chart', exact: true },
+        { href: '/admin/fournisseurs', label: 'Fournisseurs', icon: 'store' },
+        { href: '/admin/produits', label: 'Modération catalogue', icon: 'box' },
+        { href: '/admin/commandes', label: 'Commandes', icon: 'truck' },
+        { href: '/admin/categories', label: 'Catégories', icon: 'folder' },
+        { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: 'users' },
+    ],
+};
+const items = computed(() => menus[user.value?.role] || []);
+const isActive = (item) => {
+    const url = page.url.split('?')[0];
+    return item.exact ? url === item.href : url.startsWith(item.href);
+};
+</script>
+
+<template>
+    <div class="min-h-screen lg:flex">
+        <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-navy-900 text-white transition lg:static lg:translate-x-0" :class="{ 'translate-x-0': open }">
+            <div class="flex items-center justify-between px-5 py-5">
+                <Logo light href="/" />
+                <button class="text-white lg:hidden" aria-label="Fermer le menu" @click="open = false"><Icon name="x" /></button>
+            </div>
+            <p class="px-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ user?.role === 'admin' ? 'Administration' : 'Espace fournisseur' }}</p>
+            <nav class="space-y-1 px-3">
+                <Link v-for="item in items" :key="item.href" :href="item.href"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold"
+                    :class="isActive(item) ? 'bg-white/10 text-gold-500 hover:text-gold-500' : 'text-white/80 hover:bg-white/5 hover:text-white'">
+                    <Icon :name="item.icon" /> {{ item.label }}
+                </Link>
+            </nav>
+            <div class="absolute inset-x-0 bottom-0 border-t border-white/10 p-4">
+                <p class="truncate text-sm font-bold">{{ user?.company_name || user?.name }}</p>
+                <p class="truncate text-xs text-white/60">{{ user?.email }}</p>
+                <div class="mt-3 flex gap-2">
+                    <Link href="/" class="btn-sm btn border border-white/20 text-white hover:bg-white/10 hover:text-white">Voir le site</Link>
+                    <Link href="/deconnexion" method="post" as="button" class="btn-sm btn border border-white/20 text-white hover:bg-white/10">Déconnexion</Link>
+                </div>
+            </div>
+        </aside>
+        <div v-if="open" class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="open = false" />
+
+        <div class="flex-1 min-w-0">
+            <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white px-4 py-3 lg:px-8">
+                <button class="text-navy-900 lg:hidden" aria-label="Ouvrir le menu" @click="open = true"><Icon name="menu" /></button>
+                <h1 class="text-lg font-extrabold text-ink">{{ title }}</h1>
+                <div class="ml-auto"><slot name="actions" /></div>
+            </header>
+            <main class="px-4 py-6 lg:px-8">
+                <FlashMessages />
+                <slot />
+            </main>
+        </div>
+    </div>
+</template>

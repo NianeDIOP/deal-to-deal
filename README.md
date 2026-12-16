@@ -1,0 +1,167 @@
+# DEAL TO DEAL
+
+Place de marché B2B qui relie les fournisseurs et les commerçants du Sénégal
+(vêtements, chaussures, électronique). Code de la **phase 1** : Laravel 12 côté
+serveur, Vue.js 3 côté interface (avec Inertia.js), style Tailwind CSS aux
+couleurs des maquettes (marine et or, police Montserrat).
+
+## Ce que contient la phase 1
+
+- **Comptes et rôles** : acheteur, fournisseur, administrateur. Connexion,
+  inscription (acheteur ou fournisseur), chaque rôle arrive dans son espace.
+- **Catalogue** : catégories Vêtements, Chaussures, Électronique et leurs
+  sous-catégories, recherche, filtres (catégorie, fournisseur, prix), tri,
+  fiche produit avec **prix dégressifs** selon la quantité et commande minimum.
+- **Panier** : regroupé par fournisseur, vérification du minimum et du stock,
+  livraison offerte dès 300 000 FCFA par fournisseur (2 000 FCFA sinon).
+- **Commandes** : un panier avec plusieurs fournisseurs crée une commande par
+  fournisseur. Le stock est réservé à la commande et rendu en cas d'annulation.
+  Suivi : en attente, confirmée, expédiée, livrée (ou annulée).
+- **Espace fournisseur** : tableau de bord, produits et stock (ajout avec photo
+  et paliers de prix), commandes reçues et mise à jour de leur statut.
+- **Administration** : vue d'ensemble, validation des fournisseurs, modération
+  du catalogue (publier, refuser, mettre à la une), commandes, catégories,
+  utilisateurs (désactiver un compte).
+- **Paiement** : l'acheteur choisit Wave, Orange Money, Free Money ou carte,
+  mais **aucun paiement réel n'est encore branché** (étape suivante, via
+  PayDunya ou PayTech). Le paiement à la livraison est prévu plus tard.
+- **Données de démonstration** et **tests automatiques**.
+
+## Ce qu'il faut sur le PC (Windows avec XAMPP)
+
+| Outil | Version | Remarque |
+| --- | --- | --- |
+| XAMPP | avec **PHP 8.2 ou plus** | fournit PHP et MySQL (MariaDB) |
+| Composer | 2.x | https://getcomposer.org/download/ |
+| Node.js | **22 LTS** (au moins 20.19) | https://nodejs.org/ |
+| Git | 2.x | https://git-scm.com/download/win |
+
+Vérifier dans un terminal (PowerShell ou Git Bash) :
+
+```bash
+php -v
+composer -V
+node -v
+npm -v
+```
+
+Si `php` n'est pas reconnu, ajoutez `C:\xampp\php` au PATH de Windows.
+
+Dans `C:\xampp\php\php.ini`, ces lignes doivent être actives (sans `;` devant) :
+`extension=fileinfo`, `extension=mbstring`, `extension=openssl`,
+`extension=pdo_mysql`, `extension=zip`.
+
+## Installation (la première fois)
+
+1. Démarrer **MySQL** dans le panneau XAMPP.
+2. Ouvrir http://localhost/phpmyadmin et créer une base nommée
+   `deal_to_deal`, interclassement `utf8mb4_unicode_ci`.
+3. Dans un terminal, aller dans le dossier du projet :
+
+```bash
+cd "C:\xampp\htdocs\deal to deal\deal-to-deal"
+git pull origin main
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan storage:link
+php artisan migrate --seed
+npm install
+```
+
+(Sous Git Bash, remplacez `copy` par `cp`.)
+
+Le fichier `.env` est déjà réglé pour XAMPP : base `deal_to_deal`,
+utilisateur `root`, sans mot de passe. Modifiez `DB_PASSWORD` si votre MySQL
+en a un.
+
+## Lancer le site en local
+
+Ouvrir **deux terminaux** dans le dossier du projet :
+
+```bash
+# Terminal 1 : le serveur Laravel
+php artisan serve
+```
+
+```bash
+# Terminal 2 : l'interface Vue.js (rechargement automatique)
+npm run dev
+```
+
+Puis ouvrir **http://localhost:8000**.
+
+Pour tout lancer dans un seul terminal : `composer run dev`.
+
+### Comptes de démonstration
+
+Mot de passe pour tous : `password`
+
+| Rôle | E-mail |
+| --- | --- |
+| Administrateur | admin@dealtodeal.test |
+| Acheteur (Boutique Awa Mode) | acheteur@dealtodeal.test |
+| Fournisseur vérifié (Ets Ndiaye Textile) | fournisseur@dealtodeal.test |
+| Fournisseur vérifié (Touba Chaussures Gros) | chaussures@dealtodeal.test |
+| Fournisseur vérifié (Colobane Électro) | electro@dealtodeal.test |
+| Fournisseur en attente de validation | nouveau@dealtodeal.test |
+
+Les noms, boutiques et prix sont fictifs. Ces comptes ne doivent jamais être
+créés en production.
+
+## Récupérer les mises à jour
+
+Quand du nouveau code est envoyé sur GitHub :
+
+```bash
+cd "C:\xampp\htdocs\deal to deal\deal-to-deal"
+git pull origin main
+composer install
+npm install
+php artisan migrate
+```
+
+Pour repartir d'une base propre avec les données de démonstration :
+`php artisan migrate:fresh --seed` (efface toutes les données locales).
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Les tests utilisent une base SQLite en mémoire : ils ne touchent pas à la base
+MySQL.
+
+## Organisation du code
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/Models` | User, Shop (boutique), Category, Product, ProductPriceTier, CartItem, Order, OrderItem |
+| `app/Enums` | rôles, statuts des boutiques, produits, commandes et paiements, moyens de paiement |
+| `app/Http/Controllers` | pages publiques, `Buyer/` (panier, commande), `Supplier/`, `Admin/`, `Auth/` |
+| `app/Support/Cart.php` | calcul du panier (paliers de prix, livraison, contrôles) |
+| `config/marketplace.php` | frais de livraison, seuil de livraison offerte, taux de commission |
+| `database/migrations` | structure de la base |
+| `database/seeders` | catégories et données de démonstration |
+| `resources/js/Pages` | écrans Vue.js (acheteur, `Supplier/`, `Admin/`, `Auth/`) |
+| `resources/js/Layouts` | gabarit boutique et gabarit des espaces pro |
+| `resources/css/app.css` | charte graphique (couleurs, police, composants) |
+| `routes/web.php` | toutes les adresses du site, en français |
+
+## Prochaines étapes prévues
+
+- Paiement réel Wave, Orange Money, Free Money et carte (PayDunya ou PayTech),
+  reversement au fournisseur après réception.
+- Demandes de devis, messagerie acheteur et fournisseur, avis après livraison.
+- Notifications SMS et WhatsApp, version mobile installable (PWA).
+- Mise en ligne sur OVHcloud avec Cloudflare.
+
+Le taux de commission (5 %) et les frais de livraison sont des exemples à
+confirmer avec le client ; ils se règlent dans `config/marketplace.php` ou le
+fichier `.env`.
+
+## Licences
+
+La police Montserrat (`public/fonts`) est sous licence SIL Open Font License,
+voir `public/fonts/OFL-Montserrat.txt`.
