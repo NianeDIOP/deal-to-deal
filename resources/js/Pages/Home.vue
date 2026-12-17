@@ -8,6 +8,7 @@ import ShopCard from '@/Components/ShopCard.vue';
 import Countdown from '@/Components/Countdown.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
+import Stars from '@/Components/Stars.vue';
 import CategoryIcon from '@/Components/CategoryIcon.vue';
 import { fcfa, formatNumber, plural, timeAgo } from '@/utils';
 
@@ -123,6 +124,7 @@ function startQuote() {
                                 <Link href="/demandes-de-devis" class="btn btn-sm border border-line bg-white px-1 text-ink hover:bg-navy-50 hover:text-ink">Mes devis</Link>
                             </div>
                             <Link v-else :href="isSupplier ? '/fournisseur' : '/admin'" class="btn-primary btn-sm mt-3 w-full">Ouvrir mon espace</Link>
+                            <Link v-if="account?.to_review" :href="`/mes-commandes/${account.to_review.id}#avis`" class="mt-3 flex items-center gap-2 rounded-lg bg-gold-100 p-2.5 text-xs font-bold text-ink hover:text-ink"><Icon name="star" :size="16" class="shrink-0 text-amber-700" /> <span class="flex-1">Votre commande est arrivée : notez-la</span> ›</Link>
                             <div v-if="account?.order" class="mt-3 border-t border-line pt-3">
                                 <div class="flex justify-between text-xs"><span class="text-muted">Commande en cours</span><Link :href="`/mes-commandes/${account.order.id}`" class="font-bold">Suivre ›</Link></div>
                                 <div class="mt-2 flex items-center gap-3">
@@ -164,6 +166,7 @@ function startQuote() {
                             <p class="line-clamp-2 min-h-10 text-[13px] font-semibold leading-5 group-hover:text-navy-600">{{ p.name }}</p>
                             <p class="font-extrabold text-red-700">{{ formatNumber(p.price) }} <span class="text-[11px]">FCFA</span> <s class="whitespace-nowrap text-[11px] font-medium text-muted">{{ fcfa(p.original_price) }}</s></p>
                             <p class="text-xs text-muted">Reste {{ formatNumber(p.best_stock) }} {{ plural(p.unit) }}</p>
+                            <Stars :rating="p.rating" :count="p.reviews_count" />
                         </div>
                     </Link>
                 </div>

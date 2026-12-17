@@ -18,6 +18,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Quote;
 use App\Models\QuoteRequest;
+use App\Models\Review;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\Cart;
@@ -281,6 +282,43 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // Commandes livrées et notées par une troisième boutique, pour montrer des avis.
+        $buyer3 = User::updateOrCreate(['email' => 'acheteur3@dealtodeal.test'], [
+            'name' => 'Ndeye Fatou Seck',
+            'company_name' => 'Seck Boutique',
+            'password' => 'password',
+            'role' => Role::Buyer,
+            'phone' => '77 000 00 03',
+            'city' => 'Thiès',
+        ]);
+        if (! Order::where('buyer_id', $buyer3->id)->exists()) {
+            foreach ([
+                ['textile', 't-shirt-100-coton', 100, 5, 'Commande de 100 pièces reçue complète et à l\'heure. Coutures solides, couleurs fidèles.', 'Merci beaucoup, à bientôt pour le réassort.', 20],
+                ['textile2', 't-shirt-100-coton', 48, 4, 'Bonne qualité pour le prix. Un jour de retard sur la livraison.', null, 12],
+                ['textile', 'polo-pique', 30, 5, 'Mes clients les adorent, la broderie tient au lavage.', null, 9],
+                ['textile2', 'tissu-wax', 40, 5, 'Motifs variés, tissu épais.', null, 16],
+                ['chaussures', 'baskets-toile', 24, 3, 'Deux paires avec un défaut de colle, remplacées ensuite.', 'Désolé pour ce défaut, le lot a été contrôlé depuis.', 7],
+                ['electro2', 'batterie-externe', 50, 4, null, null, 5],
+                ['electro2', 'ecouteurs-sans-fil', 60, 5, 'Bon son, emballage soigné.', null, 3],
+            ] as [$shopKey, $slug, $quantity, $rating, $comment, $reply, $days]) {
+                $slug = Product::where('slug', 'like', "{$slug}%")->value('slug');
+                $order = $this->demoOrder($buyer3, $suppliers[$shopKey], $slug, $quantity, OrderStatus::Delivered, PaymentMethod::Wave);
+                $at = now()->subDays($days);
+                $order->forceFill(['created_at' => $at->copy()->subDays(4), 'confirmed_at' => $at->copy()->subDays(3), 'shipped_at' => $at->copy()->subDays(2), 'delivered_at' => $at])->save();
+                $item = $order->items()->first();
+                Review::make([
+                    'order_item_id' => $item->id,
+                    'buyer_id' => $buyer3->id,
+                    'shop_id' => $order->shop_id,
+                    'product_id' => $item->product_id,
+                    'rating' => $rating,
+                    'comment' => $comment,
+                    'reply' => $reply,
+                    'replied_at' => $reply ? $at : null,
+                ])->forceFill(['created_at' => $at])->save();
+            }
+        }
+
         if (! Conversation::where('buyer_id', $buyer->id)->exists()) {
             $demand = QuoteRequest::where('buyer_id', $buyer->id)->oldest('id')->first();
             $this->conversation($buyer, $suppliers['textile'], [
@@ -358,7 +396,7 @@ class DemoSeeder extends Seeder
         ]);
     }
 
-    private function demoOrder(User $buyer, Shop $shop, string $productSlug, int $quantity, OrderStatus $status, PaymentMethod $method): void
+    private function demoOrder(User $buyer, Shop $shop, string $productSlug, int $quantity, OrderStatus $status, PaymentMethod $method): Order
     {
         $product = Product::where('slug', $productSlug)->firstOrFail();
         $offer = Offer::with('priceTiers')->where('product_id', $product->id)->where('shop_id', $shop->id)->firstOrFail();
@@ -401,5 +439,7 @@ class DemoSeeder extends Seeder
                 break;
             }
         }
+
+        return $order;
     }
 }

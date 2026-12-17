@@ -37,6 +37,9 @@ class HandleInertiaRequests extends Middleware
             'quotesToAnswer' => fn () => $user && $user->isSupplier() && $user->shop
                 ? \App\Http\Controllers\Supplier\QuoteRequestController::pendingCount($user->shop)
                 : 0,
+            'reviewsToAnswer' => fn () => $user && $user->isSupplier() && $user->shop
+                ? \App\Http\Controllers\Supplier\ReviewController::unansweredCount($user->shop)
+                : 0,
             'unreadMessages' => fn () => $user && ($user->isBuyer() || $user->isSupplier()) ? \App\Models\Conversation::unreadFor($user) : 0,
             'menuCategories' => fn () => Category::roots()->active()
                 ->get(['id', 'name', 'slug', 'icon']),

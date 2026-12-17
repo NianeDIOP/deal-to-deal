@@ -11,6 +11,7 @@ use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\QuoteRequest;
+use App\Models\Review;
 use App\Models\Shop;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -572,17 +573,74 @@ class MarketplaceTest extends TestCase
         $this->assertStringNotContainsString('gmail', Order::latest('id')->first()->note);
     }
 
+    public function test_buyer_confirms_reception_then_reviews(): void
+    {
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $order = $buyer->orders()->where('status', OrderStatus::Shipped)->firstOrFail();
+        $item = $order->items()->sole();
+        $review = ['item_id' => $item->id, 'rating' => 4, 'comment' => 'Bonne qualité. Mon numéro : 77 123 45 67'];
+
+        // Pas d'avis avant la livraison, ni sur la commande d'un autre.
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/avis", $review)->assertStatus(422);
+        $this->actingAs($this->user('acheteur2@dealtodeal.test'))->post("/mes-commandes/{$order->id}/recue")->assertNotFound();
+
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/recue")->assertSessionHas('success');
+        $this->assertSame(OrderStatus::Delivered, $order->fresh()->status);
+        $this->assertNotNull($order->fresh()->delivered_at);
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/recue")->assertSessionHas('error'); // une seule fois
+
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/avis", ['item_id' => $item->id, 'rating' => 6])->assertSessionHasErrors('rating');
+        $foreign = Order::where('buyer_id', '!=', $buyer->id)->first()->items->first();
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/avis", [...$review, 'item_id' => $foreign->id])->assertSessionHasErrors('item_id');
+
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/avis", $review)->assertSessionHasNoErrors();
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/avis", [...$review, 'rating' => 2])->assertSessionHasNoErrors();
+        $saved = Review::where('order_item_id', $item->id)->sole(); // modifié, pas doublé
+        $this->assertSame(2, $saved->rating);
+        $this->assertStringNotContainsString('123', $saved->comment);
+
+        // Le fournisseur répond une fois ; l'avis est alors figé.
+        $supplier = $order->shop->owner;
+        $this->actingAs($this->user('electro@dealtodeal.test'))->post("/fournisseur/avis/{$saved->id}/reponse", ['reply' => 'x'])->assertNotFound();
+        $this->actingAs($supplier)->post("/fournisseur/avis/{$saved->id}/reponse", ['reply' => 'Désolé, écrivez à moi@gmail.com'])->assertSessionHasNoErrors();
+        $this->assertStringNotContainsString('gmail', $saved->fresh()->reply);
+        $this->actingAs($supplier)->post("/fournisseur/avis/{$saved->id}/reponse", ['reply' => 'Encore'])->assertStatus(422);
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/avis", $review)->assertStatus(422);
+    }
+
+    public function test_ratings_stay_anonymous_and_ignore_hidden_reviews(): void
+    {
+        $url = '/produits/t-shirt-100-coton-col-rond-180-g-6-coloris-s-a-xxl';
+        $author = $this->user('acheteur3@dealtodeal.test');
+
+        $response = $this->get($url)->assertInertia(fn (Assert $page) => $page
+            ->where('product.rating', 4.5)->where('product.reviews_count', 2)->has('reviews.items', 2)
+            ->where('reviews.distribution.0.count', 1)->where('reviews.items.0.author', 'Commerçant vérifié'));
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        $supplierPage = $this->actingAs($this->user('fournisseur@dealtodeal.test'))->get('/fournisseur/avis')->assertOk();
+        $props .= json_encode($supplierPage->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        foreach ([$author->name, $author->email, $author->phone, $author->company_name] as $secret) {
+            $this->assertStringNotContainsString($secret, $props);
+        }
+
+        $bad = Review::where('rating', 4)->whereHas('product', fn ($q) => $q->where('slug', 'like', 't-shirt%'))->sole();
+        $this->actingAs($author)->patch("/admin/avis/{$bad->id}", ['is_hidden' => true])->assertForbidden();
+        $this->actingAs($this->user('admin@dealtodeal.test'))->patch("/admin/avis/{$bad->id}", ['is_hidden' => true]);
+        $this->get($url)->assertInertia(fn (Assert $page) => $page
+            ->where('product.rating', fn ($rating) => (float) $rating === 5.0)->where('product.reviews_count', 1)->has('reviews.items', 1));
+    }
+
     public function test_every_space_page_renders(): void
     {
         $admin = $this->user('admin@dealtodeal.test');
-        foreach (['/admin', '/admin/fournisseurs', '/admin/produits', '/admin/commandes', '/admin/utilisateurs', '/admin/categories'] as $url) {
+        foreach (['/admin', '/admin/fournisseurs', '/admin/produits', '/admin/commandes', '/admin/utilisateurs', '/admin/categories', '/admin/avis', '/admin/avis?filtre=negatifs'] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
 
         $supplier = $this->user('fournisseur@dealtodeal.test');
         $offer = $supplier->shop->offers()->first();
         $order = $supplier->shop->orders()->first();
-        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis', '/fournisseur/messages'] as $url) {
+        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis', '/fournisseur/messages', '/fournisseur/avis', '/fournisseur/avis?filtre=sans-reponse'] as $url) {
             $this->actingAs($supplier)->get($url)->assertOk();
         }
 

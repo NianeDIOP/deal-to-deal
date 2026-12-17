@@ -51,6 +51,10 @@ class OrderPresenter
             'shop' => $order->relationLoaded('shop') ? $order->shop?->only(['id', 'name', 'city']) : null,
             'buyer' => $buyer,
             'created_at' => $order->created_at?->toIso8601String(),
+            // Articles livrés que l'acheteur n'a pas encore notés.
+            'to_review' => $viewer === self::FOR_BUYER && $order->status === OrderStatus::Delivered && $order->relationLoaded('items')
+                ? $order->items->filter(fn ($item) => $item->review === null)->count()
+                : 0,
         ];
     }
 
@@ -66,6 +70,7 @@ class OrderPresenter
                 self::FOR_BUYER => "/messages/{$order->shop->slug}?commande={$order->id}",
                 default => null,
             },
+            'can_confirm_reception' => $viewer === self::FOR_BUYER && $order->status === OrderStatus::Shipped,
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
             'delivery' => $deliveryMasked
@@ -89,6 +94,9 @@ class OrderPresenter
                 'unit_price' => $item->unit_price,
                 'quantity' => $item->quantity,
                 'line_total' => $item->line_total,
+                'review' => $item->review && ($viewer !== self::FOR_SUPPLIER || ! $item->review->is_hidden)
+                    ? $item->review->only(['rating', 'comment', 'reply'])
+                    : null,
             ])->values(),
         ];
     }

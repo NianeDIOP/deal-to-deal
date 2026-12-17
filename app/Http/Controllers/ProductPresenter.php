@@ -38,6 +38,7 @@ class ProductPresenter
             'stock' => (int) $offers->sum('stock'),
             'sold_count' => (int) $offers->sum('sold_count'),
             'offers_count' => $offers->count(),
+            ...$product->ratingSummary(),
             'category' => $product->category?->only(['id', 'name', 'icon']),
             'shop' => $single?->shop?->only(['id', 'name', 'slug', 'city']),
         ];
@@ -66,6 +67,7 @@ class ProductPresenter
             'shop' => [
                 ...$offer->shop->only(['id', 'name', 'slug', 'city']),
                 'verified_at' => $offer->shop->verified_at?->toDateString(),
+                ...$offer->shop->ratingSummary(),
             ],
         ];
     }

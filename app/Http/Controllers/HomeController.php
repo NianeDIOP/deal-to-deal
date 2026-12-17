@@ -96,7 +96,11 @@ class HomeController extends Controller
         $item = $order?->items->first();
         $steps = [OrderStatus::Pending->value => 25, OrderStatus::Confirmed->value => 50, OrderStatus::Shipped->value => 75];
 
+        $toReview = $buyer->orders()->where('status', OrderStatus::Delivered)
+            ->whereHas('items', fn ($q) => $q->doesntHave('review'))->latest('delivered_at')->first(['id', 'reference']);
+
         return [
+            'to_review' => $toReview?->only(['id', 'reference']),
             'since' => $buyer->created_at?->year,
             'order' => $order ? [
                 'id' => $order->id,

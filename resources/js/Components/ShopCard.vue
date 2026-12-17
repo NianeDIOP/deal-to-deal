@@ -21,7 +21,8 @@ const initials = props.shop.name.split(/\s+/).filter((w) => w.length > 2).slice(
             </div>
         </div>
         <div class="grid grid-cols-3 gap-2 rounded-lg bg-[#F7F8FA] p-3 text-[11px] text-muted">
-            <p><span class="block text-sm font-extrabold text-ink">{{ formatNumber(shop.products_count) }}</span>produit{{ shop.products_count > 1 ? 's' : '' }}</p>
+            <p v-if="shop.rating"><span class="block text-sm font-extrabold text-ink">{{ String(shop.rating.toFixed(1)).replace('.', ',') }} / 5</span>{{ shop.reviews_count }} avis</p>
+            <p v-else><span class="block text-sm font-extrabold text-ink">{{ formatNumber(shop.products_count) }}</span>produit{{ shop.products_count > 1 ? 's' : '' }}</p>
             <p><span class="block text-sm font-extrabold text-ink">{{ shop.fastest_days === null ? '—' : shop.fastest_days <= 1 ? '24 h' : `${shop.fastest_days} j` }}</span>livraison dès</p>
             <p><span class="block text-sm font-extrabold text-ink">{{ shop.city }}</span><template v-if="shop.verified_year">vérifié en {{ shop.verified_year }}</template></p>
         </div>

@@ -1,10 +1,20 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import ShopLayout from '@/Layouts/ShopLayout.vue';
 import OrderDetail from '@/Components/OrderDetail.vue';
 import Icon from '@/Components/Icon.vue';
+import ProductImage from '@/Components/ProductImage.vue';
+import ReviewForm from '@/Components/ReviewForm.vue';
 
-defineProps({ order: Object });
+const props = defineProps({ order: Object });
+
+const asking = ref(false);
+const sending = ref(false);
+function confirmReception() {
+    sending.value = true;
+    router.post(`/mes-commandes/${props.order.id}/recue`, {}, { preserveScroll: true, onFinish: () => (sending.value = false) });
+}
 </script>
 
 <template>
@@ -12,6 +22,22 @@ defineProps({ order: Object });
     <ShopLayout>
         <div class="mx-auto max-w-5xl space-y-4 px-4">
             <Link href="/mes-commandes" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Mes commandes</Link>
+            <section v-if="order.can_confirm_reception" class="card flex flex-wrap items-center gap-4 border-2 border-gold-500 p-5">
+                <Icon name="truck" :size="32" class="shrink-0 text-navy-800" />
+                <div class="min-w-48 flex-1"><p class="font-extrabold">Votre commande est en route</p><p class="text-sm text-muted">{{ asking ? 'Avez-vous bien reçu et vérifié tous les articles ?' : 'Quand elle arrive, vérifiez-la puis confirmez.' }}</p></div>
+                <button v-if="!asking" type="button" class="btn-gold" @click="asking = true"><Icon name="check" /> J'ai reçu ma commande</button>
+                <div v-else class="flex gap-2"><button type="button" class="btn-gold" :disabled="sending" @click="confirmReception">Oui, tout est là</button><button type="button" class="btn-outline" @click="asking = false">Pas encore</button></div>
+            </section>
+
+            <section v-if="order.status === 'livree'" id="avis" class="card scroll-mt-40 p-5">
+                <h2 class="font-extrabold">{{ order.to_review ? 'Votre avis' : 'Vos avis' }}</h2>
+                <p class="text-sm text-muted">Notez ce que vous avez reçu : vous aidez les autres commerçants à bien choisir.</p>
+                <div v-for="item in order.items" :key="item.id" class="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row">
+                    <div class="flex items-center gap-3 sm:w-64 sm:shrink-0 sm:items-start"><ProductImage :src="item.image_url" :icon="item.icon" class="h-14 w-14 shrink-0" /><p class="text-sm font-semibold">{{ item.product_name }}</p></div>
+                    <ReviewForm class="flex-1" :order-id="order.id" :item="item" />
+                </div>
+            </section>
+
             <OrderDetail :order="order" />
         </div>
     </ShopLayout>

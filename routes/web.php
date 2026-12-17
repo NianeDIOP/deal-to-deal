@@ -49,6 +49,8 @@ Route::middleware(['auth', 'role:acheteur'])->group(function () {
 
     Route::get('/mes-commandes', [Buyer\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mes-commandes/{order}', [Buyer\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/mes-commandes/{order}/recue', [Buyer\ReviewController::class, 'received'])->name('orders.received');
+    Route::post('/mes-commandes/{order}/avis', [Buyer\ReviewController::class, 'store'])->name('orders.review');
 });
 
 // Espace fournisseur
@@ -64,6 +66,8 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('/messages/{buyer}', [MessageController::class, 'showForSupplier'])->name('messages.show');
     Route::post('/messages/{buyer}', [MessageController::class, 'storeForSupplier'])->middleware('throttle:30,1')->name('messages.store');
+    Route::get('/avis', [Supplier\ReviewController::class, 'index'])->name('reviews.index');
+    Route::post('/avis/{review}/reponse', [Supplier\ReviewController::class, 'reply'])->name('reviews.reply');
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Supplier\OrderController::class, 'update'])->name('orders.update');
@@ -77,6 +81,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/produits', [Admin\ProductController::class, 'index'])->name('products.index');
     Route::patch('/produits/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
     Route::get('/commandes', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/avis', [Admin\ReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('/avis/{review}', [Admin\ReviewController::class, 'update'])->name('reviews.update');
     Route::get('/utilisateurs', [Admin\UserController::class, 'index'])->name('users.index');
     Route::patch('/utilisateurs/{user}', [Admin\UserController::class, 'update'])->name('users.update');
     Route::get('/categories', [Admin\CategoryController::class, 'index'])->name('categories.index');

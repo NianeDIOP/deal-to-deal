@@ -33,6 +33,7 @@ const paths = {
     chevron: 'M9 6l6 6-6 6',
     percent: 'M19 5 5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
     message: 'M4 5h16v11H9l-5 4z',
+    star: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z',
     home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 };

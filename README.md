@@ -22,6 +22,10 @@ couleurs des maquettes (marine et or, police Montserrat).
   Téléphones, e-mails et liens sont masqués (`app/Support/ContactFilter.php`),
   aussi dans les devis, notes et fiches produit ; l'administration voit les
   récidives dans Utilisateurs.
+- **Avis après livraison** : une note et un commentaire par article livré. Le
+  fournisseur peut répondre, l'administration masquer. L'acheteur reste
+  anonyme (« Commerçant vérifié » et sa ville). L'acheteur confirme lui-même
+  la réception avec « J'ai reçu ma commande ».
 - **Promotions** : un fournisseur fixe une remise en % et une date de fin ;
   elle s'applique à tous ses paliers et alimente les « Offres du jour ».
 - **Accueil** d'après la maquette AO02, uniquement avec des données réelles.
@@ -118,6 +122,7 @@ Mot de passe pour tous : `password`
 | Administrateur | admin@dealtodeal.test |
 | Acheteur (Boutique Awa Mode) | acheteur@dealtodeal.test |
 | Acheteur (Keur Serigne Shop) | acheteur2@dealtodeal.test |
+| Acheteur (Seck Boutique, a laissé des avis) | acheteur3@dealtodeal.test |
 | Fournisseur vérifié (Ets Ndiaye Textile) | fournisseur@dealtodeal.test |
 | Fournisseur vérifié (Touba Chaussures Gros) | chaussures@dealtodeal.test |
 | Fournisseur vérifié (Colobane Électro) | electro@dealtodeal.test |
@@ -172,7 +177,7 @@ MySQL.
 
 - Paiement réel Wave, Orange Money, Free Money et carte (PayDunya ou PayTech),
   reversement au fournisseur après réception.
-- Avis après livraison, messages vocaux et photos dans la messagerie.
+- Messages vocaux et photos dans la messagerie.
 - Notifications SMS et WhatsApp, version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.
 

@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProductImage from './ProductImage.vue';
 import Icon from './Icon.vue';
+import Stars from './Stars.vue';
 import { deliveryDate, fcfa, formatNumber, plural } from '@/utils';
 
 const props = defineProps({ product: { type: Object, required: true } });
@@ -31,6 +32,7 @@ const badge = computed(() => {
                 <s v-if="product.original_price" class="block whitespace-nowrap text-[11px] font-medium text-muted">{{ fcfa(product.original_price) }}</s>
             </p>
             <p class="text-xs text-muted">Min. {{ formatNumber(product.min_quantity) }} {{ plural(product.unit) }}<span v-if="product.sold_count"> · {{ formatNumber(product.sold_count) }} vendus</span></p>
+            <Stars :rating="product.rating" :count="product.reviews_count" />
             <p class="mt-auto flex items-start gap-1 pt-0.5 text-xs font-semibold" :class="product.offers_count > 1 ? 'text-navy-600' : 'text-ink/80'">
                 <template v-if="product.offers_count > 1"><Icon name="store" :size="14" class="shrink-0" /> {{ product.offers_count }} fournisseurs comparés</template>
                 <template v-else-if="product.shop"><Icon name="shield" :size="14" class="shrink-0 text-emerald-700" /> {{ product.shop.name }}</template>

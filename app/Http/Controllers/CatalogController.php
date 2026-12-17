@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\Shop;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -75,12 +76,12 @@ class CatalogController extends Controller
 
     public function show(Request $request, string $slug): Response
     {
-        $product = Product::visible()
+        $product = Product::visible()->withRating()
             ->where('slug', $slug)
             ->with([
                 'category.parent',
                 'sellingOffers.priceTiers',
-                'sellingOffers.shop',
+                'sellingOffers.shop' => fn ($q) => $q->withRating(),
             ])
             ->firstOrFail();
 
@@ -114,6 +115,11 @@ class CatalogController extends Controller
                 ->sortBy(fn (Offer $o) => [$o->discounted($o->price), $o->delivery_days])
                 ->map(fn (Offer $o) => ProductPresenter::offer($o))->values(),
             'similar' => ProductPresenter::cards($similar),
+            'reviews' => [
+                'items' => $product->publishedReviews()->with(['buyer:id,city', 'shop:id,name', 'item'])->latest()->take(30)->get()
+                    ->map(fn (Review $r) => ReviewPresenter::review($r)),
+                'distribution' => ReviewPresenter::distribution($product->publishedReviews()),
+            ],
             'supplierOffer' => $user?->isSupplier() ? ['has_offer' => (bool) $myOfferId, 'offer_id' => $myOfferId] : null,
         ]);
     }

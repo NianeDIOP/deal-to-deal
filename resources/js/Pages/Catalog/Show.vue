@@ -6,16 +6,21 @@ import ProductCard from '@/Components/ProductCard.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
 import Icon from '@/Components/Icon.vue';
+import Stars from '@/Components/Stars.vue';
+import RatingSummary from '@/Components/RatingSummary.vue';
 import { fcfa, formatDate, formatNumber, plural, unitPriceFor } from '@/utils';
 
-const props = defineProps({ product: Object, offers: Array, similar: Array, supplierOffer: Object });
+const props = defineProps({ product: Object, offers: Array, similar: Array, reviews: Object, supplierOffer: Object });
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 
-// Tri des offres : la moins chère (par défaut) ou la plus rapide à livrer.
+const shownReviews = ref(5);
+
+// Tri des offres : la moins chère (par défaut), la plus rapide ou le fournisseur le mieux noté.
 const sort = ref('prix');
 const sortedOffers = computed(() => {
     const list = [...props.offers];
+    if (sort.value === 'note') list.sort((a, b) => (b.shop.rating || 0) - (a.shop.rating || 0) || a.price - b.price);
     if (sort.value === 'delai') list.sort((a, b) => a.delivery_days - b.delivery_days || a.price - b.price);
     return list;
 });
@@ -56,6 +61,7 @@ function addToCart() {
                 <div class="space-y-5">
                     <div>
                         <h1 class="text-2xl font-extrabold leading-tight">{{ product.name }}</h1>
+                        <a v-if="product.rating" href="#avis" class="mt-1 inline-block text-ink"><Stars :rating="product.rating" :count="product.reviews_count" :size="15" /></a>
                         <p class="mt-1 text-xs text-muted">
                             {{ product.offers_count }} {{ product.offers_count > 1 ? 'fournisseurs proposent' : 'fournisseur propose' }} ce produit
                             · {{ formatNumber(product.sold_count) }} {{ plural(product.unit) }} vendus
@@ -116,7 +122,8 @@ function addToCart() {
                             <p class="font-extrabold">Comparer les offres <span class="text-xs font-semibold text-muted">({{ offers.length }})</span></p>
                             <div v-if="offers.length > 1" class="flex rounded-lg border border-line text-xs font-semibold">
                                 <button type="button" class="rounded-l-lg px-2 py-1" :class="sort === 'prix' ? 'bg-navy-900 text-white' : ''" @click="sort = 'prix'">Prix</button>
-                                <button type="button" class="rounded-r-lg px-2 py-1" :class="sort === 'delai' ? 'bg-navy-900 text-white' : ''" @click="sort = 'delai'">Délai</button>
+                                <button type="button" class="px-2 py-1" :class="sort === 'delai' ? 'bg-navy-900 text-white' : ''" @click="sort = 'delai'">Délai</button>
+                                <button type="button" class="rounded-r-lg px-2 py-1" :class="sort === 'note' ? 'bg-navy-900 text-white' : ''" @click="sort = 'note'">Note</button>
                             </div>
                         </div>
                         <ul>
@@ -132,6 +139,7 @@ function addToCart() {
                                             <span v-if="offer.id === cheapestId && offers.length > 1" class="rounded bg-gold-100 px-1.5 text-[10px] font-bold text-navy-900">Meilleur prix</span>
                                             <span v-if="offer.id === fastestId && offers.length > 1 && fastestId !== cheapestId" class="rounded bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700">Plus rapide</span>
                                         </span>
+                                        <Stars :rating="offer.shop.rating" :count="offer.shop.reviews_count" />
                                         <span class="block text-xs text-muted">{{ offer.shop.city }} · vérifié<template v-if="offer.shop.verified_at"> depuis {{ formatDate(offer.shop.verified_at) }}</template></span>
                                         <span class="mt-1 block text-xs text-muted">Min. {{ formatNumber(offer.min_quantity) }} · {{ delay(offer.delivery_days) }}</span>
                                     </span>
@@ -154,6 +162,24 @@ function addToCart() {
             <section class="card p-5">
                 <h2 class="mb-2 font-extrabold">Description</h2>
                 <p class="whitespace-pre-line text-sm text-ink/80">{{ product.description || 'Pas encore de description.' }}</p>
+            </section>
+
+            <section id="avis" class="card scroll-mt-40 space-y-5 p-5">
+                <h2 class="font-extrabold">Avis des acheteurs</h2>
+                <template v-if="product.reviews_count">
+                    <RatingSummary :rating="product.rating" :count="product.reviews_count" :distribution="reviews.distribution" />
+                    <article v-for="r in reviews.items.slice(0, shownReviews)" :key="r.id" class="border-t border-line pt-4 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="font-bold">{{ r.author }}<span v-if="r.city" class="font-normal text-muted"> · {{ r.city }}</span></p>
+                            <Stars :rating="r.rating" :size="15" :show-value="false" />
+                        </div>
+                        <p class="text-xs text-muted">{{ formatDate(r.created_at) }} · {{ formatNumber(r.quantity) }} {{ plural(r.unit) }} chez {{ r.shop_name }}</p>
+                        <p v-if="r.comment" class="mt-2 whitespace-pre-line">{{ r.comment }}</p>
+                        <p v-if="r.reply" class="mt-2 rounded-lg bg-navy-50 p-3 text-xs"><strong>Réponse de {{ r.shop_name }} :</strong> {{ r.reply }}</p>
+                    </article>
+                    <button v-if="reviews.items.length > shownReviews" type="button" class="btn-outline btn-sm" @click="shownReviews += 10">Voir plus d'avis</button>
+                </template>
+                <p v-else class="text-sm text-muted">Pas encore d'avis. Seuls les commerçants qui ont reçu ce produit peuvent en laisser un.</p>
             </section>
 
             <section v-if="similar.length">

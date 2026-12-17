@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
+use App\Models\Concerns\HasReviews;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ use Illuminate\Support\Str;
  */
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, HasReviews;
 
     protected $fillable = [
         'category_id', 'created_by_shop_id', 'name', 'slug', 'description',
@@ -89,7 +90,7 @@ class Product extends Model
     /** Ce qu'il faut charger pour afficher une carte produit. */
     public function scopeWithCardData(Builder $query): Builder
     {
-        return $query->with([
+        return $query->withRating()->with([
             'category:id,name,icon',
             'sellingOffers.priceTiers',
             'sellingOffers.shop:id,name,slug,city,status',
