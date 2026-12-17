@@ -17,6 +17,11 @@ couleurs des maquettes (marine et or, police Montserrat).
   meilleur, ce qui crée la commande. Le fournisseur ne voit jamais l'identité
   de l'acheteur. Un prix par demande pourra être activé plus tard
   (`MARKETPLACE_QUOTE_REQUEST_FEE`), une fois le paiement en ligne branché.
+- **Messagerie interne** : l'acheteur écrit depuis un produit, un devis ou une
+  commande. Le fournisseur ne voit qu'un code client et ne peut pas démarcher.
+  Téléphones, e-mails et liens sont masqués (`app/Support/ContactFilter.php`),
+  aussi dans les devis, notes et fiches produit ; l'administration voit les
+  récidives dans Utilisateurs.
 - **Promotions** : un fournisseur fixe une remise en % et une date de fin ;
   elle s'applique à tous ses paliers et alimente les « Offres du jour ».
 - **Accueil** d'après la maquette AO02, uniquement avec des données réelles.
@@ -167,7 +172,7 @@ MySQL.
 
 - Paiement réel Wave, Orange Money, Free Money et carte (PayDunya ou PayTech),
   reversement au fournisseur après réception.
-- Messagerie acheteur et fournisseur, avis après livraison.
+- Avis après livraison, messages vocaux et photos dans la messagerie.
 - Notifications SMS et WhatsApp, version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.
 

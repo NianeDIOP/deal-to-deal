@@ -64,10 +64,11 @@ function closeRequest() {
                             <div><p class="text-xs text-muted">Total du devis</p><p class="text-lg font-extrabold text-navy-900">{{ fcfa(q.total) }}</p></div>
                         </div>
                         <p v-if="q.message" class="mx-4 mb-4 whitespace-pre-line rounded-lg bg-navy-50 p-3 text-sm">{{ q.message }}</p>
-                        <div v-if="q.order_id || (canAccept && q.status === 'envoye')" class="flex justify-end border-t border-line p-3">
+                        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-line p-3">
+                            <Link :href="`/messages/${q.shop.slug}?demande=${request.id}`" class="btn btn-sm border border-line bg-white text-ink hover:bg-navy-50 hover:text-ink"><Icon name="message" :size="14" /> Négocier</Link>
                             <Link v-if="q.order_id" :href="`/mes-commandes/${q.order_id}`" class="btn-primary btn-sm">Voir la commande</Link>
-                            <button v-else-if="q.is_valid" type="button" class="btn-gold btn-sm" @click="choose(q)"><Icon name="check" :size="14" /> Accepter ce devis</button>
-                            <span v-else class="text-xs text-muted">Ce devis a expiré.</span>
+                            <button v-else-if="q.is_valid && canAccept && q.status === 'envoye'" type="button" class="btn-gold btn-sm" @click="choose(q)"><Icon name="check" :size="14" /> Accepter ce devis</button>
+                            <span v-else-if="q.status === 'envoye'" class="text-xs text-muted">Ce devis a expiré.</span>
                         </div>
                     </article>
 

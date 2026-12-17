@@ -6,7 +6,7 @@ import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate, formatNumber, plural } from '@/utils';
 
-const props = defineProps({ request: Object, myQuote: Object, canQuote: Boolean });
+const props = defineProps({ request: Object, myQuote: Object, canQuote: Boolean, messageUrl: String });
 
 const form = useForm({
     unit_price: props.myQuote?.unit_price || props.request.target_price || '',
@@ -41,11 +41,12 @@ function submit() {
                 <Link v-if="request.product" :href="`/produits/${request.product.slug}`" class="text-xs font-semibold">Voir le produit concerné ›</Link>
             </section>
 
-            <section class="card space-y-4 p-5">
+            <section class="card h-fit space-y-4 p-5">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-lg font-extrabold">{{ myQuote ? 'Mon devis' : 'Envoyer un devis' }}</h2>
                     <StatusBadge v-if="myQuote" :status="myQuote.status" :label="myQuote.status_label" />
                 </div>
+                <Link v-if="messageUrl" :href="messageUrl" class="btn-outline btn-sm"><Icon name="message" :size="14" /> Écrire au client</Link>
                 <form v-if="canQuote" class="space-y-4" @submit.prevent="submit">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div><label class="label" for="up">Prix unitaire (FCFA)</label><input id="up" v-model.number="form.unit_price" type="number" min="1" class="field" required /><p v-if="form.errors.unit_price" class="error">{{ form.errors.unit_price }}</p></div>

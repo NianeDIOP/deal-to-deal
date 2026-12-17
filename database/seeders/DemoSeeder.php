@@ -12,6 +12,7 @@ use App\Enums\ProductStatus;
 use App\Enums\Role;
 use App\Enums\ShopStatus;
 use App\Models\Category;
+use App\Models\Conversation;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Product;
@@ -280,10 +281,40 @@ class DemoSeeder extends Seeder
             }
         }
 
+        if (! Conversation::where('buyer_id', $buyer->id)->exists()) {
+            $demand = QuoteRequest::where('buyer_id', $buyer->id)->oldest('id')->first();
+            $this->conversation($buyer, $suppliers['textile'], [
+                [true, 'Bonjour, je cherche 200 polos bleu marine en XL avec mon logo sur la poitrine. Livraison à Pikine avant le 22 décembre, c\'est possible ?', 64, $demand],
+                [false, 'Bonjour, oui c\'est possible. Pour 200 pièces, marquage brodé compris, je vous fais 2 750 FCFA la pièce. Je vous ai envoyé le devis.', 22, null],
+                [false, 'Je peux aussi préparer un échantillon avant la production.', 20, null],
+            ]);
+            $this->conversation($buyer, $suppliers['chaussures'], [
+                [true, 'Bonjour, avez-vous les sandales en pointure 42 ?', 1500, null],
+                [false, 'Bonjour, pas pour ce modèle : il s\'arrête au 41. Un nouvel arrivage est prévu en janvier.', 1440, null],
+                [true, 'D\'accord, merci.', 1430, null],
+            ], read: true);
+        }
+
         if (! Order::where('buyer_id', $buyer->id)->exists()) {
             $this->demoOrder($buyer, $suppliers['textile'], 't-shirt-100-coton-col-rond-180-g-6-coloris-s-a-xxl', 100, OrderStatus::Shipped, PaymentMethod::Wave);
             $this->demoOrder($buyer, $suppliers['chaussures'], 'sandales-cuir-femme-boucle-doree-37-a-41', 48, OrderStatus::Delivered, PaymentMethod::OrangeMoney);
             $this->demoOrder($buyer, $suppliers['electro'], 'batterie-externe-10-000-mah-charge-rapide-225-w', 20, OrderStatus::Pending, PaymentMethod::FreeMoney);
+        }
+    }
+
+    /** @param array<array{0: bool, 1: string, 2: int, 3: ?QuoteRequest}> $lines [écrit par l'acheteur, texte, il y a N minutes, demande liée] */
+    private function conversation(User $buyer, Shop $shop, array $lines, bool $read = false): void
+    {
+        $conversation = Conversation::create(['buyer_id' => $buyer->id, 'shop_id' => $shop->id]);
+        foreach ($lines as [$fromBuyer, $body, $minutes, $demand]) {
+            $at = now()->subMinutes($minutes);
+            $conversation->messages()->make([
+                'sender_id' => $fromBuyer ? $buyer->id : $shop->user_id,
+                'body' => $body,
+                'quote_request_id' => $demand?->id,
+                'read_at' => $read || $fromBuyer ? $at : null,
+            ])->forceFill(['created_at' => $at])->save();
+            $conversation->update(['last_message_at' => $at]);
         }
     }
 

@@ -6,7 +6,7 @@ import Pagination from '@/Components/Pagination.vue';
 import Icon from '@/Components/Icon.vue';
 import { formatDate } from '@/utils';
 
-const props = defineProps({ users: Object, filters: Object, roles: Array });
+const props = defineProps({ users: Object, filters: Object, roles: Array, flaggedCount: Number });
 const me = usePage().props.auth.user;
 const q = ref(props.filters.q || '');
 const load = (extra = {}) => router.get('/admin/utilisateurs', { role: props.filters.role || undefined, q: q.value || undefined, ...extra }, { preserveState: true });
@@ -19,6 +19,7 @@ const toggle = (user) => router.patch(`/admin/utilisateurs/${user.id}`, { is_act
         <div class="mb-4 flex flex-wrap items-center gap-2">
             <button type="button" class="btn-sm btn" :class="!filters.role ? 'bg-navy-900 text-white' : 'border border-line bg-white'" @click="load({ role: undefined })">Tous</button>
             <button v-for="r in roles" :key="r.value" type="button" class="btn-sm btn" :class="filters.role === r.value ? 'bg-navy-900 text-white' : 'border border-line bg-white'" @click="load({ role: r.value })">{{ r.label }}</button>
+            <button v-if="flaggedCount" type="button" class="btn-sm btn" :class="filters.signales ? 'bg-red-700 text-white' : 'border border-red-200 bg-white text-red-700'" @click="load({ signales: filters.signales ? undefined : 1 })"><Icon name="alert" :size="14" /> Tentatives de contact ({{ flaggedCount }})</button>
             <form class="ml-auto flex gap-2" @submit.prevent="load()">
                 <input v-model="q" type="search" placeholder="Nom, e-mail, boutique" class="field py-1.5" />
                 <button class="btn-primary btn-sm"><Icon name="search" :size="14" /></button>
@@ -29,7 +30,8 @@ const toggle = (user) => router.patch(`/admin/utilisateurs/${user.id}`, { is_act
                 <thead><tr><th>Nom</th><th>Boutique / entreprise</th><th>Rôle</th><th>Téléphone</th><th>Ville</th><th>Inscrit le</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="u in users.data" :key="u.id" :class="!u.is_active && 'opacity-50'">
-                        <td class="font-semibold">{{ u.name }}<span class="block text-xs font-normal text-muted">{{ u.email }}</span></td>
+                        <td class="font-semibold"><span>{{ u.name }}<span class="block text-xs font-normal text-muted">{{ u.email }}</span>
+                            <span v-if="u.masked_messages_count" class="mt-1 block text-xs font-semibold text-red-700">{{ u.masked_messages_count }} message{{ u.masked_messages_count > 1 ? 's' : '' }} avec coordonnées masquées</span></span></td>
                         <td>{{ u.company_name }}</td>
                         <td>{{ u.role_label }}</td>
                         <td class="whitespace-nowrap">{{ u.phone }}</td>

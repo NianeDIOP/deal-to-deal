@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ShopStatus;
+use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Product;
@@ -497,6 +499,79 @@ class MarketplaceTest extends TestCase
         $this->get('/fournisseurs')->assertOk()->assertInertia(fn (Assert $page) => $page->where('shops.total', 5));
     }
 
+    public function test_messages_mask_contacts_and_hide_buyer_identity(): void
+    {
+        $buyer = $this->user('acheteur2@dealtodeal.test');
+        $supplier = $this->user('electro@dealtodeal.test');
+        $shop = $supplier->shop;
+        $product = Product::visible()->first();
+
+        // Le fournisseur ne peut pas démarcher un acheteur avec qui il n'a aucun lien.
+        $this->actingAs($supplier)->get("/fournisseur/messages/{$buyer->id}")->assertNotFound();
+        $this->actingAs($supplier)->post("/fournisseur/messages/{$buyer->id}", ['body' => 'Bonjour'])->assertNotFound();
+
+        // Ouvrir la page ne crée pas de conversation vide.
+        $this->actingAs($buyer)->get("/messages/{$shop->slug}?produit={$product->id}")->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('thread.subject.id', $product->id)->has('thread.messages', 0));
+        $this->assertSame(0, Conversation::where('buyer_id', $buyer->id)->count());
+
+        $this->actingAs($buyer)->post("/messages/{$shop->slug}", ['body' => 'Bonjour, appelez-moi au 77 123 45 67', 'produit' => $product->id])
+            ->assertSessionHas('error');
+        $message = Message::latest('id')->first();
+        $this->assertSame('Bonjour, appelez-moi au [coordonnée masquée]', $message->body);
+        $this->assertTrue($message->was_masked);
+        $this->assertSame($product->id, $message->product_id);
+
+        // Le fournisseur voit la pastille, lit et répond, sans jamais voir qui est l'acheteur.
+        $this->actingAs($supplier)->get('/fournisseur')->assertInertia(fn (Assert $page) => $page->where('unreadMessages', 1));
+        $response = $this->actingAs($supplier)->get("/fournisseur/messages/{$buyer->id}")->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('thread.messages', 1)->where('thread.party.name', 'CL-'.str_pad((string) $buyer->id, 5, '0', STR_PAD_LEFT)));
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        foreach ([$buyer->name, $buyer->email, $buyer->phone, $buyer->company_name] as $secret) {
+            $this->assertStringNotContainsString($secret, $props);
+        }
+        $this->assertNotNull($message->fresh()->read_at);
+        $this->actingAs($supplier)->post("/fournisseur/messages/{$buyer->id}", ['body' => 'Oui, en stock.'])->assertSessionMissing('error');
+
+        $response = $this->actingAs($buyer)->get("/messages/{$shop->slug}")->assertInertia(fn (Assert $page) => $page->has('thread.messages', 2));
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        foreach ([$supplier->email, $supplier->phone, $supplier->name] as $secret) {
+            $this->assertStringNotContainsString($secret, $props);
+        }
+        $this->assertSame(1, Conversation::where('buyer_id', $buyer->id)->count());
+
+        // Un sujet qui appartient à quelqu'un d'autre est ignoré.
+        $foreign = Order::where('buyer_id', '!=', $buyer->id)->first();
+        $this->actingAs($buyer)->get("/messages/{$foreign->shop->slug}?commande={$foreign->id}")
+            ->assertInertia(fn (Assert $page) => $page->where('thread.subject', null)->has('thread.orders', 0));
+
+        // L'administration repère les tentatives.
+        $this->actingAs($this->user('admin@dealtodeal.test'))->get('/admin/utilisateurs?signales=1')
+            ->assertInertia(fn (Assert $page) => $page->has('users.data', 1)->where('users.data.0.masked_messages_count', 1));
+    }
+
+    public function test_contacts_are_masked_in_quotes_products_and_order_notes(): void
+    {
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $supplier = $this->user('fournisseur@dealtodeal.test');
+
+        $this->actingAs($buyer)->post('/demandes-de-devis', ['title' => '50 sacs, tel 771234567', 'details' => 'awa@gmail.com', 'quantity' => 50, 'unit' => 'sac', 'delivery_city' => 'Dakar']);
+        $demand = QuoteRequest::latest('id')->first();
+        $this->assertStringNotContainsString('771234567', $demand->title);
+        $this->assertStringNotContainsString('gmail', $demand->details);
+
+        $this->actingAs($supplier)->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", ['unit_price' => 900, 'quantity' => 50, 'delivery_days' => 2, 'valid_days' => 3, 'message' => 'wa.me/221771234567']);
+        $this->assertStringNotContainsString('wa.me', $demand->quotes()->sole()->message);
+
+        $this->actingAs($supplier)->post('/fournisseur/produits', ['name' => 'Sac cabas', 'description' => 'Contact 78 123 45 67', 'category_id' => \App\Models\Category::first()->id, 'unit' => 'pièce', 'price' => 900, 'min_quantity' => 1, 'stock' => 5, 'delivery_days' => 1]);
+        $this->assertStringNotContainsString('123 45', Product::where('name', 'Sac cabas')->sole()->description);
+
+        $offer = Offer::visible()->first();
+        $buyer->cartItems()->create(['offer_id' => $offer->id, 'quantity' => $offer->min_quantity]);
+        $this->actingAs($buyer)->post('/commande', ['delivery_name' => 'Awa', 'delivery_phone' => '770000001', 'delivery_city' => 'Pikine', 'delivery_address' => 'Marché', 'payment_method' => 'wave', 'note' => 'Écrivez à awa@gmail.com']);
+        $this->assertStringNotContainsString('gmail', Order::latest('id')->first()->note);
+    }
+
     public function test_every_space_page_renders(): void
     {
         $admin = $this->user('admin@dealtodeal.test');
@@ -507,13 +582,13 @@ class MarketplaceTest extends TestCase
         $supplier = $this->user('fournisseur@dealtodeal.test');
         $offer = $supplier->shop->offers()->first();
         $order = $supplier->shop->orders()->first();
-        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis'] as $url) {
+        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis', '/fournisseur/messages'] as $url) {
             $this->actingAs($supplier)->get($url)->assertOk();
         }
 
         $buyer = $this->user('acheteur@dealtodeal.test');
         $buyerOrder = $buyer->orders()->first();
-        foreach (['/panier', '/mes-commandes', "/mes-commandes/{$buyerOrder->id}", '/demandes-de-devis', '/demandes-de-devis/nouvelle?besoin=polos&quantite=20'] as $url) {
+        foreach (['/panier', '/mes-commandes', "/mes-commandes/{$buyerOrder->id}", '/demandes-de-devis', '/demandes-de-devis/nouvelle?besoin=polos&quantite=20', '/messages'] as $url) {
             $this->actingAs($buyer)->get($url)->assertOk();
         }
     }

@@ -9,6 +9,7 @@ use App\Http\Controllers\QuotePresenter;
 use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Models\Shop;
+use App\Support\ContactFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -61,6 +62,7 @@ class QuoteRequestController extends Controller
 
         return Inertia::render('Supplier/Quotes/Show', [
             'request' => QuotePresenter::request($quoteRequest, OrderPresenter::FOR_SUPPLIER),
+            'messageUrl' => $mine ? "/fournisseur/messages/{$quoteRequest->buyer_id}?demande={$quoteRequest->id}" : null,
             'myQuote' => $mine ? QuotePresenter::quote($mine) : null,
             'canQuote' => $shop->isApproved() && $quoteRequest->isOpen() && (! $mine || $mine->status === QuoteStatus::Sent),
         ]);
@@ -94,7 +96,7 @@ class QuoteRequestController extends Controller
             'quantity' => $data['quantity'],
             'delivery_days' => $data['delivery_days'],
             'valid_until' => now()->addDays($data['valid_days'])->toDateString(),
-            'message' => $data['message'] ?? null,
+            'message' => ContactFilter::clean($data['message'] ?? null),
             'status' => QuoteStatus::Sent,
         ]);
         $quote->reference ??= Quote::newReference();

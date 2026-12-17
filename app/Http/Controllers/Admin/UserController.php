@@ -16,7 +16,11 @@ class UserController extends Controller
     {
         $role = $request->input('role');
 
+        $flagged = $request->boolean('signales');
+
         $users = User::query()
+            ->withCount('maskedMessages')
+            ->when($flagged, fn ($q) => $q->has('maskedMessages')->orderByDesc('masked_messages_count'))
             ->when($role, fn ($q) => $q->where('role', $role))
             ->when($request->input('q'), fn ($q, $term) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$term}%")
@@ -26,7 +30,7 @@ class UserController extends Controller
             ->paginate(25)
             ->withQueryString()
             ->through(fn (User $u) => [
-                ...$u->only(['id', 'name', 'email', 'phone', 'company_name', 'city', 'is_active']),
+                ...$u->only(['id', 'name', 'email', 'phone', 'company_name', 'city', 'is_active', 'masked_messages_count']),
                 'role' => $u->role->value,
                 'role_label' => $u->role->label(),
                 'created_at' => $u->created_at?->toIso8601String(),
@@ -34,7 +38,8 @@ class UserController extends Controller
 
         return Inertia::render('Admin/Users', [
             'users' => $users,
-            'filters' => ['role' => $role, 'q' => $request->input('q')],
+            'filters' => ['role' => $role, 'q' => $request->input('q'), 'signales' => $flagged],
+            'flaggedCount' => User::has('maskedMessages')->count(),
             'roles' => collect(Role::cases())->map(fn ($r) => ['value' => $r->value, 'label' => $r->label()]),
         ]);
     }

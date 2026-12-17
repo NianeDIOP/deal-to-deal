@@ -84,6 +84,10 @@ const spaceLink = computed(() => {
                         <span class="text-xs leading-tight"><span class="block text-white/70">Publier une</span><span class="font-bold">Demande de devis</span></span>
                     </Link>
                     <template v-if="user">
+                        <Link v-if="user.role === 'acheteur'" href="/messages" class="flex items-center gap-2 text-white hover:text-gold-500" aria-label="Messages">
+                            <span class="relative"><Icon name="message" /><span v-if="page.props.unreadMessages" class="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-gold-500 px-1 text-[10px] font-extrabold text-navy-950">{{ page.props.unreadMessages }}</span></span>
+                            <span class="hidden text-xs leading-tight xl:block"><span class="block text-white/70">Vos</span><span class="font-bold">Messages</span></span>
+                        </Link>
                         <Link :href="spaceLink.href" class="flex items-center gap-2 text-white hover:text-gold-500" :aria-label="spaceLink.label">
                             <Icon :name="user.role === 'acheteur' ? 'box' : 'store'" />
                             <span class="hidden text-xs leading-tight lg:block"><span class="block text-white/70">{{ user.role === 'acheteur' ? 'Suivre mes' : 'Ouvrir mon' }}</span><span class="font-bold">{{ spaceLink.label }}</span></span>

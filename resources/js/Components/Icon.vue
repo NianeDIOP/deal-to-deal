@@ -32,6 +32,7 @@ const paths = {
     clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
     chevron: 'M9 6l6 6-6 6',
     percent: 'M19 5 5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+    message: 'M4 5h16v11H9l-5 4z',
     home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 };

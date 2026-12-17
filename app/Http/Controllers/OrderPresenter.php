@@ -61,6 +61,11 @@ class OrderPresenter
 
         return [
             ...self::summary($order, $viewer),
+            'message_url' => match ($viewer) {
+                self::FOR_SUPPLIER => "/fournisseur/messages/{$order->buyer_id}?commande={$order->id}",
+                self::FOR_BUYER => "/messages/{$order->shop->slug}?commande={$order->id}",
+                default => null,
+            },
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
             'delivery' => $deliveryMasked

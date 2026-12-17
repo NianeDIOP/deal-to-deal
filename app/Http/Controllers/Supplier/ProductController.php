@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Support\ContactFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -249,6 +250,9 @@ class ProductController extends Controller
             'category_id' => 'catégorie',
             'unit' => 'unité',
         ]);
+
+        $data['name'] = ContactFilter::clean($data['name']);
+        $data['description'] = ContactFilter::clean($data['description'] ?? null);
 
         return collect($data)->except('image')->all();
     }

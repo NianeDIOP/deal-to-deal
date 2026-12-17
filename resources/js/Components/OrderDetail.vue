@@ -80,6 +80,7 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
                     <p>{{ order.payment_method_label }}</p>
                     <StatusBadge :status="order.payment_status" :label="order.payment_status_label" class="mt-1" />
                 </div>
+                <Link v-if="order.message_url" :href="order.message_url" class="btn-outline w-full"><Icon name="message" :size="16" /> {{ party === 'buyer' ? 'Écrire au client' : 'Écrire au fournisseur' }}</Link>
                 <slot />
             </div>
         </div>

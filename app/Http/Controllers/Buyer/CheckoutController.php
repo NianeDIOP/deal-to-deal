@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Offer;
 use App\Support\Cart;
+use App\Support\ContactFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,8 @@ class CheckoutController extends Controller
             'delivery_address' => 'adresse',
             'payment_method' => 'moyen de paiement',
         ]);
+
+        $data['note'] = ContactFilter::clean($data['note'] ?? null); // la note est lue par le fournisseur
 
         $checkoutReference = 'PAN-'.now()->format('ymd').'-'.Str::upper(Str::random(6));
 

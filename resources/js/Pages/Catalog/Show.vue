@@ -94,6 +94,7 @@ function addToCart() {
                             <button v-if="user" type="button" class="btn-gold" :disabled="form.processing || selected.stock < selected.min_quantity" @click="addToCart"><Icon name="cart" /> Ajouter au panier</button>
                             <Link v-else href="/connexion" class="btn-gold"><Icon name="cart" /> Se connecter pour commander</Link>
                             <Link :href="`/demandes-de-devis/nouvelle?produit=${product.slug}&quantite=${form.quantity}`" class="btn-outline"><Icon name="quote" /> Demander un devis</Link>
+                            <Link :href="`/messages/${selected.shop.slug}?produit=${product.id}`" class="btn border border-line bg-white text-ink hover:bg-navy-50 hover:text-ink"><Icon name="message" /> Poser une question</Link>
                         </div>
                     </div>
                     <div v-else-if="supplierOffer" class="rounded-lg bg-navy-50 p-3 text-sm text-navy-900">

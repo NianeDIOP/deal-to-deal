@@ -16,6 +16,7 @@ use App\Models\Product;
 use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Support\Cart;
+use App\Support\ContactFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -89,6 +90,9 @@ class QuoteRequestController extends Controller
             'delivery_city' => 'ville de livraison',
             'needed_by' => 'date souhaitée',
         ]);
+
+        $data['title'] = ContactFilter::clean($data['title']);
+        $data['details'] = ContactFilter::clean($data['details'] ?? null);
 
         if (! empty($data['product_id']) && empty($data['category_id'])) {
             $data['category_id'] = Product::find($data['product_id'])->category_id;

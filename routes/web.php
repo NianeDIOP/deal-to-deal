@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Buyer;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Supplier;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,10 @@ Route::middleware(['auth', 'role:acheteur'])->group(function () {
     Route::post('/demandes-de-devis/{quoteRequest}/devis/{quote}/accepter', [Buyer\QuoteRequestController::class, 'accept'])->name('quotes.accept');
     Route::post('/demandes-de-devis/{quoteRequest}/fermer', [Buyer\QuoteRequestController::class, 'close'])->name('quotes.close');
 
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/{shop:slug}', [MessageController::class, 'showForBuyer'])->name('messages.show');
+    Route::post('/messages/{shop:slug}', [MessageController::class, 'storeForBuyer'])->middleware('throttle:30,1')->name('messages.store');
+
     Route::get('/mes-commandes', [Buyer\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mes-commandes/{order}', [Buyer\OrderController::class, 'show'])->name('orders.show');
 });
@@ -56,6 +61,9 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
     Route::get('/demandes-de-devis', [Supplier\QuoteRequestController::class, 'index'])->name('quotes.index');
     Route::get('/demandes-de-devis/{quoteRequest}', [Supplier\QuoteRequestController::class, 'show'])->name('quotes.show');
     Route::post('/demandes-de-devis/{quoteRequest}/devis', [Supplier\QuoteRequestController::class, 'respond'])->name('quotes.respond');
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/{buyer}', [MessageController::class, 'showForSupplier'])->name('messages.show');
+    Route::post('/messages/{buyer}', [MessageController::class, 'storeForSupplier'])->middleware('throttle:30,1')->name('messages.store');
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Supplier\OrderController::class, 'update'])->name('orders.update');

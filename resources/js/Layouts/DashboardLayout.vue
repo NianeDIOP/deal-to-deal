@@ -17,6 +17,7 @@ const menus = {
         { href: '/fournisseur/produits', label: 'Produits et stock', icon: 'box' },
         { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
         { href: '/fournisseur/demandes-de-devis', label: 'Demandes de devis', icon: 'quote', badge: 'quotesToAnswer' },
+        { href: '/fournisseur/messages', label: 'Messages', icon: 'message', badge: 'unreadMessages' },
     ],
     admin: [
         { href: '/admin', label: 'Vue d\'ensemble', icon: 'chart', exact: true },

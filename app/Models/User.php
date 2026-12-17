@@ -56,6 +56,12 @@ class User extends Authenticatable
         return $this->hasMany(Order::class, 'buyer_id');
     }
 
+    /** Messages où des coordonnées ont été masquées : sert à repérer les récidives. */
+    public function maskedMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'sender_id')->where('was_masked', true);
+    }
+
     public function quoteRequests(): HasMany
     {
         return $this->hasMany(QuoteRequest::class, 'buyer_id');
