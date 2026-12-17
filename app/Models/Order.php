@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Order extends Model
@@ -17,6 +19,7 @@ class Order extends Model
         'payment_method', 'payment_status', 'subtotal', 'delivery_fee', 'total',
         'delivery_name', 'delivery_phone', 'delivery_city', 'delivery_address', 'note',
         'confirmed_at', 'shipped_at', 'delivered_at', 'cancelled_at',
+        'received_at', 'received_automatically',
     ];
 
     protected function casts(): array
@@ -31,6 +34,8 @@ class Order extends Model
             'confirmed_at' => 'datetime',
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'received_at' => 'datetime',
+            'received_automatically' => 'boolean',
             'cancelled_at' => 'datetime',
         ];
     }
@@ -57,6 +62,43 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function dispute(): HasOne
+    {
+        return $this->hasOne(Dispute::class);
+    }
+
+    /**
+     * L'acheteur peut signaler un problème tant que la commande est en route,
+     * puis pendant 48 h après la livraison. Une seule réclamation par commande.
+     */
+    public function canBeDisputed(): bool
+    {
+        if ($this->dispute()->exists()) {
+            return false;
+        }
+
+        return $this->status === OrderStatus::Shipped
+            || ($this->status === OrderStatus::Delivered && $this->delivered_at?->gt(now()->subHours((int) config('marketplace.dispute_window_hours'))));
+    }
+
+    /** Commandes livrées dont la réception peut être confirmée d'office : délai passé, aucun litige ouvert. */
+    public function scopeAwaitingAutomaticReception(Builder $query): Builder
+    {
+        return $query->where('status', OrderStatus::Delivered)->whereNull('received_at')
+            ->where('delivered_at', '<=', now()->subHours((int) config('marketplace.dispute_window_hours')))
+            ->whereDoesntHave('dispute', fn (Builder $q) => $q->open());
+    }
+
+    public function confirmReception(bool $automatic = false): void
+    {
+        if ($this->status === OrderStatus::Shipped) {
+            $this->moveTo(OrderStatus::Delivered);
+        }
+        if ($this->received_at === null) {
+            $this->update(['received_at' => now(), 'received_automatically' => $automatic]);
+        }
     }
 
     /** Applique un nouveau statut et date l'étape correspondante. */

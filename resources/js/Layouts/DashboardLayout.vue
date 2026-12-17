@@ -18,6 +18,7 @@ const menus = {
         { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
         { href: '/fournisseur/demandes-de-devis', label: 'Demandes de devis', icon: 'quote', badge: 'quotesToAnswer' },
         { href: '/fournisseur/messages', label: 'Messages', icon: 'message', badge: 'unreadMessages' },
+        { href: '/fournisseur/reclamations', label: 'Réclamations', icon: 'alert', badge: 'disputesToHandle' },
         { href: '/fournisseur/avis', label: 'Avis clients', icon: 'star', badge: 'reviewsToAnswer' },
     ],
     admin: [
@@ -26,6 +27,7 @@ const menus = {
         { href: '/admin/produits', label: 'Modération catalogue', icon: 'box' },
         { href: '/admin/commandes', label: 'Commandes', icon: 'truck' },
         { href: '/admin/categories', label: 'Catégories', icon: 'folder' },
+        { href: '/admin/reclamations', label: 'Réclamations', icon: 'alert', badge: 'disputesToHandle' },
         { href: '/admin/avis', label: 'Avis', icon: 'star' },
         { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: 'users' },
     ],

@@ -40,7 +40,7 @@ class OrderController extends Controller
 
         return Inertia::render('Supplier/Orders/Show', [
             'order' => OrderPresenter::detail($order, OrderPresenter::FOR_SUPPLIER),
-            'nextStatuses' => collect($order->status->nextForSupplier())
+            'nextStatuses' => collect($order->dispute?->isOpen() ? [] : $order->status->nextForSupplier())
                 ->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
         ]);
     }
@@ -48,6 +48,8 @@ class OrderController extends Controller
     public function update(Request $request, Order $order): RedirectResponse
     {
         abort_unless($order->shop_id === $request->user()->shop->id, 404);
+
+        abort_if($order->dispute()->open()->exists(), 422, 'Une réclamation est en cours : la commande est bloquée jusqu\'à la décision.');
 
         $allowed = array_map(fn ($s) => $s->value, $order->status->nextForSupplier());
         $data = $request->validate(['status' => ['required', Rule::in($allowed)]]);

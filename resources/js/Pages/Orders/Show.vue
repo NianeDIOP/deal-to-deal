@@ -24,10 +24,12 @@ function confirmReception() {
             <Link href="/mes-commandes" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Mes commandes</Link>
             <section v-if="order.can_confirm_reception" class="card flex flex-wrap items-center gap-4 border-2 border-gold-500 p-5">
                 <Icon name="truck" :size="32" class="shrink-0 text-navy-800" />
-                <div class="min-w-48 flex-1"><p class="font-extrabold">Votre commande est en route</p><p class="text-sm text-muted">{{ asking ? 'Avez-vous bien reçu et vérifié tous les articles ?' : 'Quand elle arrive, vérifiez-la puis confirmez.' }}</p></div>
+                <div class="min-w-48 flex-1"><p class="font-extrabold">{{ order.status === 'livree' ? 'Votre commande est arrivée ?' : 'Votre commande est en route' }}</p><p class="text-sm text-muted">{{ asking ? 'Avez-vous bien reçu et vérifié tous les articles ?' : (order.status === 'livree' ? 'Le fournisseur indique l\'avoir livrée. Vérifiez-la puis confirmez : sans réponse de votre part, elle sera confirmée 48 h après la livraison.' : 'Quand elle arrive, vérifiez-la puis confirmez.') }}</p></div>
                 <button v-if="!asking" type="button" class="btn-gold" @click="asking = true"><Icon name="check" /> J'ai reçu ma commande</button>
                 <div v-else class="flex gap-2"><button type="button" class="btn-gold" :disabled="sending" @click="confirmReception">Oui, tout est là</button><button type="button" class="btn-outline" @click="asking = false">Pas encore</button></div>
+                <Link v-if="order.can_dispute" :href="`/mes-commandes/${order.id}/reclamation`" class="btn-danger"><Icon name="alert" /> Il y a un problème</Link>
             </section>
+            <p v-else-if="order.can_dispute" class="text-right text-xs"><Link :href="`/mes-commandes/${order.id}/reclamation`" class="font-semibold text-red-700"><Icon name="alert" :size="13" class="mr-1 inline" />Signaler un problème sur cette commande</Link></p>
 
             <section v-if="order.status === 'livree'" id="avis" class="card scroll-mt-40 p-5">
                 <h2 class="font-extrabold">{{ order.to_review ? 'Votre avis' : 'Vos avis' }}</h2>

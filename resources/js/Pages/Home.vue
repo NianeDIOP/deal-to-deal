@@ -107,7 +107,7 @@ function startQuote() {
                     <!-- Raccourcis (téléphone) -->
                     <nav class="card grid grid-cols-4 gap-x-2 gap-y-4 p-4 lg:hidden" aria-label="Raccourcis">
                         <Link v-for="s in shortcuts" :key="s.label" :href="s.href" class="flex flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-ink"><span class="grid h-11 w-11 place-items-center rounded-lg" :class="s.tone"><Icon :name="s.icon" :size="22" /></span>{{ s.label }}</Link>
-                        <Link v-for="c in shortcutCategories" :key="c.id" :href="`/catalogue?categorie=${c.slug}`" class="flex flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-ink"><span class="grid h-11 w-11 place-items-center rounded-lg bg-gold-100 text-navy-900"><CategoryIcon :icon="c.icon" :size="22" /></span>{{ c.name }}</Link>
+                        <Link v-for="c in shortcutCategories" :key="c.id" :href="`/catalogue?categorie=${c.slug}`" class="flex flex-col items-center gap-1.5 text-center text-[10px] font-semibold leading-tight text-ink"><span class="grid h-11 w-11 place-items-center rounded-lg bg-gold-100 text-navy-900"><CategoryIcon :icon="c.icon" :size="22" /></span>{{ c.name }}</Link>
                     </nav>
                 </div>
 

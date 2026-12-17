@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Buyer;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ShopController;
@@ -25,6 +26,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/inscription', [RegisterController::class, 'store']);
 });
 Route::post('/deconnexion', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// Photos des réclamations : réservées à l'acheteur, au fournisseur et à l'administration
+Route::get('/litiges/photos/{message}/{index}', [DisputeController::class, 'photo'])->whereNumber('index')->middleware('auth')->name('disputes.photo');
 
 // Espace acheteur
 Route::middleware(['auth', 'role:acheteur'])->group(function () {
@@ -50,6 +54,12 @@ Route::middleware(['auth', 'role:acheteur'])->group(function () {
     Route::get('/mes-commandes', [Buyer\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mes-commandes/{order}', [Buyer\OrderController::class, 'show'])->name('orders.show');
     Route::post('/mes-commandes/{order}/recue', [Buyer\ReviewController::class, 'received'])->name('orders.received');
+    Route::get('/mes-commandes/{order}/reclamation', [DisputeController::class, 'create'])->name('disputes.create');
+    Route::post('/mes-commandes/{order}/reclamation', [DisputeController::class, 'store'])->name('disputes.store');
+    Route::get('/reclamations', [DisputeController::class, 'index'])->name('disputes.index');
+    Route::get('/reclamations/{dispute}', [DisputeController::class, 'show'])->name('disputes.show');
+    Route::post('/reclamations/{dispute}/messages', [DisputeController::class, 'message'])->middleware('throttle:30,1')->name('disputes.message');
+    Route::post('/reclamations/{dispute}/retirer', [DisputeController::class, 'withdraw'])->name('disputes.withdraw');
     Route::post('/mes-commandes/{order}/avis', [Buyer\ReviewController::class, 'store'])->name('orders.review');
 });
 
@@ -66,6 +76,9 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('/messages/{buyer}', [MessageController::class, 'showForSupplier'])->name('messages.show');
     Route::post('/messages/{buyer}', [MessageController::class, 'storeForSupplier'])->middleware('throttle:30,1')->name('messages.store');
+    Route::get('/reclamations', [DisputeController::class, 'index'])->name('disputes.index');
+    Route::get('/reclamations/{dispute}', [DisputeController::class, 'show'])->name('disputes.show');
+    Route::post('/reclamations/{dispute}/messages', [DisputeController::class, 'message'])->middleware('throttle:30,1')->name('disputes.message');
     Route::get('/avis', [Supplier\ReviewController::class, 'index'])->name('reviews.index');
     Route::post('/avis/{review}/reponse', [Supplier\ReviewController::class, 'reply'])->name('reviews.reply');
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
@@ -81,6 +94,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/produits', [Admin\ProductController::class, 'index'])->name('products.index');
     Route::patch('/produits/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
     Route::get('/commandes', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/reclamations', [Admin\DisputeController::class, 'index'])->name('disputes.index');
+    Route::get('/reclamations/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');
+    Route::post('/reclamations/{dispute}/messages', [DisputeController::class, 'message'])->name('disputes.message');
+    Route::post('/reclamations/{dispute}/decision', [Admin\DisputeController::class, 'decide'])->name('disputes.decide');
+    Route::post('/reclamations/{dispute}/rembourse', [Admin\DisputeController::class, 'refunded'])->name('disputes.refunded');
     Route::get('/avis', [Admin\ReviewController::class, 'index'])->name('reviews.index');
     Route::patch('/avis/{review}', [Admin\ReviewController::class, 'update'])->name('reviews.update');
     Route::get('/utilisateurs', [Admin\UserController::class, 'index'])->name('users.index');

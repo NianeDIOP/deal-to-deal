@@ -26,6 +26,13 @@ couleurs des maquettes (marine et or, police Montserrat).
   fournisseur peut répondre, l'administration masquer. L'acheteur reste
   anonyme (« Commerçant vérifié » et sa ville). L'acheteur confirme lui-même
   la réception avec « J'ai reçu ma commande ».
+- **Réclamations** : l'acheteur signale un problème avec photos, en route ou
+  dans les 48 h après la livraison ; le fournisseur répond ; l'administration
+  tranche sous 72 h (remboursement total, partiel, retour ou rejet). Le
+  remboursement est noté à la main tant que le paiement n'est pas branché.
+- **Réception automatique** 48 h après la livraison, sans réclamation. En
+  local : `php artisan commandes:confirmer-receptions` ; en production, le
+  planificateur Laravel la lance chaque heure (`php artisan schedule:run`).
 - **Promotions** : un fournisseur fixe une remise en % et une date de fin ;
   elle s'applique à tous ses paliers et alimente les « Offres du jour ».
 - **Accueil** d'après la maquette AO02, uniquement avec des données réelles.
@@ -147,6 +154,19 @@ php artisan migrate
 
 Pour repartir d'une base propre avec les données de démonstration :
 `php artisan migrate:fresh --seed` (efface toutes les données locales).
+
+### Grande démonstration (vraies photos, six mois d'activité)
+
+`php artisan db:seed --class=GrandeDemoSeeder`, après les données de base.
+
+Elle ajoute environ 130 produits avec photo, 24 boutiques, 70 commerçants, 1 200 commandes, des avis,
+devis, messages et réclamations. Le premier lancement télécharge les photos (environ 3 minutes, connexion
+nécessaire) ; les suivants prennent quelques secondes. Elle refuse de tourner en production.
+
+- Comptes : `boutique01@demo.dealtodeal.test` à `boutique24@…`, `commercant01@…` à `commercant70@…`, mot de passe `password`.
+- Les photos ne sont pas dans le dépôt. Source, auteur et licence de chacune : `database/seeders/Demo/photos.json`.
+- Les photos marquées « démonstration seulement » montrent des marques et viennent de DummyJSON :
+  **à remplacer par celles des fournisseurs avant la mise en ligne.**
 
 ## Tests
 

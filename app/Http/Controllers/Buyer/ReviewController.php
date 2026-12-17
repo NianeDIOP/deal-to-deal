@@ -24,17 +24,19 @@ class ReviewController extends Controller
 
         $confirmed = DB::transaction(function () use ($order) {
             $locked = Order::lockForUpdate()->findOrFail($order->id);
-            if ($locked->status !== OrderStatus::Shipped) {
+            $waiting = $locked->status === OrderStatus::Shipped
+                || ($locked->status === OrderStatus::Delivered && $locked->received_at === null);
+            if (! $waiting || $locked->dispute()->open()->exists()) {
                 return false;
             }
-            $locked->moveTo(OrderStatus::Delivered);
+            $locked->confirmReception();
 
             return true;
         });
 
         return $confirmed
             ? back()->with('success', 'Réception confirmée. Donnez votre avis : il aide les autres commerçants.')
-            : back()->with('error', 'Cette commande n\'est pas en cours de livraison.');
+            : back()->with('error', 'Cette commande n\'attend pas de confirmation.');
     }
 
     public function store(Request $request, Order $order): RedirectResponse

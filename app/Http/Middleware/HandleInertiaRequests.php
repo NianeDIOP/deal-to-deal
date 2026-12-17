@@ -40,6 +40,12 @@ class HandleInertiaRequests extends Middleware
             'reviewsToAnswer' => fn () => $user && $user->isSupplier() && $user->shop
                 ? \App\Http\Controllers\Supplier\ReviewController::unansweredCount($user->shop)
                 : 0,
+            // Réclamations qui attendent ce fournisseur, ou l'équipe pour un administrateur.
+            'disputesToHandle' => fn () => match (true) {
+                (bool) $user?->isAdmin() => \App\Models\Dispute::open()->count(),
+                $user?->isSupplier() && $user->shop => \App\Models\Dispute::where(['shop_id' => $user->shop->id, 'status' => \App\Enums\DisputeStatus::AwaitingSupplier])->count(),
+                default => 0,
+            },
             'unreadMessages' => fn () => $user && ($user->isBuyer() || $user->isSupplier()) ? \App\Models\Conversation::unreadFor($user) : 0,
             'menuCategories' => fn () => Category::roots()->active()
                 ->get(['id', 'name', 'slug', 'icon']),

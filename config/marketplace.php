@@ -11,4 +11,10 @@ return [
     // Prix d'une demande de devis pour le commerçant. 0 = gratuit (choix du lancement).
     // Le paiement de ce montant sera branché avec l'agrégateur avant d'activer un prix.
     'quote_request_fee' => (int) env('MARKETPLACE_QUOTE_REQUEST_FEE', 0),
+
+    // Après la livraison : délai pour signaler un problème. Passé ce délai sans
+    // réclamation, la réception est confirmée automatiquement.
+    'dispute_window_hours' => (int) env('MARKETPLACE_DISPUTE_WINDOW_HOURS', 48),
+    // Délai dans lequel l'équipe s'engage à trancher une réclamation.
+    'dispute_deadline_hours' => (int) env('MARKETPLACE_DISPUTE_DEADLINE_HOURS', 72),
 ];

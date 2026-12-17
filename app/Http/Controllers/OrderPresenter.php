@@ -70,7 +70,16 @@ class OrderPresenter
                 self::FOR_BUYER => "/messages/{$order->shop->slug}?commande={$order->id}",
                 default => null,
             },
-            'can_confirm_reception' => $viewer === self::FOR_BUYER && $order->status === OrderStatus::Shipped,
+            'can_confirm_reception' => $viewer === self::FOR_BUYER && ! $order->dispute?->isOpen()
+                && ($order->status === OrderStatus::Shipped || ($order->status === OrderStatus::Delivered && $order->received_at === null)),
+            'can_dispute' => $viewer === self::FOR_BUYER && $order->canBeDisputed(),
+            'dispute' => $order->dispute ? [
+                'reference' => $order->dispute->reference,
+                'status' => $order->dispute->status->value,
+                'status_label' => $order->dispute->status->label(),
+                'is_open' => $order->dispute->isOpen(),
+                'url' => ($viewer === self::FOR_SUPPLIER ? '/fournisseur' : '')."/reclamations/{$order->dispute->id}",
+            ] : null,
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
             'delivery' => $deliveryMasked
@@ -82,6 +91,7 @@ class OrderPresenter
                 ['label' => 'Confirmée par le fournisseur', 'at' => $order->confirmed_at?->toIso8601String()],
                 ['label' => 'Expédiée', 'at' => $order->shipped_at?->toIso8601String()],
                 ['label' => 'Livrée', 'at' => $order->delivered_at?->toIso8601String()],
+                ['label' => $order->received_automatically ? 'Réception confirmée (après 48 h)' : 'Réception confirmée', 'at' => $order->received_at?->toIso8601String()],
             ],
             'cancelled_at' => $order->cancelled_at?->toIso8601String(),
             'items' => $order->items->map(fn ($item) => [

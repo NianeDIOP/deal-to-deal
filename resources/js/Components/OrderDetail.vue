@@ -24,7 +24,7 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
         <div class="card p-5">
             <p class="mb-4 font-extrabold">Suivi</p>
             <p v-if="order.cancelled_at" class="rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-700">Commande annulée le {{ formatDate(order.cancelled_at, true) }}.</p>
-            <ol v-else class="grid gap-3 sm:grid-cols-4">
+            <ol v-else class="grid gap-3 sm:grid-cols-5">
                 <li v-for="(step, i) in order.timeline" :key="i" class="flex items-start gap-2">
                     <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold" :class="step.at ? 'bg-navy-900 text-white' : 'bg-line text-muted'">
                         <Icon v-if="step.at" name="check" :size="14" /><template v-else>{{ i + 1 }}</template>
@@ -80,6 +80,10 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
                     <p>{{ order.payment_method_label }}</p>
                     <StatusBadge :status="order.payment_status" :label="order.payment_status_label" class="mt-1" />
                 </div>
+                <Link v-if="order.dispute" :href="order.dispute.url" class="card block space-y-1 p-4 text-sm text-ink hover:text-ink" :class="order.dispute.is_open && 'border-amber-300 bg-amber-50'">
+                    <span class="flex items-center gap-2 font-extrabold"><Icon name="alert" :size="16" /> Réclamation {{ order.dispute.reference }}</span>
+                    <span class="block text-xs">{{ order.dispute.status_label }} · voir le dossier ›</span>
+                </Link>
                 <Link v-if="order.message_url" :href="order.message_url" class="btn-outline w-full"><Icon name="message" :size="16" /> {{ party === 'buyer' ? 'Écrire au client' : 'Écrire au fournisseur' }}</Link>
                 <slot />
             </div>

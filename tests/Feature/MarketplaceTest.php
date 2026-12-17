@@ -16,6 +16,8 @@ use App\Models\Shop;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -630,23 +632,110 @@ class MarketplaceTest extends TestCase
             ->where('product.rating', fn ($rating) => (float) $rating === 5.0)->where('product.reviews_count', 1)->has('reviews.items', 1));
     }
 
+    public function test_dispute_full_cycle_with_photos_and_decision(): void
+    {
+        Storage::fake('local');
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $order = $buyer->orders()->where('status', OrderStatus::Shipped)->firstOrFail();
+        $supplier = $order->shop->owner;
+        $admin = $this->user('admin@dealtodeal.test');
+        $form = ['reason' => 'incomplete', 'body' => 'Reçu 80 t-shirts sur 100. Appelez le 77 123 45 67'];
+
+        $this->actingAs($this->user('acheteur2@dealtodeal.test'))->post("/mes-commandes/{$order->id}/reclamation", $form)->assertNotFound();
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/reclamation", [...$form, 'photos' => [UploadedFile::fake()->create('virus.php', 5)]])->assertSessionHasErrors('photos.0');
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/reclamation", [...$form, 'photos' => [UploadedFile::fake()->image('carton.jpg')]])->assertSessionHasNoErrors();
+
+        $dispute = $order->dispute()->sole();
+        $message = $dispute->messages()->sole();
+        $this->assertStringNotContainsString('123', $message->body);
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/reclamation", $form)->assertStatus(422); // une seule par commande
+
+        // Photo privée : les trois parties, personne d'autre.
+        $photo = "/litiges/photos/{$message->id}/0";
+        foreach ([$buyer, $supplier, $admin] as $party) {
+            $this->actingAs($party)->get($photo)->assertOk();
+        }
+        $this->actingAs($this->user('electro@dealtodeal.test'))->get($photo)->assertNotFound();
+        $this->actingAs($this->user('electro@dealtodeal.test'))->get("/fournisseur/reclamations/{$dispute->id}")->assertNotFound();
+
+        // Commande bloquée pendant le litige.
+        $this->actingAs($supplier)->patch("/fournisseur/commandes/{$order->id}", ['status' => 'livree'])->assertStatus(422);
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/recue")->assertSessionHas('error');
+
+        $response = $this->actingAs($supplier)->get("/fournisseur/reclamations/{$dispute->id}")->assertOk();
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        foreach ([$buyer->name, $buyer->email, $buyer->phone, $buyer->company_name] as $secret) {
+            $this->assertStringNotContainsString($secret, $props);
+        }
+        $this->actingAs($supplier)->post("/fournisseur/reclamations/{$dispute->id}/messages", ['body' => 'Nous avons remis 100 pièces.']);
+        $this->assertSame('mediation', $dispute->fresh()->status->value);
+
+        $decision = ['decision' => 'remboursement_partiel', 'refund_amount' => 30000, 'explanation' => 'Vingt pièces manquantes confirmées.'];
+        $this->actingAs($supplier)->post("/admin/reclamations/{$dispute->id}/decision", $decision)->assertForbidden();
+        $this->actingAs($admin)->post("/admin/reclamations/{$dispute->id}/decision", [...$decision, 'refund_amount' => $order->total])->assertSessionHasErrors('refund_amount');
+        $commission = fn () => $this->actingAs($admin)->get('/admin')->viewData('page')['props']['stats']['delivered_volume'];
+        $before = $commission();
+        $this->actingAs($admin)->post("/admin/reclamations/{$dispute->id}/decision", $decision)->assertSessionHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame(OrderStatus::Delivered, $order->status);
+        $this->assertNotNull($order->received_at);
+        $this->assertSame($before + $order->subtotal - 30000, $commission()); // pas de commission sur ce qui est remboursé
+        $this->actingAs($admin)->post("/admin/reclamations/{$dispute->id}/decision", $decision)->assertStatus(422);
+        $this->actingAs($admin)->post("/admin/reclamations/{$dispute->id}/rembourse")->assertSessionHas('success');
+        $this->actingAs($admin)->post("/admin/reclamations/{$dispute->id}/rembourse")->assertStatus(422);
+    }
+
+    public function test_reception_is_confirmed_automatically_after_48_hours(): void
+    {
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $order = $buyer->orders()->where('status', OrderStatus::Shipped)->firstOrFail();
+        $this->actingAs($order->shop->owner)->patch("/fournisseur/commandes/{$order->id}", ['status' => 'livree']);
+        $this->assertNull($order->fresh()->received_at); // « livrée » dit par le fournisseur ne suffit pas
+
+        $this->artisan('commandes:confirmer-receptions');
+        $this->assertNull($order->fresh()->received_at);
+
+        $this->travel(49)->hours();
+        $this->artisan('commandes:confirmer-receptions');
+        $this->assertTrue($order->fresh()->received_automatically);
+        $this->actingAs($buyer)->get("/mes-commandes/{$order->id}/reclamation")->assertForbidden(); // délai passé
+    }
+
+    public function test_open_dispute_blocks_automatic_reception_and_undelivered_refund_cancels(): void
+    {
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $order = $buyer->orders()->where('status', OrderStatus::Shipped)->firstOrFail();
+        $this->actingAs($buyer)->post("/mes-commandes/{$order->id}/reclamation", ['reason' => 'non_recue', 'body' => 'Rien reçu depuis une semaine.']);
+        $this->travel(5)->days();
+        $this->artisan('commandes:confirmer-receptions');
+        $this->assertNull($order->fresh()->received_at);
+
+        $admin = $this->user('admin@dealtodeal.test');
+        $this->actingAs($admin)->get('/admin/reclamations?filtre=retard')->assertInertia(fn (Assert $page) => $page->where('stats.late', 1)->has('disputes.data', 1));
+        $this->actingAs($admin)->post("/admin/reclamations/{$order->dispute->id}/decision", ['decision' => 'remboursement_total', 'explanation' => 'Aucune preuve de livraison fournie.']);
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+        $this->actingAs($admin)->post("/admin/reclamations/{$order->dispute->id}/rembourse");
+        $this->assertSame('rembourse', $order->fresh()->payment_status->value);
+    }
+
     public function test_every_space_page_renders(): void
     {
         $admin = $this->user('admin@dealtodeal.test');
-        foreach (['/admin', '/admin/fournisseurs', '/admin/produits', '/admin/commandes', '/admin/utilisateurs', '/admin/categories', '/admin/avis', '/admin/avis?filtre=negatifs'] as $url) {
+        foreach (['/admin', '/admin/fournisseurs', '/admin/produits', '/admin/commandes', '/admin/utilisateurs', '/admin/categories', '/admin/reclamations', '/admin/reclamations?filtre=clos', '/admin/avis', '/admin/avis?filtre=negatifs'] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
 
         $supplier = $this->user('fournisseur@dealtodeal.test');
         $offer = $supplier->shop->offers()->first();
         $order = $supplier->shop->orders()->first();
-        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis', '/fournisseur/messages', '/fournisseur/avis', '/fournisseur/avis?filtre=sans-reponse'] as $url) {
+        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis', '/fournisseur/messages', '/fournisseur/reclamations', '/fournisseur/avis', '/fournisseur/avis?filtre=sans-reponse'] as $url) {
             $this->actingAs($supplier)->get($url)->assertOk();
         }
 
         $buyer = $this->user('acheteur@dealtodeal.test');
         $buyerOrder = $buyer->orders()->first();
-        foreach (['/panier', '/mes-commandes', "/mes-commandes/{$buyerOrder->id}", '/demandes-de-devis', '/demandes-de-devis/nouvelle?besoin=polos&quantite=20', '/messages'] as $url) {
+        foreach (['/panier', '/mes-commandes', "/mes-commandes/{$buyerOrder->id}", '/demandes-de-devis', '/demandes-de-devis/nouvelle?besoin=polos&quantite=20', '/messages', '/reclamations'] as $url) {
             $this->actingAs($buyer)->get($url)->assertOk();
         }
     }

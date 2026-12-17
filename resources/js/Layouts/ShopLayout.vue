@@ -153,6 +153,7 @@ const spaceLink = computed(() => {
                         <li><Link href="/catalogue?tri=ventes" class="text-white/70 hover:text-gold-500">Meilleures ventes</Link></li>
                         <li><Link href="/demandes-de-devis/nouvelle" class="text-white/70 hover:text-gold-500">Demander un devis</Link></li>
                         <li><Link href="/mes-commandes" class="text-white/70 hover:text-gold-500">Suivre une commande</Link></li>
+                        <li><Link href="/reclamations" class="text-white/70 hover:text-gold-500">Mes réclamations</Link></li>
                     </ul>
                 </div>
                 <div>

@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
+import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate, formatNumber } from '@/utils';
 
 defineProps({ stats: Object, recentOrders: Array });
@@ -16,6 +17,10 @@ defineProps({ stats: Object, recentOrders: Array });
             <Link href="/admin/fournisseurs?statut=en_attente" class="card p-5 text-ink hover:text-ink hover:shadow-md"><p class="text-xs font-semibold text-muted">Fournisseurs vérifiés</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ stats.suppliers }}</p><p class="text-xs" :class="stats.suppliers_pending ? 'font-bold text-amber-700' : 'text-muted'">{{ stats.suppliers_pending }} à valider</p></Link>
             <Link href="/admin/produits" class="card p-5 text-ink hover:text-ink hover:shadow-md"><p class="text-xs font-semibold text-muted">Produits publiés</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ stats.products_published }}</p><p class="text-xs" :class="stats.products_pending ? 'font-bold text-amber-700' : 'text-muted'">{{ stats.products_pending }} à modérer</p></Link>
         </div>
+
+        <Link v-if="stats.disputes_open" href="/admin/reclamations" class="mt-4 flex items-center gap-3 rounded-xl border p-4 text-sm" :class="stats.disputes_late ? 'border-red-200 bg-red-50 text-red-800' : 'border-amber-200 bg-amber-50 text-amber-900'">
+            <Icon name="alert" /> <span><strong>{{ stats.disputes_open }} réclamation{{ stats.disputes_open > 1 ? 's' : '' }} à traiter</strong><template v-if="stats.disputes_late">, dont {{ stats.disputes_late }} hors délai</template></span><span class="ml-auto font-bold">Ouvrir ›</span>
+        </Link>
 
         <div class="card mt-6 overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4">
