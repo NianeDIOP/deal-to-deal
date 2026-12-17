@@ -6,7 +6,7 @@ import ProductImage from '@/Components/ProductImage.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Pagination from '@/Components/Pagination.vue';
 import Icon from '@/Components/Icon.vue';
-import { fcfa, formatNumber } from '@/utils';
+import { fcfa, formatDate, formatNumber } from '@/utils';
 
 const props = defineProps({ products: Object, filters: Object });
 const q = ref(props.filters.q || '');
@@ -37,7 +37,7 @@ function destroy(offer) {
         </form>
 
         <div class="card overflow-x-auto">
-            <table class="data-table">
+            <table v-stack class="data-table">
                 <thead><tr><th>Produit</th><th>Catégorie</th><th class="text-right">Mon prix</th><th class="text-right">Minimum</th><th class="text-right">Stock</th><th class="text-right">Vendus</th><th class="text-right">Concurrents</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="p in products.data" :key="p.id">
@@ -51,7 +51,7 @@ function destroy(offer) {
                             </div>
                         </td>
                         <td class="whitespace-nowrap">{{ p.category?.name }}</td>
-                        <td class="whitespace-nowrap text-right">{{ fcfa(p.price) }}</td>
+                        <td class="whitespace-nowrap text-right">{{ fcfa(p.price) }}<span v-if="p.promo_percent" class="block text-xs font-semibold text-red-700">−{{ p.promo_percent }} % jusqu'au {{ formatDate(p.promo_ends_at) }}</span></td>
                         <td class="text-right">{{ formatNumber(p.min_quantity) }}</td>
                         <td class="text-right font-semibold" :class="p.stock < p.min_quantity ? 'text-red-600' : ''">{{ formatNumber(p.stock) }}</td>
                         <td class="text-right">{{ formatNumber(p.sold_count) }}</td>

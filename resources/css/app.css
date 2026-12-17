@@ -53,3 +53,17 @@
     & th { @apply bg-[#F7F8FA] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wide text-muted whitespace-nowrap; }
     & td { @apply border-t border-line px-3 py-3 align-middle; }
 }
+
+/* Tableaux sur téléphone : chaque ligne devient une fiche, rien ne sort de l'écran. */
+@media (width < 48rem) {
+    .is-stacked thead { display: none; }
+    .is-stacked, .is-stacked tbody { display: block; }
+    .is-stacked tr { display: block; padding: 0.75rem 1rem; border-top: 1px solid var(--color-line); }
+    .is-stacked tbody tr:first-child { border-top: 0; }
+    .is-stacked td { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.15rem 0.75rem; overflow-wrap: anywhere; width: 100%; max-width: none; padding: 0.3rem 0; border: 0; text-align: right; white-space: normal; }
+    .is-stacked td[data-label]:not([data-label='']):not(:first-child)::before { content: attr(data-label); flex-shrink: 0; margin-right: auto; font-size: 0.75rem; font-weight: 600; color: var(--color-muted); text-align: left; }
+    .is-stacked td:first-child { flex-wrap: nowrap; justify-content: flex-start; text-align: left; padding-bottom: 0.5rem; }
+    .is-stacked td[data-label='']:not(:first-child) { justify-content: flex-start; flex-wrap: wrap; padding-top: 0.6rem; }
+    .is-stacked td[data-label='']:not(:first-child) > * { margin-left: 0; }
+    .is-stacked td[colspan] { display: block; text-align: center; }
+}

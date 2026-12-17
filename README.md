@@ -12,6 +12,14 @@ couleurs des maquettes (marine et or, police Montserrat).
 - **Plusieurs offres par produit** : une fiche produit commune, sur laquelle
   chaque fournisseur pose son offre (prix, paliers, minimum, stock, délai).
   L'acheteur compare les offres, la moins chère d'abord.
+- **Demandes de devis** (gratuites) : le commerçant décrit son besoin, les
+  fournisseurs vérifiés répondent par un devis, il compare et accepte le
+  meilleur, ce qui crée la commande. Le fournisseur ne voit jamais l'identité
+  de l'acheteur. Un prix par demande pourra être activé plus tard
+  (`MARKETPLACE_QUOTE_REQUEST_FEE`), une fois le paiement en ligne branché.
+- **Promotions** : un fournisseur fixe une remise en % et une date de fin ;
+  elle s'applique à tous ses paliers et alimente les « Offres du jour ».
+- **Accueil** d'après la maquette AO02, uniquement avec des données réelles.
 - **Catalogue** : catégories Vêtements, Chaussures, Électronique et leurs
   sous-catégories, recherche, filtres (catégorie, fournisseur, prix), tri,
   fiche produit avec **prix dégressifs** selon la quantité et commande minimum.
@@ -104,6 +112,7 @@ Mot de passe pour tous : `password`
 | --- | --- |
 | Administrateur | admin@dealtodeal.test |
 | Acheteur (Boutique Awa Mode) | acheteur@dealtodeal.test |
+| Acheteur (Keur Serigne Shop) | acheteur2@dealtodeal.test |
 | Fournisseur vérifié (Ets Ndiaye Textile) | fournisseur@dealtodeal.test |
 | Fournisseur vérifié (Touba Chaussures Gros) | chaussures@dealtodeal.test |
 | Fournisseur vérifié (Colobane Électro) | electro@dealtodeal.test |
@@ -158,7 +167,7 @@ MySQL.
 
 - Paiement réel Wave, Orange Money, Free Money et carte (PayDunya ou PayTech),
   reversement au fournisseur après réception.
-- Demandes de devis, messagerie acheteur et fournisseur, avis après livraison.
+- Messagerie acheteur et fournisseur, avis après livraison.
 - Notifications SMS et WhatsApp, version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.
 

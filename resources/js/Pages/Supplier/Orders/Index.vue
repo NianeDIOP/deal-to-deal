@@ -20,7 +20,7 @@ function filter(statut) {
             <button v-for="s in statuses" :key="s.value" type="button" class="btn-sm btn" :class="filters.statut === s.value ? 'bg-navy-900 text-white' : 'border border-line bg-white'" @click="filter(s.value)">{{ s.label }}</button>
         </div>
         <div class="card overflow-x-auto">
-            <table class="data-table">
+            <table v-stack class="data-table">
                 <thead><tr><th>Référence</th><th>Client</th><th>Produits</th><th>Date</th><th>Paiement</th><th class="text-right">Montant</th><th>Statut</th></tr></thead>
                 <tbody>
                     <tr v-for="o in orders.data" :key="o.id">

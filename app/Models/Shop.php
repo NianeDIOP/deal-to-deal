@@ -42,6 +42,11 @@ class Shop extends Model
         return $this->hasMany(Product::class, 'created_by_shop_id');
     }
 
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

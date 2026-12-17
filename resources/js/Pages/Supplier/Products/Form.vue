@@ -5,6 +5,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
+import { fcfa } from '@/utils';
 
 /*
  * Trois cas :
@@ -37,10 +38,13 @@ const form = useForm({
     stock: props.offer?.stock ?? 0,
     delivery_days: props.offer?.delivery_days ?? 2,
     status: props.offer?.status || 'active',
+    promo_percent: props.offer?.promo_percent || '',
+    promo_ends_at: props.offer?.promo_ends_at || '',
     price_tiers: props.offer?.price_tiers ? props.offer.price_tiers.map((t) => ({ ...t })) : [],
 });
 
 const units = ['pièce', 'paire', 'lot', 'carton', 'rouleau', 'ensemble', 'douzaine', 'kg', 'sac'];
+const today = new Date().toISOString().slice(0, 10);
 const suspended = computed(() => props.offer?.status === 'suspendue');
 
 function submit() {
@@ -96,7 +100,7 @@ const title = computed(() => (editing.value ? 'Modifier mon offre' : existingPro
                         <p class="text-xs text-muted">{{ product.category?.name }} · vendu à la {{ product.unit }}</p>
                         <p class="mt-2 text-xs text-muted">La fiche est commune à tous les fournisseurs. Pour la corriger, écrivez à l'équipe DEAL TO DEAL.</p>
                     </div>
-                    <StatusBadge v-if="product.status" :status="product.status" :label="product.status_label" />
+                    <StatusBadge v-if="product.status" class="self-start" :status="product.status" :label="product.status_label" />
                 </section>
 
                 <!-- Nouvelle fiche, ou fiche non publiée créée par ce fournisseur -->
@@ -159,6 +163,24 @@ const title = computed(() => (editing.value ? 'Modifier mon offre' : existingPro
                         </div>
                     </div>
 
+                    <div class="rounded-lg bg-red-50/60 p-4">
+                        <p class="label">Promotion (facultatif)</p>
+                        <p class="mb-2 text-xs text-muted">La remise s'applique à tous vos prix, paliers compris. Votre offre apparaît alors dans « Offres du jour ».</p>
+                        <div class="flex flex-wrap items-end gap-4">
+                            <div>
+                                <label class="label" for="promo_percent">Remise (%)</label>
+                                <input id="promo_percent" v-model.number="form.promo_percent" type="number" min="5" max="70" class="field w-28" placeholder="15" />
+                            </div>
+                            <div>
+                                <label class="label" for="promo_ends_at">Jusqu'au</label>
+                                <input id="promo_ends_at" v-model="form.promo_ends_at" type="date" :min="today" class="field w-44" />
+                            </div>
+                            <p v-if="form.price && form.promo_percent" class="pb-2.5 text-sm">Prix affiché : <strong class="text-red-700">{{ fcfa(form.price * (100 - form.promo_percent) / 100) }}</strong></p>
+                            <button v-if="form.promo_percent || form.promo_ends_at" type="button" class="pb-2.5 text-xs font-semibold text-muted underline" @click="form.promo_percent = ''; form.promo_ends_at = ''">Retirer</button>
+                        </div>
+                        <p v-if="form.errors.promo_percent || form.errors.promo_ends_at" class="error">{{ form.errors.promo_percent || form.errors.promo_ends_at }}</p>
+                    </div>
+
                     <div>
                         <p class="label">Prix dégressifs (facultatif)</p>
                         <p class="mb-2 text-xs text-muted">Exemple : dès 50 pièces, 1 500 FCFA la pièce.</p>
@@ -181,7 +203,7 @@ const title = computed(() => (editing.value ? 'Modifier mon offre' : existingPro
             <aside class="space-y-4">
                 <section v-if="showProductFields" class="card space-y-3 p-5">
                     <p class="font-extrabold">Photo</p>
-                    <ProductImage :src="product?.image_url" class="aspect-square w-full" />
+                    <ProductImage :src="product?.image_url" :icon="product?.category?.icon" class="aspect-square w-full" />
                     <input type="file" accept="image/*" class="block w-full text-xs" @input="form.image = $event.target.files[0]" />
                     <p v-if="form.errors.image" class="error">{{ form.errors.image }}</p>
                     <p class="text-xs text-muted">JPG ou PNG, 4 Mo au plus.</p>

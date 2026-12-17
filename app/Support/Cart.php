@@ -58,6 +58,7 @@ class Cart
                         'offer_id' => $offer->id,
                         'quantity' => $item->quantity,
                         'unit_price' => $unitPrice,
+                        'promo_percent' => $offer->hasPromo() ? $offer->promo_percent : null,
                         'line_total' => $unitPrice * $item->quantity,
                         'errors' => $errors,
                         // Le produit tel que la ligne l'affiche, avec les conditions de l'offre choisie.
@@ -66,12 +67,12 @@ class Cart
                             'name' => $product->name,
                             'slug' => $product->slug,
                             'unit' => $product->unit,
-                            'price' => $offer->price,
+                            'price' => $offer->discounted($offer->price),
                             'min_quantity' => $offer->min_quantity,
                             'stock' => $offer->stock,
                             'image_url' => $product->image_url,
                             'category_icon' => $product->category?->icon,
-                            'price_tiers' => $offer->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
+                            'price_tiers' => $offer->finalTiers(),
                         ],
                     ];
                 })->values();

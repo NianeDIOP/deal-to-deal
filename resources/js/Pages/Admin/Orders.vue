@@ -24,7 +24,7 @@ const load = (extra = {}) => router.get('/admin/commandes', { statut: props.filt
             </form>
         </div>
         <div class="card overflow-x-auto">
-            <table class="data-table">
+            <table v-stack class="data-table">
                 <thead><tr><th>Référence</th><th>Acheteur</th><th>Fournisseur</th><th>Date</th><th>Paiement</th><th class="text-right">Montant</th><th>Statut</th></tr></thead>
                 <tbody>
                     <tr v-for="o in orders.data" :key="o.id">

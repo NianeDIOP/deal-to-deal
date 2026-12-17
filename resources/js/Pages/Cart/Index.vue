@@ -19,7 +19,7 @@ function remove(line) {
 <template>
     <Head title="Panier" />
     <ShopLayout>
-        <div class="mx-auto max-w-7xl px-4">
+        <div class="mx-auto max-w-[1400px] px-4">
             <h1 class="mb-4 text-2xl font-extrabold">Mon panier <span class="text-base font-semibold text-muted">({{ cart.count }} articles)</span></h1>
 
             <div v-if="!cart.count" class="card p-10 text-center">
@@ -39,7 +39,7 @@ function remove(line) {
                             <ProductImage :src="line.product.image_url" :icon="line.product.category_icon" class="h-20 w-20 shrink-0" />
                             <div class="min-w-48 flex-1">
                                 <Link :href="`/produits/${line.product.slug}`" class="font-semibold text-ink">{{ line.product.name }}</Link>
-                                <p class="text-xs text-muted">{{ fcfa(line.unit_price) }} / {{ line.product.unit }} · min. {{ formatNumber(line.product.min_quantity) }} {{ plural(line.product.unit) }}</p>
+                                <p class="text-xs text-muted">{{ fcfa(line.unit_price) }} / {{ line.product.unit }} · min. {{ formatNumber(line.product.min_quantity) }} {{ plural(line.product.unit) }}<span v-if="line.promo_percent" class="ml-1 rounded bg-red-50 px-1 font-bold text-red-700">−{{ line.promo_percent }} %</span></p>
                                 <p v-for="e in line.errors" :key="e" class="error">{{ e }}</p>
                                 <div class="mt-2 flex items-center gap-3">
                                     <QuantityInput v-model="line.quantity" :min="1" :max="line.product.stock" @commit="updateQuantity(line)" />

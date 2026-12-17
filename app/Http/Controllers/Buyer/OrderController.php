@@ -25,7 +25,7 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): Response
     {
         abort_unless($order->buyer_id === $request->user()->id, 404);
-        $order->load(['shop', 'items.product']);
+        $order->load(['shop', 'items.product.category']);
 
         return Inertia::render('Orders/Show', ['order' => OrderPresenter::detail($order, OrderPresenter::FOR_BUYER)]);
     }

@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Shop;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +22,7 @@ class CatalogController extends Controller
             'fournisseur' => ['nullable', 'string', 'max:100'],
             'prix_min' => ['nullable', 'integer', 'min:0'],
             'prix_max' => ['nullable', 'integer', 'min:0'],
+            'selection' => ['nullable', 'in:offres,expedition'],
             'tri' => ['nullable', 'in:recent,prix_asc,prix_desc,ventes'],
         ]);
 
@@ -32,10 +34,11 @@ class CatalogController extends Controller
             : null;
         $min = $filters['prix_min'] ?? null;
         $max = $filters['prix_max'] ?? null;
+        $selection = $filters['selection'] ?? null;
 
         $products = Product::visible()
             ->withCardData()
-            ->withMin('sellingOffers as best_price', 'price')
+            ->withMin('sellingOffers as best_price', DB::raw(Offer::finalPriceSql()))
             ->withSum('sellingOffers as total_sold', 'sold_count')
             ->when($filters['q'] ?? null, function ($query, $q) {
                 $query->where(fn ($w) => $w->where('name', 'like', "%{$q}%")
@@ -43,10 +46,12 @@ class CatalogController extends Controller
             })
             ->when($category, fn ($query) => $query->whereIn('category_id', $category->selfAndChildrenIds()))
             // Fournisseur et fourchette de prix : au moins une offre en vente qui correspond.
-            ->when($shop || $min || $max, fn ($query) => $query->whereHas('offers', fn (Builder $o) => $o->selling()
+            ->when($shop || $min || $max || $selection, fn ($query) => $query->whereHas('offers', fn (Builder $o) => $o->selling()
                 ->when($shop, fn ($q) => $q->where('shop_id', $shop->id))
-                ->when($min, fn ($q) => $q->where('price', '>=', $min))
-                ->when($max, fn ($q) => $q->where('price', '<=', $max))))
+                ->when($selection === 'offres', fn ($q) => $q->onPromo())
+                ->when($selection === 'expedition', fn ($q) => $q->where('delivery_days', '<=', 1))
+                ->when($min, fn ($q) => $q->whereRaw(Offer::finalPriceSql().' >= ?', [(int) $min]))
+                ->when($max, fn ($q) => $q->whereRaw(Offer::finalPriceSql().' <= ?', [(int) $max]))))
             ->when($filters['tri'] ?? 'recent', function ($query, $sort) {
                 match ($sort) {
                     'prix_asc' => $query->orderBy('best_price'),
@@ -106,7 +111,7 @@ class CatalogController extends Controller
             ],
             // La moins chère d'abord, puis la plus rapide à livrer.
             'offers' => $product->sellingOffers
-                ->sortBy([['price', 'asc'], ['delivery_days', 'asc']])
+                ->sortBy(fn (Offer $o) => [$o->discounted($o->price), $o->delivery_days])
                 ->map(fn (Offer $o) => ProductPresenter::offer($o))->values(),
             'similar' => ProductPresenter::cards($similar),
             'supplierOffer' => $user?->isSupplier() ? ['has_offer' => (bool) $myOfferId, 'offer_id' => $myOfferId] : null,

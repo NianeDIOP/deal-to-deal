@@ -8,6 +8,7 @@ use App\Enums\ShopStatus;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\QuoteRequest;
 use App\Models\Shop;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -374,6 +375,128 @@ class MarketplaceTest extends TestCase
         $this->assertSame(999, $offer->fresh()->price);           // offre mise à jour
     }
 
+    public function test_quote_request_full_cycle(): void
+    {
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $supplier = $this->user('chaussures@dealtodeal.test');
+        $other = $this->user('textile2@dealtodeal.test');
+
+        $this->actingAs($buyer)->post('/demandes-de-devis', [
+            'title' => '300 paires de baskets blanches',
+            'quantity' => 300,
+            'unit' => 'paire',
+            'delivery_city' => 'Pikine',
+        ])->assertSessionHasNoErrors();
+        $demand = QuoteRequest::where('title', '300 paires de baskets blanches')->sole();
+        $this->assertSame(0, $demand->fee_amount); // gratuit au lancement
+
+        // Le fournisseur voit le besoin, jamais l'identité de l'acheteur.
+        $response = $this->actingAs($supplier)->get("/fournisseur/demandes-de-devis/{$demand->id}")->assertOk();
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        foreach ([$buyer->name, $buyer->email, $buyer->phone, $buyer->company_name] as $secret) {
+            $this->assertStringNotContainsString($secret, $props);
+        }
+
+        $quote = ['quantity' => 300, 'delivery_days' => 3, 'valid_days' => 5];
+        $this->actingAs($supplier)->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", [...$quote, 'unit_price' => 6000]);
+        $this->actingAs($supplier)->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", [...$quote, 'unit_price' => 5800]);
+        $this->actingAs($other)->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", [...$quote, 'unit_price' => 5900]);
+        $this->assertSame(2, $demand->quotes()->count()); // un seul devis par fournisseur, modifiable
+
+        $this->actingAs($buyer)->get("/demandes-de-devis/{$demand->id}")->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('quotes', 2)->where('quotes.0.unit_price', 5800)->missing('quotes.0.shop.phone'));
+
+        $winner = $demand->quotes()->where('shop_id', $supplier->shop->id)->sole();
+        $this->actingAs($buyer)->post("/demandes-de-devis/{$demand->id}/devis/{$winner->id}/accepter", [
+            'delivery_name' => 'Boutique Awa Mode',
+            'delivery_phone' => '770000001',
+            'delivery_city' => 'Pikine',
+            'delivery_address' => 'Marché Zinc',
+            'payment_method' => 'livraison',
+        ])->assertSessionHasNoErrors();
+
+        $order = $winner->fresh()->order;
+        $this->assertSame($supplier->shop->id, $order->shop_id);
+        $this->assertSame(5800 * 300, $order->subtotal);
+        $this->assertSame('attribuee', $demand->fresh()->status->value);
+        $this->assertSame('decline', $demand->quotes()->whereKeyNot($winner->id)->sole()->status->value);
+
+        // Demande attribuée : plus de nouveau devis.
+        $this->actingAs($other)->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", [...$quote, 'unit_price' => 5000])
+            ->assertStatus(422);
+    }
+
+    public function test_quote_access_rules(): void
+    {
+        $demand = QuoteRequest::firstOrFail();
+        $stranger = User::factory()->create(['role' => 'acheteur']);
+        $this->actingAs($stranger)->get("/demandes-de-devis/{$demand->id}")->assertNotFound();
+
+        // Un fournisseur non validé peut lire les demandes mais pas répondre.
+        $this->actingAs($this->user('nouveau@dealtodeal.test'))->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", [
+            'unit_price' => 100, 'quantity' => 1, 'delivery_days' => 1, 'valid_days' => 1,
+        ])->assertForbidden();
+
+        // Délai dépassé : la demande n'accepte plus de devis.
+        $demand->update(['expires_at' => now()->subMinute()]);
+        $this->actingAs($this->user('electro@dealtodeal.test'))->post("/fournisseur/demandes-de-devis/{$demand->id}/devis", [
+            'unit_price' => 100, 'quantity' => 1, 'delivery_days' => 1, 'valid_days' => 1,
+        ])->assertStatus(422);
+    }
+
+    public function test_promotion_lowers_prices_everywhere_until_it_ends(): void
+    {
+        $supplier = $this->user('electro@dealtodeal.test');
+        $offer = $supplier->shop->offers()->whereHas('product', fn ($q) => $q->where('slug', 'enceinte-bluetooth-portable-10-w'))->sole();
+        $form = ['price' => 10000, 'min_quantity' => 6, 'stock' => 300, 'delivery_days' => 2, 'price_tiers' => [['min_quantity' => 30, 'unit_price' => 8000]]];
+
+        // Une remise sans date de fin est refusée.
+        $this->actingAs($supplier)->put("/fournisseur/produits/{$offer->id}", [...$form, 'promo_percent' => 20])->assertSessionHasErrors('promo_ends_at');
+        $this->actingAs($supplier)->put("/fournisseur/produits/{$offer->id}", [...$form, 'promo_percent' => 20, 'promo_ends_at' => now()->addDays(2)->toDateString()])
+            ->assertSessionHasNoErrors();
+
+        $offer->refresh();
+        $this->assertSame(8000, $offer->unitPriceFor(6));
+        $this->assertSame(6400, $offer->unitPriceFor(30)); // palier et promotion se cumulent
+
+        $this->get('/produits/enceinte-bluetooth-portable-10-w')->assertInertia(fn (Assert $page) => $page
+            ->where('offers.0.price', 8000)->where('offers.0.original_price', 10000)->where('offers.0.price_tiers.0.unit_price', 6400));
+
+        // Le filtre de prix porte sur le prix réellement payé.
+        $url = '/catalogue?q=Enceinte&prix_max=8000';
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('products.total', 1));
+        $this->get('/catalogue?q=Enceinte&selection=offres')->assertInertia(fn (Assert $page) => $page->where('products.total', 1));
+
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $this->actingAs($buyer)->post('/panier', ['offer_id' => $offer->id, 'quantity' => 30]);
+        $this->actingAs($buyer)->get('/panier')->assertInertia(fn (Assert $page) => $page->where('cart.subtotal', 30 * 6400));
+
+        // Après la date de fin, les prix normaux reviennent seuls.
+        $this->travel(4)->days();
+        $this->assertSame(8000, $offer->fresh()->unitPriceFor(30));
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('products.total', 0));
+        $this->get('/catalogue?q=Enceinte&selection=offres')->assertInertia(fn (Assert $page) => $page->where('products.total', 0));
+    }
+
+    public function test_home_shows_real_data_without_exposing_buyers(): void
+    {
+        $response = $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->has('deals', 6)->has('requests.items', 5)->has('shops', 3)->has('recommended.products', 12)->where('account', null));
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        foreach (User::where('role', 'acheteur')->get() as $buyer) {
+            foreach ([$buyer->name, $buyer->email, $buyer->phone, $buyer->company_name] as $secret) {
+                $this->assertStringNotContainsString($secret, $props);
+            }
+        }
+        foreach (Shop::all() as $shop) {
+            $this->assertStringNotContainsString($shop->phone, $props);
+        }
+
+        $this->actingAs($this->user('acheteur@dealtodeal.test'))->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('account.order.status', 'en_attente')->has('recommended.based_on', 2));
+        $this->get('/fournisseurs')->assertOk()->assertInertia(fn (Assert $page) => $page->where('shops.total', 5));
+    }
+
     public function test_every_space_page_renders(): void
     {
         $admin = $this->user('admin@dealtodeal.test');
@@ -384,13 +507,13 @@ class MarketplaceTest extends TestCase
         $supplier = $this->user('fournisseur@dealtodeal.test');
         $offer = $supplier->shop->offers()->first();
         $order = $supplier->shop->orders()->first();
-        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}"] as $url) {
+        foreach (['/fournisseur', '/fournisseur/produits', '/fournisseur/produits/create', "/fournisseur/produits/{$offer->id}/edit", '/fournisseur/commandes', "/fournisseur/commandes/{$order->id}", '/fournisseur/demandes-de-devis', '/fournisseur/demandes-de-devis?onglet=mes-devis'] as $url) {
             $this->actingAs($supplier)->get($url)->assertOk();
         }
 
         $buyer = $this->user('acheteur@dealtodeal.test');
         $buyerOrder = $buyer->orders()->first();
-        foreach (['/panier', '/mes-commandes', "/mes-commandes/{$buyerOrder->id}"] as $url) {
+        foreach (['/panier', '/mes-commandes', "/mes-commandes/{$buyerOrder->id}", '/demandes-de-devis', '/demandes-de-devis/nouvelle?besoin=polos&quantite=20'] as $url) {
             $this->actingAs($buyer)->get($url)->assertOk();
         }
     }

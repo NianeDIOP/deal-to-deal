@@ -1,6 +1,8 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
+import CategoryIcon from '@/Components/CategoryIcon.vue';
+import Icon from '@/Components/Icon.vue';
 import ShopLayout from '@/Layouts/ShopLayout.vue';
 import ProductCard from '@/Components/ProductCard.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -14,7 +16,11 @@ const form = reactive({
     tri: props.filters.tri || 'recent',
 });
 
+// Sur téléphone, les filtres sont repliés pour montrer les produits d'abord.
+const showFilters = ref(false);
+
 function apply(extra = {}) {
+    showFilters.value = false;
     const query = { ...props.filters, ...form, ...extra };
     Object.keys(query).forEach((k) => (query[k] === '' || query[k] === null || query[k] === undefined) && delete query[k]);
     if (query.tri === 'recent') delete query.tri;
@@ -25,14 +31,17 @@ function apply(extra = {}) {
 <template>
     <Head :title="currentCategory?.name || currentShop?.name || 'Catalogue'" />
     <ShopLayout>
-        <div class="mx-auto grid max-w-7xl gap-6 px-4 lg:grid-cols-[240px_1fr]">
-            <aside class="space-y-4">
+        <div class="mx-auto grid max-w-[1400px] gap-6 px-4 lg:grid-cols-[240px_1fr]">
+            <button type="button" class="btn-outline w-full lg:hidden" :aria-expanded="showFilters" @click="showFilters = !showFilters">
+                <Icon :name="showFilters ? 'x' : 'menu'" :size="16" /> {{ showFilters ? 'Masquer les filtres' : 'Catégories et prix' }}
+            </button>
+            <aside class="space-y-4 lg:block" :class="!showFilters && 'hidden'">
                 <div class="card p-4">
                     <p class="mb-2 font-extrabold">Catégories</p>
-                    <button type="button" class="block w-full rounded-md px-2 py-1.5 text-left font-semibold hover:bg-navy-50" :class="!filters.categorie ? 'text-navy-600' : 'text-ink'" @click="apply({ categorie: undefined, page: undefined })">Toutes</button>
+                    <button type="button" class="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left font-semibold hover:bg-navy-50" :class="!filters.categorie ? 'bg-navy-50 text-navy-600' : 'text-ink'" @click="apply({ categorie: undefined, page: undefined })"><Icon name="grid" /> Toutes</button>
                     <template v-for="c in categories" :key="c.id">
-                        <button type="button" class="block w-full rounded-md px-2 py-1.5 text-left font-semibold hover:bg-navy-50" :class="filters.categorie === c.slug ? 'text-navy-600' : 'text-ink'" @click="apply({ categorie: c.slug, page: undefined })">{{ c.name }}</button>
-                        <button v-for="child in c.children" :key="child.id" type="button" class="block w-full rounded-md px-2 py-1 pl-5 text-left text-[13px] hover:bg-navy-50" :class="filters.categorie === child.slug ? 'font-bold text-navy-600' : 'text-muted'" @click="apply({ categorie: child.slug, page: undefined })">{{ child.name }}</button>
+                        <button type="button" class="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left font-semibold hover:bg-navy-50" :class="filters.categorie === c.slug ? 'bg-navy-50 text-navy-600' : 'text-ink'" @click="apply({ categorie: c.slug, page: undefined })"><CategoryIcon :icon="c.icon" :size="18" /> {{ c.name }}</button>
+                        <button v-for="child in c.children" :key="child.id" type="button" class="flex w-full items-center gap-2.5 rounded-md py-1 pl-5 pr-2 text-left text-[13px] hover:bg-navy-50" :class="filters.categorie === child.slug ? 'bg-navy-50 font-bold text-navy-600' : 'text-muted'" @click="apply({ categorie: child.slug, page: undefined })"><CategoryIcon :icon="child.icon" /> {{ child.name }}</button>
                     </template>
                 </div>
                 <form class="card space-y-3 p-4" @submit.prevent="apply({ page: undefined })">
@@ -48,8 +57,8 @@ function apply(extra = {}) {
             <section>
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 class="text-xl font-extrabold">{{ currentShop?.name || currentCategory?.name || (filters.q ? `Résultats pour « ${filters.q} »` : 'Tout le catalogue') }}</h1>
-                        <p class="text-xs text-muted">{{ formatNumber(products.total) }} produits</p>
+                        <h1 class="text-xl font-extrabold">{{ currentShop?.name || currentCategory?.name || { offres: 'Offres du jour', expedition: 'Prêt à expédier : livré en 24 h' }[filters.selection] || (filters.q ? `Résultats pour « ${filters.q} »` : 'Tout le catalogue') }}</h1>
+                        <p class="text-xs text-muted">{{ formatNumber(products.total) }} {{ products.total > 1 ? 'produits' : 'produit' }}</p>
                     </div>
                     <label class="flex items-center gap-2 text-xs font-semibold">Trier par
                         <select v-model="form.tri" class="field w-auto py-2" @change="apply({ page: undefined })">

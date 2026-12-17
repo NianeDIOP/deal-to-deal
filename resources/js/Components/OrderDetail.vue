@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import StatusBadge from './StatusBadge.vue';
 import ProductImage from './ProductImage.vue';
 import Icon from './Icon.vue';
-import { fcfa, formatDate } from '@/utils';
+import { fcfa, formatDate, plural } from '@/utils';
 
 defineProps({ order: Object, party: { type: String, default: 'shop' } });
 </script>
@@ -37,19 +37,19 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
 
         <div class="grid gap-4 lg:grid-cols-[1fr_300px]">
             <div class="card overflow-hidden">
-                <table class="data-table">
+                <table v-stack class="data-table">
                     <thead><tr><th>Produit</th><th class="text-right">Prix unitaire</th><th class="text-right">Quantité</th><th class="text-right">Total</th></tr></thead>
                     <tbody>
                         <tr v-for="item in order.items" :key="item.id">
                             <td>
                                 <div class="flex items-center gap-3">
-                                    <ProductImage :src="item.image_url" class="h-10 w-10 shrink-0" />
+                                    <ProductImage :src="item.image_url" :icon="item.icon" class="h-10 w-10 shrink-0" />
                                     <Link v-if="item.product_slug" :href="`/produits/${item.product_slug}`" class="font-semibold text-ink">{{ item.product_name }}</Link>
                                     <span v-else class="font-semibold">{{ item.product_name }}</span>
                                 </div>
                             </td>
                             <td class="text-right">{{ fcfa(item.unit_price) }}</td>
-                            <td class="text-right">{{ item.quantity }} {{ item.unit }}</td>
+                            <td class="text-right">{{ item.quantity }} {{ item.quantity > 1 ? plural(item.unit) : item.unit }}</td>
                             <td class="text-right font-bold">{{ fcfa(item.line_total) }}</td>
                         </tr>
                     </tbody>

@@ -6,12 +6,14 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Buyer;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Supplier;
 use Illuminate\Support\Facades\Route;
 
 // Pages publiques
 Route::get('/', HomeController::class)->name('home');
 Route::get('/catalogue', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/fournisseurs', [ShopController::class, 'index'])->name('shops.index');
 Route::get('/produits/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Connexion et inscription
@@ -33,6 +35,13 @@ Route::middleware(['auth', 'role:acheteur'])->group(function () {
     Route::get('/commande', [Buyer\CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/commande', [Buyer\CheckoutController::class, 'store'])->name('checkout.store');
 
+    Route::get('/demandes-de-devis', [Buyer\QuoteRequestController::class, 'index'])->name('quotes.index');
+    Route::get('/demandes-de-devis/nouvelle', [Buyer\QuoteRequestController::class, 'create'])->name('quotes.create');
+    Route::post('/demandes-de-devis', [Buyer\QuoteRequestController::class, 'store'])->name('quotes.store');
+    Route::get('/demandes-de-devis/{quoteRequest}', [Buyer\QuoteRequestController::class, 'show'])->name('quotes.show');
+    Route::post('/demandes-de-devis/{quoteRequest}/devis/{quote}/accepter', [Buyer\QuoteRequestController::class, 'accept'])->name('quotes.accept');
+    Route::post('/demandes-de-devis/{quoteRequest}/fermer', [Buyer\QuoteRequestController::class, 'close'])->name('quotes.close');
+
     Route::get('/mes-commandes', [Buyer\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mes-commandes/{order}', [Buyer\OrderController::class, 'show'])->name('orders.show');
 });
@@ -44,6 +53,9 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
         ->except('show')
         ->parameters(['produits' => 'offer'])
         ->names('products');
+    Route::get('/demandes-de-devis', [Supplier\QuoteRequestController::class, 'index'])->name('quotes.index');
+    Route::get('/demandes-de-devis/{quoteRequest}', [Supplier\QuoteRequestController::class, 'show'])->name('quotes.show');
+    Route::post('/demandes-de-devis/{quoteRequest}/devis', [Supplier\QuoteRequestController::class, 'respond'])->name('quotes.respond');
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Supplier\OrderController::class, 'update'])->name('orders.update');

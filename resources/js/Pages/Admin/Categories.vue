@@ -33,17 +33,17 @@ function destroy(category) {
     <Head title="Catégories" />
     <DashboardLayout title="Catégories">
         <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
-            <div class="space-y-4">
+            <div class="min-w-0 space-y-4">
                 <div v-for="c in categories" :key="c.id" class="card overflow-hidden">
-                    <div class="flex items-center gap-3 bg-navy-50 px-4 py-3">
-                        <ProductImage :icon="c.icon" class="h-9 w-9" />
-                        <p class="flex-1 font-extrabold" :class="!c.is_active && 'line-through opacity-50'">{{ c.name }} <span class="text-xs font-normal text-muted">· {{ c.products_count }} produits</span></p>
+                    <div class="flex flex-wrap items-center gap-2 bg-navy-50 px-4 py-3 sm:gap-3">
+                        <ProductImage :icon="c.icon" class="h-9 w-9 shrink-0" />
+                        <p class="min-w-28 flex-1 font-extrabold" :class="!c.is_active && 'line-through opacity-50'">{{ c.name }} <span class="text-xs font-normal text-muted">· {{ c.products_count }} produits</span></p>
                         <button type="button" class="btn-outline btn-sm" @click="rename(c)"><Icon name="edit" :size="14" /></button>
                         <button type="button" class="btn-outline btn-sm" @click="toggle(c)">{{ c.is_active ? 'Masquer' : 'Afficher' }}</button>
                     </div>
                     <ul>
-                        <li v-for="child in c.children" :key="child.id" class="flex items-center gap-3 border-t border-line px-4 py-2.5 pl-8">
-                            <span class="flex-1" :class="!child.is_active && 'line-through opacity-50'">{{ child.name }} <span class="text-xs text-muted">· {{ child.products_count }} produits</span></span>
+                        <li v-for="child in c.children" :key="child.id" class="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5 sm:gap-3 sm:pl-8">
+                            <span class="min-w-28 flex-1" :class="!child.is_active && 'line-through opacity-50'">{{ child.name }} <span class="text-xs text-muted">· {{ child.products_count }} produits</span></span>
                             <button type="button" class="btn-outline btn-sm" @click="rename(child)"><Icon name="edit" :size="14" /></button>
                             <button type="button" class="btn-outline btn-sm" @click="toggle(child)">{{ child.is_active ? 'Masquer' : 'Afficher' }}</button>
                             <button type="button" class="btn-danger btn-sm" :disabled="child.products_count > 0" @click="destroy(child)"><Icon name="trash" :size="14" /></button>

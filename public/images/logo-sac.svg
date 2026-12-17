@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="240 120 440 440"><defs>
+ <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#1450C8"/><stop offset="1" stop-color="#0B2A66"/></linearGradient>
+ <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#082052"/><stop offset="1" stop-color="#0B2A66"/></linearGradient>
+</defs><g transform="translate(-30,0)">
+<!-- handle -->
+<path d="M405 245 C405 120 555 120 555 245" fill="none" stroke="#FDB913" stroke-width="26" stroke-linecap="round"/>
+<!-- bag body -->
+<path d="M330 230 L600 230 L640 540 L300 540 Z" fill="url(#bag)"/>
+<path d="M600 230 L640 230 L680 520 L640 540 Z" fill="url(#side)"/>
+<circle cx="405" cy="262" r="11" fill="#FDB913"/><circle cx="555" cy="262" r="11" fill="#FDB913"/>
+<!-- cursor -->
+<path d="M430 330 L430 470 L463 438 L488 492 L512 481 L488 428 L533 426 Z" fill="#FFFFFF" stroke="#0B2A66" stroke-width="7" stroke-linejoin="round"/>
+<g stroke="#FDB913" stroke-width="10" stroke-linecap="round">
+ <line x1="452" y1="300" x2="458" y2="270"/><line x1="482" y1="315" x2="502" y2="292"/><line x1="497" y1="345" x2="525" y2="338"/>
+</g>
+</g>
+</svg>

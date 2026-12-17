@@ -27,7 +27,7 @@ const update = (product, data) => router.patch(`/admin/produits/${product.id}`, 
             </form>
         </div>
         <div class="card overflow-x-auto">
-            <table class="data-table">
+            <table v-stack class="data-table">
                 <thead><tr><th>Produit</th><th>Créée par</th><th class="text-right">Offres</th><th class="text-right">Meilleur prix</th><th>Statut</th><th>À la une</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="p in products.data" :key="p.id">

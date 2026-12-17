@@ -25,10 +25,18 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role->value,
                     'role_label' => $user->role->label(),
                     'company_name' => $user->company_name,
+                    'city' => $user->city,
                     'shop_status' => $user->isSupplier() ? $user->shop?->status?->value : null,
                 ] : null,
             ],
             'cartCount' => fn () => $user && $user->isBuyer() ? $user->cartItems()->count() : 0,
+            'cartTotal' => fn () => $user && $user->isBuyer() && $user->cartItems()->exists()
+                ? (new \App\Support\Cart($user))->summary()['subtotal']
+                : 0,
+            // Demandes de devis ouvertes auxquelles le fournisseur n'a pas encore répondu (pastille du menu).
+            'quotesToAnswer' => fn () => $user && $user->isSupplier() && $user->shop
+                ? \App\Http\Controllers\Supplier\QuoteRequestController::pendingCount($user->shop)
+                : 0,
             'menuCategories' => fn () => Category::roots()->active()
                 ->get(['id', 'name', 'slug', 'icon']),
             'flash' => [

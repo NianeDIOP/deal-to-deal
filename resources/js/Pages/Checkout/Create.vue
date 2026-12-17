@@ -21,7 +21,7 @@ const colors = { wave: 'text-sky-600', orange_money: 'text-orange-600', free_mon
 <template>
     <Head title="Validation de la commande" />
     <ShopLayout>
-        <form class="mx-auto grid max-w-7xl gap-6 px-4 lg:grid-cols-[1fr_360px]" @submit.prevent="form.post('/commande')">
+        <form class="mx-auto grid max-w-[1400px] gap-6 px-4 lg:grid-cols-[1fr_360px]" @submit.prevent="form.post('/commande')">
             <div class="space-y-4">
                 <Link href="/panier" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Retour au panier</Link>
                 <h1 class="text-2xl font-extrabold">Validation de la commande</h1>

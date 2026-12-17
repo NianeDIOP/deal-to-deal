@@ -79,6 +79,7 @@ class OrderPresenter
                 'product_name' => $item->product_name,
                 'product_slug' => $item->product?->slug,
                 'image_url' => $item->product?->image_url,
+                'icon' => $item->product?->category?->icon,
                 'unit' => $item->unit,
                 'unit_price' => $item->unit_price,
                 'quantity' => $item->quantity,

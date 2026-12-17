@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Shop;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -40,6 +41,8 @@ class ProductController extends Controller
                 'image_url' => $o->product->image_url,
                 'category' => $o->product->category?->only(['name', 'icon']),
                 'price' => $o->price,
+                'promo_percent' => $o->hasPromo() ? $o->promo_percent : null,
+                'promo_ends_at' => $o->hasPromo() ? $o->promo_ends_at->toIso8601String() : null,
                 'min_quantity' => $o->min_quantity,
                 'stock' => $o->stock,
                 'sold_count' => $o->sold_count,
@@ -138,6 +141,8 @@ class ProductController extends Controller
         return Inertia::render('Supplier/Products/Form', [
             'offer' => [
                 ...$offer->only(['id', 'price', 'min_quantity', 'stock', 'delivery_days']),
+                'promo_percent' => $offer->hasPromo() ? $offer->promo_percent : null,
+                'promo_ends_at' => $offer->hasPromo() ? $offer->promo_ends_at->toDateString() : null,
                 'status' => $offer->status->value,
                 'status_label' => $offer->status->label(),
                 'price_tiers' => $offer->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
@@ -255,12 +260,14 @@ class ProductController extends Controller
             ? [OfferStatus::Suspended->value]
             : array_map(fn ($s) => $s->value, OfferStatus::forSupplier());
 
-        return $request->validate([
+        $data = $request->validate([
             'price' => ['required', 'integer', 'min:1'],
             'min_quantity' => ['required', 'integer', 'min:1'],
             'stock' => ['required', 'integer', 'min:0'],
             'delivery_days' => ['required', 'integer', 'min:0', 'max:60'],
             'status' => ['sometimes', Rule::in($statuses)],
+            'promo_percent' => ['nullable', 'required_with:promo_ends_at', 'integer', 'min:5', 'max:70'],
+            'promo_ends_at' => ['nullable', 'required_with:promo_percent', 'date', 'after_or_equal:today', 'before_or_equal:+60 days'],
             'price_tiers' => ['nullable', 'array', 'max:5'],
             'price_tiers.*.min_quantity' => ['required', 'integer', 'min:2', 'distinct'],
             'price_tiers.*.unit_price' => ['required', 'integer', 'min:1', 'lt:price'],
@@ -272,9 +279,16 @@ class ProductController extends Controller
             'price' => 'prix',
             'min_quantity' => 'quantité minimum',
             'delivery_days' => 'délai de livraison',
+            'promo_percent' => 'remise',
+            'promo_ends_at' => 'fin de la promotion',
             'price_tiers.*.min_quantity' => 'quantité du palier',
             'price_tiers.*.unit_price' => 'prix du palier',
         ]);
+        if (! empty($data['promo_ends_at'])) {
+            $data['promo_ends_at'] = Carbon::parse($data['promo_ends_at'])->endOfDay(); // valable toute la journée
+        }
+
+        return $data;
     }
 
     private function categoryOptions()

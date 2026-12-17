@@ -31,7 +31,7 @@ defineProps({ shop: Object, stats: Object, recentOrders: Array });
                 <Link href="/fournisseur/commandes" class="text-xs font-bold">Toutes les commandes ›</Link>
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table">
+                <table v-stack class="data-table">
                     <thead><tr><th>Référence</th><th>Client</th><th>Produits</th><th>Date</th><th class="text-right">Montant</th><th>Statut</th></tr></thead>
                     <tbody>
                         <tr v-for="o in recentOrders" :key="o.id">

@@ -7,4 +7,8 @@ return [
 
     // Commission prélevée sur les ventes (exemple, à confirmer avec le client).
     'commission_rate' => (float) env('MARKETPLACE_COMMISSION_RATE', 0.05),
+
+    // Prix d'une demande de devis pour le commerçant. 0 = gratuit (choix du lancement).
+    // Le paiement de ce montant sera branché avec l'agrégateur avant d'activer un prix.
+    'quote_request_fee' => (int) env('MARKETPLACE_QUOTE_REQUEST_FEE', 0),
 ];

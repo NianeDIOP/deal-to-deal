@@ -19,7 +19,7 @@ const setStatus = (shop, status) => router.patch(`/admin/fournisseurs/${shop.id}
             <button v-for="s in statuses" :key="s.value" type="button" class="btn-sm btn" :class="filters.statut === s.value ? 'bg-navy-900 text-white' : 'border border-line bg-white'" @click="filter(s.value)">{{ s.label }}</button>
         </div>
         <div class="card overflow-x-auto">
-            <table class="data-table">
+            <table v-stack class="data-table">
                 <thead><tr><th>Boutique</th><th>Responsable</th><th>Ville</th><th>Produits</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="s in shops.data" :key="s.id">

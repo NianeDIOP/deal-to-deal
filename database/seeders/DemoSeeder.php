@@ -6,6 +6,8 @@ use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\QuoteRequestStatus;
+use App\Enums\QuoteStatus;
 use App\Enums\ProductStatus;
 use App\Enums\Role;
 use App\Enums\ShopStatus;
@@ -13,10 +15,13 @@ use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Quote;
+use App\Models\QuoteRequest;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\Cart;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -46,18 +51,18 @@ class DemoSeeder extends Seeder
 
         $suppliers = [
             'textile' => $this->supplier('fournisseur@dealtodeal.test', 'Moussa Ndiaye', 'Ets Ndiaye Textile', 'Dakar',
-                'Fabricant et grossiste textile au Marché HLM. Tissus wax, t-shirts, polos et uniformes.', ShopStatus::Approved),
+                'Fabricant et grossiste textile. Tissus wax, t-shirts, polos et uniformes.', ShopStatus::Approved),
             'chaussures' => $this->supplier('chaussures@dealtodeal.test', 'Ibrahima Fall', 'Touba Chaussures Gros', 'Touba',
                 'Grossiste en chaussures homme, femme et enfant. Livraison dans tout le Sénégal.', ShopStatus::Approved),
             'electro' => $this->supplier('electro@dealtodeal.test', 'Cheikh Sarr', 'Colobane Électro', 'Dakar',
-                'Importateur de téléphones, accessoires et petit électroménager à Colobane.', ShopStatus::Approved),
+                'Importateur de téléphones, accessoires et petit électroménager.', ShopStatus::Approved),
             'attente' => $this->supplier('nouveau@dealtodeal.test', 'Fatou Sow', 'Sandaga Import', 'Dakar',
                 'Nouveau fournisseur en attente de validation.', ShopStatus::Pending),
         ];
 
         // Deux fournisseurs de plus, pour que plusieurs offres se disputent les mêmes produits.
         $suppliers['textile2'] = $this->supplier('textile2@dealtodeal.test', 'Khady Mbaye', 'Médina Wax et Textile', 'Dakar',
-            'Grossiste en tissus wax et prêt-à-porter à la Médina.', ShopStatus::Approved);
+            'Grossiste en tissus wax et prêt-à-porter.', ShopStatus::Approved);
         $suppliers['electro2'] = $this->supplier('electro2@dealtodeal.test', 'Omar Diallo', 'Sandaga Phone Center', 'Dakar',
             'Accessoires de téléphone en gros, arrivages chaque semaine.', ShopStatus::Approved);
 
@@ -159,10 +164,32 @@ class DemoSeeder extends Seeder
                     'is_featured' => $featured,
                 ]
             );
+            // Visuels des maquettes pour les produits sans illustration de catégorie adaptée.
+            $image = match (true) {
+                str_starts_with($name, 'Polo') => 'polo.svg',
+                str_starts_with($name, 'Jean') => 'jean.svg',
+                default => null,
+            };
+            if ($image) {
+                Storage::disk('public')->put("produits/demo/{$image}", file_get_contents(__DIR__."/images/{$image}"));
+                $product->update(['image_path' => "produits/demo/{$image}"]);
+            }
             foreach ($offers as [$shopKey, $price, $min, $stock, $tiers, $days]) {
                 $this->offer($product, $suppliers[$shopKey], $price, $min, $stock, $tiers, $days, random_int(40, 900));
             }
         }
+
+        // Promotions de démonstration, et dates de publication étalées (pour le badge « Nouveau »).
+        foreach ([
+            ['electro2', 'ecouteurs-sans-fil', 18], ['chaussures', 'baskets-toile', 12], ['textile', 'polo-pique', 25],
+            ['electro2', 'batterie-externe', 20], ['textile2', 'robe-wax', 15], ['electro', 'blender', 10],
+        ] as [$shopKey, $slug, $percent]) {
+            Offer::where('shop_id', $suppliers[$shopKey]->id)
+                ->whereHas('product', fn ($q) => $q->where('slug', 'like', "{$slug}%"))
+                ->update(['promo_percent' => $percent, 'promo_ends_at' => now()->addDay()->endOfDay()]);
+        }
+        Product::where('status', ProductStatus::Published)->orderBy('id')->get()
+            ->each(fn (Product $p, int $i) => $p->forceFill(['created_at' => now()->subDays(60 - $i * 3 > 0 ? 60 - $i * 3 : 2)])->saveQuietly());
 
         // Fiches en attente de modération : chez un fournisseur vérifié, et chez un fournisseur pas encore validé.
         $pending = [
@@ -179,6 +206,78 @@ class DemoSeeder extends Seeder
                 'status' => ProductStatus::Pending,
             ]);
             $this->offer($product, $suppliers[$shopKey], $price, $min, $stock, [], 3, 0);
+        }
+
+        if (! QuoteRequest::where('buyer_id', $buyer->id)->exists()) {
+            $polo = Product::where('slug', 'polo-pique-homme-brodable-coton-220-g-m-a-xxl')->first();
+            $demand = $buyer->quoteRequests()->create([
+                'reference' => QuoteRequest::newReference(),
+                'category_id' => $polo?->category_id,
+                'product_id' => $polo?->id,
+                'title' => '200 polos bleu marine taille XL, logo brodé sur la poitrine',
+                'details' => "Logo 1 couleur, environ 8 cm. Livraison à Pikine avant le 22 décembre.",
+                'quantity' => 200,
+                'unit' => 'pièce',
+                'target_price' => 2600,
+                'delivery_city' => 'Pikine',
+                'needed_by' => now()->addDays(5)->toDateString(),
+                'status' => QuoteRequestStatus::Open,
+                'expires_at' => now()->addDays(QuoteRequest::OPEN_DAYS),
+            ]);
+            foreach ([
+                ['textile', 2750, 2, 'Bonjour, marquage brodé compris. Je peux livrer sous 48 h à Pikine.'],
+                ['textile2', 2650, 4, 'Broderie 1 couleur incluse, échantillon possible avant production.'],
+            ] as [$shopKey, $price, $days, $message]) {
+                $demand->quotes()->create([
+                    'reference' => Quote::newReference(),
+                    'shop_id' => $suppliers[$shopKey]->id,
+                    'unit_price' => $price,
+                    'quantity' => 200,
+                    'delivery_days' => $days,
+                    'valid_until' => now()->addDays(5)->toDateString(),
+                    'message' => $message,
+                    'status' => QuoteStatus::Sent,
+                ]);
+            }
+
+            $buyer->quoteRequests()->create([
+                'reference' => QuoteRequest::newReference(),
+                'category_id' => $categories['sandales-et-claquettes'],
+                'title' => '500 paires de claquettes enfant, pointures 28 à 34',
+                'details' => 'Coloris assortis, emballage par paire.',
+                'quantity' => 500,
+                'unit' => 'paire',
+                'delivery_city' => 'Pikine',
+                'status' => QuoteRequestStatus::Open,
+                'expires_at' => now()->addDays(QuoteRequest::OPEN_DAYS),
+            ]);
+        }
+
+        $buyer2 = User::updateOrCreate(['email' => 'acheteur2@dealtodeal.test'], [
+            'name' => 'Serigne Gueye',
+            'company_name' => 'Keur Serigne Shop',
+            'password' => 'password',
+            'role' => Role::Buyer,
+            'phone' => '77 000 00 02',
+            'city' => 'Guédiawaye',
+        ]);
+        if (! QuoteRequest::where('buyer_id', $buyer2->id)->exists()) {
+            foreach ([
+                ['uniformes-et-tenues-de-travail', '350 uniformes scolaires bleu ciel, 6 à 14 ans', 350, 'ensemble', 'Thiès', 180],
+                ['accessoires-telephone', '1 000 chargeurs USB-C 20 W', 1000, 'pièce', 'Dakar', 45],
+                ['tissus-et-wax', '120 pièces de wax, motifs assortis', 120, 'pièce', 'Kaolack', 320],
+            ] as [$slug, $title, $quantity, $unit, $city, $minutes]) {
+                $buyer2->quoteRequests()->make([
+                    'reference' => QuoteRequest::newReference(),
+                    'category_id' => $categories[$slug],
+                    'title' => $title,
+                    'quantity' => $quantity,
+                    'unit' => $unit,
+                    'delivery_city' => $city,
+                    'status' => QuoteRequestStatus::Open,
+                    'expires_at' => now()->addDays(QuoteRequest::OPEN_DAYS),
+                ])->forceFill(['created_at' => now()->subMinutes($minutes)])->save();
+            }
         }
 
         if (! Order::where('buyer_id', $buyer->id)->exists()) {

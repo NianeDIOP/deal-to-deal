@@ -43,7 +43,7 @@ function addToCart() {
 <template>
     <Head :title="product.name" />
     <ShopLayout>
-        <div class="mx-auto max-w-7xl space-y-8 px-4">
+        <div class="mx-auto max-w-[1400px] space-y-8 px-4">
             <nav class="text-xs text-muted">
                 <Link href="/catalogue">Catalogue</Link>
                 <template v-if="product.category.parent"> › <Link :href="`/catalogue?categorie=${product.category.parent.slug}`">{{ product.category.parent.name }}</Link></template>
@@ -69,9 +69,11 @@ function addToCart() {
                             <span class="flex items-center gap-1 text-xs font-semibold text-emerald-700"><Icon name="shield" :size="13" /> Vérifié</span>
                         </p>
                         <p class="text-xs text-muted">{{ delay(selected.delivery_days) }} · Stock : {{ formatNumber(selected.stock) }} {{ plural(product.unit) }}</p>
+                        <a v-if="offers.length > 1" href="#offres" class="mt-1 inline-block text-xs font-bold lg:hidden">Comparer les {{ offers.length }} offres ↓</a>
                     </div>
 
                     <div class="card overflow-hidden">
+                        <p v-if="selected.promo_percent" class="bg-red-50 px-4 py-2 text-xs font-bold text-red-700">Promotion −{{ selected.promo_percent }} % jusqu'au {{ formatDate(selected.promo_ends_at) }}, déjà comprise dans les prix <s class="font-medium text-muted">({{ fcfa(selected.original_price) }})</s></p>
                         <p class="bg-navy-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-navy-900">Prix selon la quantité</p>
                         <div class="grid grid-cols-3 divide-x divide-line">
                             <div v-for="(t, i) in tiers" :key="i" class="px-4 py-3" :class="unitPrice === t.unit_price ? 'bg-gold-100' : ''">
@@ -86,11 +88,12 @@ function addToCart() {
                             <QuantityInput v-model="form.quantity" :min="selected.min_quantity" :max="selected.stock" />
                             <p class="text-sm">Total : <span class="text-lg font-extrabold text-navy-900">{{ fcfa(unitPrice * form.quantity) }}</span></p>
                         </div>
-                        <p class="text-xs text-muted">Commande minimum chez ce fournisseur : {{ formatNumber(selected.min_quantity) }} {{ plural(product.unit) }}</p>
+                        <p class="text-xs text-muted">Commande minimum chez ce fournisseur : {{ formatNumber(selected.min_quantity) }} {{ plural(product.unit) }}. Grosse quantité ou personnalisation ? Demandez un devis gratuit à tous les fournisseurs.</p>
                         <p v-if="form.errors.quantity" class="error">{{ form.errors.quantity }}</p>
                         <div class="flex flex-wrap gap-3">
                             <button v-if="user" type="button" class="btn-gold" :disabled="form.processing || selected.stock < selected.min_quantity" @click="addToCart"><Icon name="cart" /> Ajouter au panier</button>
                             <Link v-else href="/connexion" class="btn-gold"><Icon name="cart" /> Se connecter pour commander</Link>
+                            <Link :href="`/demandes-de-devis/nouvelle?produit=${product.slug}&quantite=${form.quantity}`" class="btn-outline"><Icon name="quote" /> Demander un devis</Link>
                         </div>
                     </div>
                     <div v-else-if="supplierOffer" class="rounded-lg bg-navy-50 p-3 text-sm text-navy-900">
@@ -104,14 +107,9 @@ function addToCart() {
                         </template>
                     </div>
                     <p v-else class="rounded-lg bg-navy-50 p-3 text-xs text-navy-900">Les commandes se passent avec un compte acheteur.</p>
-
-                    <div class="card p-4">
-                        <p class="mb-2 font-extrabold">Description</p>
-                        <p class="whitespace-pre-line text-sm text-ink/80">{{ product.description || 'Pas encore de description.' }}</p>
-                    </div>
                 </div>
 
-                <aside class="space-y-3">
+                <aside id="offres" class="scroll-mt-40 space-y-3">
                     <div class="card overflow-hidden">
                         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
                             <p class="font-extrabold">Comparer les offres <span class="text-xs font-semibold text-muted">({{ offers.length }})</span></p>
@@ -137,7 +135,8 @@ function addToCart() {
                                         <span class="mt-1 block text-xs text-muted">Min. {{ formatNumber(offer.min_quantity) }} · {{ delay(offer.delivery_days) }}</span>
                                     </span>
                                     <span class="text-right">
-                                        <span class="block font-extrabold text-navy-900">{{ fcfa(offer.price) }}</span>
+                                        <span class="block font-extrabold" :class="offer.promo_percent ? 'text-red-700' : 'text-navy-900'">{{ fcfa(offer.price) }}</span>
+                                        <s v-if="offer.original_price" class="block text-[11px] text-muted">{{ fcfa(offer.original_price) }}</s>
                                         <span v-if="offer.lowest_price < offer.price" class="block text-[11px] text-muted">dès {{ fcfa(offer.lowest_price) }}</span>
                                     </span>
                                 </button>
@@ -150,6 +149,11 @@ function addToCart() {
                     </div>
                 </aside>
             </div>
+
+            <section class="card p-5">
+                <h2 class="mb-2 font-extrabold">Description</h2>
+                <p class="whitespace-pre-line text-sm text-ink/80">{{ product.description || 'Pas encore de description.' }}</p>
+            </section>
 
             <section v-if="similar.length">
                 <h2 class="section-title mb-3">Produits similaires</h2>

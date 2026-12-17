@@ -16,6 +16,7 @@ const menus = {
         { href: '/fournisseur', label: 'Tableau de bord', icon: 'chart', exact: true },
         { href: '/fournisseur/produits', label: 'Produits et stock', icon: 'box' },
         { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
+        { href: '/fournisseur/demandes-de-devis', label: 'Demandes de devis', icon: 'quote', badge: 'quotesToAnswer' },
     ],
     admin: [
         { href: '/admin', label: 'Vue d\'ensemble', icon: 'chart', exact: true },
@@ -46,6 +47,7 @@ const isActive = (item) => {
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold"
                     :class="isActive(item) ? 'bg-white/10 text-gold-500 hover:text-gold-500' : 'text-white/80 hover:bg-white/5 hover:text-white'">
                     <Icon :name="item.icon" /> {{ item.label }}
+                    <span v-if="item.badge && page.props[item.badge]" class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1.5 text-[11px] font-extrabold text-navy-950">{{ page.props[item.badge] }}</span>
                 </Link>
             </nav>
             <div class="absolute inset-x-0 bottom-0 border-t border-white/10 p-4">

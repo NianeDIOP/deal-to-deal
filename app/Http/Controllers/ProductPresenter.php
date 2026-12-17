@@ -17,6 +17,8 @@ class ProductPresenter
     {
         $offers = $product->relationLoaded('sellingOffers') ? $product->sellingOffers : $product->sellingOffers()->with('priceTiers', 'shop')->get();
         $single = $offers->count() === 1 ? $offers->first() : null;
+        // L'offre la moins chère, promotion comprise : c'est elle que la carte met en avant.
+        $best = $offers->sortBy(fn (Offer $o) => $o->discounted($o->price))->first();
 
         return [
             'id' => $product->id,
@@ -24,7 +26,13 @@ class ProductPresenter
             'slug' => $product->slug,
             'unit' => $product->unit,
             'image_url' => $product->image_url,
-            'price' => (int) ($offers->min('price') ?? 0),
+            'price' => $best ? $best->discounted($best->price) : 0,
+            'original_price' => $best?->hasPromo() ? $best->price : null,
+            'promo_percent' => $best?->hasPromo() ? $best->promo_percent : null,
+            'promo_ends_at' => $best?->hasPromo() ? $best->promo_ends_at->toIso8601String() : null,
+            'best_stock' => (int) ($best?->stock ?? 0),
+            'delivery_days' => $offers->min('delivery_days'),
+            'is_new' => (bool) $product->created_at?->isAfter(now()->subDays(7)),
             'lowest_price' => (int) ($offers->map(fn (Offer $o) => $o->lowest_price)->min() ?? 0),
             'min_quantity' => (int) ($offers->min('min_quantity') ?? 0),
             'stock' => (int) $offers->sum('stock'),
@@ -45,13 +53,16 @@ class ProductPresenter
     {
         return [
             'id' => $offer->id,
-            'price' => $offer->price,
+            'price' => $offer->discounted($offer->price),
+            'original_price' => $offer->hasPromo() ? $offer->price : null,
+            'promo_percent' => $offer->hasPromo() ? $offer->promo_percent : null,
+            'promo_ends_at' => $offer->hasPromo() ? $offer->promo_ends_at->toIso8601String() : null,
             'lowest_price' => $offer->lowest_price,
             'min_quantity' => $offer->min_quantity,
             'stock' => $offer->stock,
             'delivery_days' => $offer->delivery_days,
             'sold_count' => $offer->sold_count,
-            'price_tiers' => $offer->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
+            'price_tiers' => $offer->finalTiers(),
             'shop' => [
                 ...$offer->shop->only(['id', 'name', 'slug', 'city']),
                 'verified_at' => $offer->shop->verified_at?->toDateString(),

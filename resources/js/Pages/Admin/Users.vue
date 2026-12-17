@@ -25,7 +25,7 @@ const toggle = (user) => router.patch(`/admin/utilisateurs/${user.id}`, { is_act
             </form>
         </div>
         <div class="card overflow-x-auto">
-            <table class="data-table">
+            <table v-stack class="data-table">
                 <thead><tr><th>Nom</th><th>Boutique / entreprise</th><th>Rôle</th><th>Téléphone</th><th>Ville</th><th>Inscrit le</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="u in users.data" :key="u.id" :class="!u.is_active && 'opacity-50'">

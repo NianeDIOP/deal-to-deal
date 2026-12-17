@@ -16,6 +16,22 @@ export function formatDate(iso, withTime = false) {
     return new Intl.DateTimeFormat('fr-FR', options).format(new Date(iso));
 }
 
+/** Date de livraison au plus tôt : 2 -> « sam. 19 déc. » */
+export function deliveryDate(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + (days || 0));
+    return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
+}
+
+/** « il y a 12 min », « il y a 3 h », « il y a 2 j » */
+export function timeAgo(iso) {
+    const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 60000));
+    if (minutes < 1) return "à l'instant";
+    if (minutes < 60) return `il y a ${minutes} min`;
+    if (minutes < 1440) return `il y a ${Math.floor(minutes / 60)} h`;
+    return `il y a ${Math.floor(minutes / 1440)} j`;
+}
+
 /** Prix unitaire selon la quantité (prix dégressifs), comme côté serveur. */
 export function unitPriceFor(product, quantity) {
     let price = product.price;
@@ -39,6 +55,13 @@ export const statusTones = {
     paye: 'green',
     rembourse: 'gray',
     active: 'green',
+    ouverte: 'blue',
+    attribuee: 'green',
+    fermee: 'gray',
+    expiree: 'gray',
+    envoye: 'amber',
+    accepte: 'green',
+    decline: 'gray',
     pause: 'gray',
     suspendue: 'red',
 };
