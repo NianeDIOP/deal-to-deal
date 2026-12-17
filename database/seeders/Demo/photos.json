@@ -1,0 +1,878 @@
+{
+  "wax-0": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Picture_of_African_fabrics_called_Biscuits.jpg/960px-Picture_of_African_fabrics_called_Biscuits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_Biscuits.jpg"
+  },
+  "wax-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Picture_of_African_fabrics_called_Okpuru_anyanwu.jpg/960px-Picture_of_African_fabrics_called_Okpuru_anyanwu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_Okpuru_anyanwu.jpg"
+  },
+  "wax-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Picture_of_African_fabrics_called_Ground_nuts.jpg/960px-Picture_of_African_fabrics_called_Ground_nuts.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_Ground_nuts.jpg"
+  },
+  "wax-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Picture_of_African_fabrics_called_Standing_fan.jpg/960px-Picture_of_African_fabrics_called_Standing_fan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_Standing_fan.jpg"
+  },
+  "wax-4": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Picture_of_African_fabrics_called_Broken_plate.jpg/960px-Picture_of_African_fabrics_called_Broken_plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_Broken_plate.jpg"
+  },
+  "wax-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Picture_of_African_fabrics_called_English_gold.jpg/960px-Picture_of_African_fabrics_called_English_gold.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_English_gold.jpg"
+  },
+  "wax-6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/African_fabric_called_yellow_Okoso.jpg/960px-African_fabric_called_yellow_Okoso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Beendy234",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:African_fabric_called_yellow_Okoso.jpg"
+  },
+  "wax-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Picture_of_African_fabrics_called_Necklace.jpg/960px-Picture_of_African_fabrics_called_Necklace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_African_fabrics_called_Necklace.jpg"
+  },
+  "wax-8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Picture_of_an_African_fabrics_called_Television.jpg/960px-Picture_of_an_African_fabrics_called_Television.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_an_African_fabrics_called_Television.jpg"
+  },
+  "wax-9": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Picture_of_an_African_fabric_called_Key.jpg/960px-Picture_of_an_African_fabric_called_Key.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_an_African_fabric_called_Key.jpg"
+  },
+  "wax-10": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Picture_of_an_African_fabric_called_Big_Star.jpg/960px-Picture_of_an_African_fabric_called_Big_Star.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_an_African_fabric_called_Big_Star.jpg"
+  },
+  "wax-11": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Picture_of_an_African_fabric_called_Bible_and_star.jpg/960px-Picture_of_an_African_fabric_called_Bible_and_star.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_an_African_fabric_called_Bible_and_star.jpg"
+  },
+  "wax-12": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Picture_of_an_African_fabric_called_Kpotuba.jpg/960px-Picture_of_an_African_fabric_called_Kpotuba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_an_African_fabric_called_Kpotuba.jpg"
+  },
+  "wax-13": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/African_fabric_called_%E1%BB%8Cn%E1%BB%A5_neli_ak%E1%BB%A5.jpg/960px-African_fabric_called_%E1%BB%8Cn%E1%BB%A5_neli_ak%E1%BB%A5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:African_fabric_called_%E1%BB%8Cn%E1%BB%A5_neli_ak%E1%BB%A5.jpg"
+  },
+  "wax-14": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Picture_of_an_African_fabric_called_one_broken_tiles.jpg/960px-Picture_of_an_African_fabric_called_one_broken_tiles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Crown2022",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Picture_of_an_African_fabric_called_one_broken_tiles.jpg"
+  },
+  "kente-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Traditional_Kente_of_Volta_region.jpg/960px-Traditional_Kente_of_Volta_region.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Warmglow",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Traditional_Kente_of_Volta_region.jpg"
+  },
+  "kente-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Kente_patterns%2C_Tafi%2C_Volta_region.jpg/960px-Kente_patterns%2C_Tafi%2C_Volta_region.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Warmglow",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kente_patterns,_Tafi,_Volta_region.jpg"
+  },
+  "kente-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Kente_cloth_gh.jpg/960px-Kente_cloth_gh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Jemmies02",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kente_cloth_gh.jpg"
+  },
+  "kente-6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Kente_from_Volta_region%2C_Design_of_the_palm_tree.jpg/960px-Kente_from_Volta_region%2C_Design_of_the_palm_tree.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Warmglow",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kente_from_Volta_region,_Design_of_the_palm_tree.jpg"
+  },
+  "kente-8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Kente_Designs%2C_Volta_region.jpg/960px-Kente_Designs%2C_Volta_region.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Warmglow",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kente_Designs,_Volta_region.jpg"
+  },
+  "kente-9": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Colourful_patterns_of_Kente_from_Tafi%2C_Volta_region.jpg/960px-Colourful_patterns_of_Kente_from_Tafi%2C_Volta_region.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Warmglow",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Colourful_patterns_of_Kente_from_Tafi,_Volta_region.jpg"
+  },
+  "kente-11": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Variety_Kente_from_Tafi%2C_Volta_region.jpg/960px-Variety_Kente_from_Tafi%2C_Volta_region.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Warmglow",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Variety_Kente_from_Tafi,_Volta_region.jpg"
+  },
+  "fan-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_mini_table_fan.jpg/960px-A_mini_table_fan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Ugwuba Alumma Rita",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:A_mini_table_fan.jpg"
+  },
+  "fan-19": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Elektrische_ventilator_van_het_merk_Thermor_-_INDUS_V09831.JPG/960px-Elektrische_ventilator_van_het_merk_Thermor_-_INDUS_V09831.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "IlandClara",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Elektrische_ventilator_van_het_merk_Thermor_-_INDUS_V09831.JPG"
+  },
+  "fan-22": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Ventiladorlegal.jpg/960px-Ventiladorlegal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Joch kairos",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ventiladorlegal.jpg"
+  },
+  "iron-0": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Philips_steam_iron_model_HD_1256_A.jpg/960px-Philips_steam_iron_model_HD_1256_A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Nord68",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Philips_steam_iron_model_HD_1256_A.jpg"
+  },
+  "iron-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Ge%C3%ABmailleerd_elektrisch_strijkijzer_van_het_merk_Easipower_-_INDUS_V09438.JPG/960px-Ge%C3%ABmailleerd_elektrisch_strijkijzer_van_het_merk_Easipower_-_INDUS_V09438.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "IlandClara",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ge%C3%ABmailleerd_elektrisch_strijkijzer_van_het_merk_Easipower_-_INDUS_V09438.JPG"
+  },
+  "iron-10": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Elektrisch_strijkijzer_van_het_merk_Kalorik_-_INDUS_V37873-008.jpg/960px-Elektrisch_strijkijzer_van_het_merk_Kalorik_-_INDUS_V37873-008.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "IlandClara",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Elektrisch_strijkijzer_van_het_merk_Kalorik_-_INDUS_V37873-008.jpg"
+  },
+  "iron-12": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Strijkijzer_op_gas_zonder_merk_-_INDUS_V37873-014.jpg/960px-Strijkijzer_op_gas_zonder_merk_-_INDUS_V37873-014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "IlandClara",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Strijkijzer_op_gas_zonder_merk_-_INDUS_V37873-014.jpg"
+  },
+  "iron-18": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Elektrisch_strijkijzer_van_het_merk_Kalorik_-_INDUS_V27365.jpg/960px-Elektrisch_strijkijzer_van_het_merk_Kalorik_-_INDUS_V27365.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "IlandClara",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Elektrisch_strijkijzer_van_het_merk_Kalorik_-_INDUS_V27365.jpg"
+  },
+  "kettle-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/%D0%94%D0%B8%D1%81%D0%BA%D0%BE%D0%B2%D1%8B%D0%B9_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D1%87%D0%B0%D0%B9%D0%BD%D0%B8%D0%BA_f01.jpg/960px-%D0%94%D0%B8%D1%81%D0%BA%D0%BE%D0%B2%D1%8B%D0%B9_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D1%87%D0%B0%D0%B9%D0%BD%D0%B8%D0%BA_f01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Ural-66",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B8%D1%81%D0%BA%D0%BE%D0%B2%D1%8B%D0%B9_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D1%87%D0%B0%D0%B9%D0%BD%D0%B8%D0%BA_f01.jpg"
+  },
+  "kettle-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Russell_Hobbs_Millennium_Kettle.jpg/960px-Russell_Hobbs_Millennium_Kettle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Jacek Halicki",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Russell_Hobbs_Millennium_Kettle.jpg"
+  },
+  "kettle-19": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Ge%C3%ABmailleerde_waterketel_met_Kopenhaags_motief_-_INDUS_V09039-001.JPG/960px-Ge%C3%ABmailleerde_waterketel_met_Kopenhaags_motief_-_INDUS_V09039-001.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "IlandClara",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ge%C3%ABmailleerde_waterketel_met_Kopenhaags_motief_-_INDUS_V09039-001.JPG"
+  },
+  "radio-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Grundig_Yacht_Boy_650_radio_receiver_%281%29.jpg/960px-Grundig_Yacht_Boy_650_radio_receiver_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Retired electrician",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Grundig_Yacht_Boy_650_radio_receiver_(1).jpg"
+  },
+  "radio-13": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Radio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "credit": "Shizhao",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Radio.jpg"
+  },
+  "radio-15": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Sport-301_portable_radio.JPG/960px-Sport-301_portable_radio.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "KVK2005",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sport-301_portable_radio.JPG"
+  },
+  "radio-18": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/VEF-202.JPG/960px-VEF-202.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "KVK2005",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:VEF-202.JPG"
+  },
+  "radio-19": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Radijo_imtuvas_%E2%80%9EFIRST%E2%80%9C_03.jpg/960px-Radijo_imtuvas_%E2%80%9EFIRST%E2%80%9C_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Kippelboy",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Radijo_imtuvas_%E2%80%9EFIRST%E2%80%9C_03.jpg"
+  },
+  "head-0": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Headphones_on_wood_in_black_and_white_%28Unsplash%29.jpg/960px-Headphones_on_wood_in_black_and_white_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fæ",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Headphones_on_wood_in_black_and_white_(Unsplash).jpg"
+  },
+  "head-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Alphacolor_13_2016-12-29_%28Unsplash%29.jpg/960px-Alphacolor_13_2016-12-29_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fæ",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Alphacolor_13_2016-12-29_(Unsplash).jpg"
+  },
+  "head-9": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Headphones_on_a_loudspeaker_%28Unsplash%29.jpg/960px-Headphones_on_a_loudspeaker_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fæ",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Headphones_on_a_loudspeaker_(Unsplash).jpg"
+  },
+  "head-13": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Porta_Pro_Koss_Headphones.jpg/960px-Porta_Pro_Koss_Headphones.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Cooper55566",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Porta_Pro_Koss_Headphones.jpg"
+  },
+  "speaker-0": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/BOSE_SoundLink_mini.jpg/960px-BOSE_SoundLink_mini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Hystiff",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:BOSE_SoundLink_mini.jpg"
+  },
+  "shoes-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Ambiorix_Shoes_1.jpg/960px-Ambiorix_Shoes_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "RomulusTheGreat",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ambiorix_Shoes_1.jpg"
+  },
+  "shoes-8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Calzoleria_Toscana_shoes.jpg/960px-Calzoleria_Toscana_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Onthewings",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Calzoleria_Toscana_shoes.jpg"
+  },
+  "shoes-9": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Clarks_Daisy_Talk_girls_Mary_Jane_shoes.jpg/960px-Clarks_Daisy_Talk_girls_Mary_Jane_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Blakegripling ph",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Clarks_Daisy_Talk_girls_Mary_Jane_shoes.jpg"
+  },
+  "boots-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Brown_leather_boots_on_a_wood_floor_%28Unsplash%29.jpg/960px-Brown_leather_boots_on_a_wood_floor_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fæ",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Brown_leather_boots_on_a_wood_floor_(Unsplash).jpg"
+  },
+  "boots-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Steel_toe_boots.jpg/960px-Steel_toe_boots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Persmas24",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Steel_toe_boots.jpg"
+  },
+  "kids-10": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Shoes_MET_65.80.9a-b_CP4.jpg/960px-Shoes_MET_65.80.9a-b_CP4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Pharos",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shoes_MET_65.80.9a-b_CP4.jpg"
+  },
+  "jeans-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Jeans_MET_1978.175.3_B.jpg/960px-Jeans_MET_1978.175.3_B.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Pharos",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeans_MET_1978.175.3_B.jpg"
+  },
+  "jeans-16": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Levi%27s_501_%27small_e%27_Red_Tab_%282025-12-29%29.jpg/960px-Levi%27s_501_%27small_e%27_Red_Tab_%282025-12-29%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Olgierd Rudak",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Levi%27s_501_%27small_e%27_Red_Tab_(2025-12-29).jpg"
+  },
+  "uniform-0": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Primary_School_Uniform_ESM.jpg/960px-Primary_School_Uniform_ESM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "SylviaStanley",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Primary_School_Uniform_ESM.jpg"
+  },
+  "uniform-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Sixth_Form_Uniform_ESM.jpg/960px-Sixth_Form_Uniform_ESM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "SylviaStanley",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sixth_Form_Uniform_ESM.jpg"
+  },
+  "uniform-14": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/SZ_Shenzhen_shop_blue_uniform_summer_clothing_July_2025_R12S_02.jpg/960px-SZ_Shenzhen_shop_blue_uniform_summer_clothing_July_2025_R12S_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Monsai Coralmei 2A822",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:SZ_Shenzhen_shop_blue_uniform_summer_clothing_July_2025_R12S_02.jpg"
+  },
+  "uniform-15": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/SZ_Shenzhen_shop_blue_uniform_summer_clothing_July_2025_R12S_01.jpg/960px-SZ_Shenzhen_shop_blue_uniform_summer_clothing_July_2025_R12S_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Monsai Coralmei 2A822",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:SZ_Shenzhen_shop_blue_uniform_summer_clothing_July_2025_R12S_01.jpg"
+  },
+  "cable-0": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/USB-C_cable_2017_A.jpg/960px-USB-C_cable_2017_A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fructibus",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:USB-C_cable_2017_A.jpg"
+  },
+  "cable-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/USB_Type-C.jpg/960px-USB_Type-C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Flanoz",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:USB_Type-C.jpg"
+  },
+  "cable-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/USB_OTG_Type-C_Adapter_-_A.jpg/960px-USB_OTG_Type-C_Adapter_-_A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fructibus",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:USB_OTG_Type-C_Adapter_-_A.jpg"
+  },
+  "power-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Eboot_Solar_powerbank_usb_front.jpg/960px-Eboot_Solar_powerbank_usb_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Pinguinguy",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Eboot_Solar_powerbank_usb_front.jpg"
+  },
+  "power-4": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Powerbank_Xiaomi%2C_2.jpg/960px-Powerbank_Xiaomi%2C_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Cybularny",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Powerbank_Xiaomi,_2.jpg"
+  },
+  "power-6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Scutes_Deluxe_USB_Powerbank.jpg/960px-Scutes_Deluxe_USB_Powerbank.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Pinguinguy",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Scutes_Deluxe_USB_Powerbank.jpg"
+  },
+  "power-9": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/%E1%80%93%E1%80%AC%E1%80%90%E1%80%BA%E1%80%81%E1%80%B2.jpg/960px-%E1%80%93%E1%80%AC%E1%80%90%E1%80%BA%E1%80%81%E1%80%B2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "SarKaLay",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E1%80%93%E1%80%AC%E1%80%90%E1%80%BA%E1%80%81%E1%80%B2.jpg"
+  },
+  "charger-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Baseus_CCCP20UE_20W_USB_charger-1.jpg/960px-Baseus_CCCP20UE_20W_USB_charger-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Imgrenb",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baseus_CCCP20UE_20W_USB_charger-1.jpg"
+  },
+  "charger-3": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Orico_YC-PE0508000H_multiport_USB_charger-0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "credit": "Imgrenb",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Orico_YC-PE0508000H_multiport_USB_charger-0.jpg"
+  },
+  "charger-6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Pisen_MF-08EU_12W_USB_charger-4.jpg/960px-Pisen_MF-08EU_12W_USB_charger-4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Imgrenb",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pisen_MF-08EU_12W_USB_charger-4.jpg"
+  },
+  "charger-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Pisen_MF-08EU_12W_USB_charger-0.jpg/960px-Pisen_MF-08EU_12W_USB_charger-0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Imgrenb",
+    "licence": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pisen_MF-08EU_12W_USB_charger-0.jpg"
+  },
+  "dj-table-lamp": {
+    "url": "https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-boxed-blender": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/boxed-blender/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-carbon-steel-wok": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/carbon-steel-wok/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-electric-stove": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/electric-stove/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-hand-blender": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/hand-blender/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-lunch-box": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/lunch-box/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-microwave-oven": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/microwave-oven/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-silver-pot-with-glass-cap": {
+    "url": "https://cdn.dummyjson.com/product-images/kitchen-accessories/silver-pot-with-glass-cap/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-macbook-pro-14-inch-space-grey": {
+    "url": "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-asus-zenbook-pro-dual-screen-laptop": {
+    "url": "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-huawei-matebook-x-pro": {
+    "url": "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-lenovo-yoga-920": {
+    "url": "https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-new-dell-xps-13-9300-laptop": {
+    "url": "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-blue-&-black-check-shirt": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-gigabyte-aorus-men-tshirt": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-man-plaid-shirt": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-man-short-sleeve-shirt": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-men-check-shirt": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-nike-air-jordan-1-red-and-black": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-nike-baseball-cleats": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-puma-future-rider-trainers": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-sports-sneakers-off-white-red": {
+    "url": "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-amazon-echo-plus": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-airpods": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-airpods-max-silver": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-airpower-wireless-charger": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-homepod-mini-cosmic-grey": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-iphone-charger": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-iphone-charger/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-magsafe-battery-pack": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-apple-watch-series-4-gold": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-beats-flex-wireless-earphones": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-iphone-12-silicone-case-with-magsafe-plum": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-monopod": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/monopod/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-selfie-lamp-with-iphone": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-lamp-with-iphone/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-selfie-stick-monopod": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-stick-monopod/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-tv-studio-camera-pedestal": {
+    "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/tv-studio-camera-pedestal/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-iphone-5s": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-iphone-6": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-iphone-13-pro": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-iphone-x": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/iphone-x/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-oppo-a57": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-oppo-f19-pro-plus": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-oppo-k1": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-realme-c35": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/realme-c35/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-realme-x": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/realme-x/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-realme-xt": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/realme-xt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-samsung-galaxy-s7": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s7/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-samsung-galaxy-s8": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s8/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-samsung-galaxy-s10": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-vivo-s1": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-vivo-v9": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/vivo-v9/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-vivo-x21": {
+    "url": "https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-black-sun-glasses": {
+    "url": "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-classic-sun-glasses": {
+    "url": "https://cdn.dummyjson.com/product-images/sunglasses/classic-sun-glasses/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-green-and-black-glasses": {
+    "url": "https://cdn.dummyjson.com/product-images/sunglasses/green-and-black-glasses/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-party-glasses": {
+    "url": "https://cdn.dummyjson.com/product-images/sunglasses/party-glasses/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-sunglasses": {
+    "url": "https://cdn.dummyjson.com/product-images/sunglasses/sunglasses/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-ipad-mini-2021-starlight": {
+    "url": "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-samsung-galaxy-tab-s8-plus-grey": {
+    "url": "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-samsung-galaxy-tab-white": {
+    "url": "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-blue-frock": {
+    "url": "https://cdn.dummyjson.com/product-images/tops/blue-frock/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-girl-summer-dress": {
+    "url": "https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-gray-dress": {
+    "url": "https://cdn.dummyjson.com/product-images/tops/gray-dress/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-short-frock": {
+    "url": "https://cdn.dummyjson.com/product-images/tops/short-frock/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-tartan-dress": {
+    "url": "https://cdn.dummyjson.com/product-images/tops/tartan-dress/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-blue-women's-handbag": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-heshe-women's-leather-bag": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-bags/heshe-women's-leather-bag/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-white-faux-leather-backpack": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-women-handbag-black": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-black-women's-gown": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-corset-leather-with-skirt": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-corset-with-black-skirt": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-dresses/corset-with-black-skirt/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-dress-pea": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-marni-red-&-black-suit": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-dresses/marni-red-&-black-suit/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-black-&-brown-slipper": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-golden-shoes-woman": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-pampi-shoes": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-shoes/pampi-shoes/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-red-shoes": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-watch-gold-for-women": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-watches/watch-gold-for-women/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  },
+  "dj-women's-wrist-watch": {
+    "url": "https://cdn.dummyjson.com/product-images/womens-watches/women's-wrist-watch/1.webp",
+    "credit": "DummyJSON",
+    "licence": "démonstration seulement",
+    "page": "https://dummyjson.com/docs/products"
+  }
+}
