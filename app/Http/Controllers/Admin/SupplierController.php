@@ -18,7 +18,7 @@ class SupplierController extends Controller
         $status = $request->input('statut');
 
         $shops = Shop::with('owner:id,name,email,phone')
-            ->withCount('products')
+            ->withCount('offers as products_count')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->orderByRaw("CASE WHEN status = 'en_attente' THEN 0 ELSE 1 END")
             ->latest()

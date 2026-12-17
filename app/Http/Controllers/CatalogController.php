@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Shop;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,22 +30,28 @@ class CatalogController extends Controller
         $shop = isset($filters['fournisseur'])
             ? Shop::approved()->where('slug', $filters['fournisseur'])->first()
             : null;
+        $min = $filters['prix_min'] ?? null;
+        $max = $filters['prix_max'] ?? null;
 
         $products = Product::visible()
-            ->with(['shop:id,name,slug,city', 'category:id,name,icon', 'priceTiers'])
+            ->withCardData()
+            ->withMin('sellingOffers as best_price', 'price')
+            ->withSum('sellingOffers as total_sold', 'sold_count')
             ->when($filters['q'] ?? null, function ($query, $q) {
                 $query->where(fn ($w) => $w->where('name', 'like', "%{$q}%")
                     ->orWhere('description', 'like', "%{$q}%"));
             })
             ->when($category, fn ($query) => $query->whereIn('category_id', $category->selfAndChildrenIds()))
-            ->when($shop, fn ($query) => $query->where('shop_id', $shop->id))
-            ->when($filters['prix_min'] ?? null, fn ($query, $min) => $query->where('price', '>=', $min))
-            ->when($filters['prix_max'] ?? null, fn ($query, $max) => $query->where('price', '<=', $max))
+            // Fournisseur et fourchette de prix : au moins une offre en vente qui correspond.
+            ->when($shop || $min || $max, fn ($query) => $query->whereHas('offers', fn (Builder $o) => $o->selling()
+                ->when($shop, fn ($q) => $q->where('shop_id', $shop->id))
+                ->when($min, fn ($q) => $q->where('price', '>=', $min))
+                ->when($max, fn ($q) => $q->where('price', '<=', $max))))
             ->when($filters['tri'] ?? 'recent', function ($query, $sort) {
                 match ($sort) {
-                    'prix_asc' => $query->orderBy('price'),
-                    'prix_desc' => $query->orderByDesc('price'),
-                    'ventes' => $query->orderByDesc('sold_count'),
+                    'prix_asc' => $query->orderBy('best_price'),
+                    'prix_desc' => $query->orderByDesc('best_price'),
+                    'ventes' => $query->orderByDesc('total_sold'),
                     default => $query->latest(),
                 };
             })
@@ -60,26 +68,34 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
-        $product = Product::where('slug', $slug)
-            ->with(['shop', 'category.parent', 'priceTiers'])
+        $product = Product::visible()
+            ->where('slug', $slug)
+            ->with([
+                'category.parent',
+                'sellingOffers.priceTiers',
+                'sellingOffers.shop',
+            ])
             ->firstOrFail();
 
-        abort_unless($product->isVisible(), 404);
-
         $similar = Product::visible()
-            ->with(['shop:id,name,slug,city', 'category:id,name,icon', 'priceTiers'])
+            ->withCardData()
             ->where('category_id', $product->category_id)
             ->whereKeyNot($product->id)
             ->take(6)
             ->get();
 
+        // Un fournisseur connecté voit s'il vend déjà ce produit, pour proposer son offre sinon.
+        $user = $request->user();
+        $myOfferId = $user?->isSupplier() && $user->shop
+            ? $product->offers()->where('shop_id', $user->shop->id)->value('id')
+            : null;
+
         return Inertia::render('Catalog/Show', [
             'product' => [
                 ...ProductPresenter::card($product),
                 'description' => $product->description,
-                'price_tiers' => $product->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
                 'category' => [
                     'id' => $product->category->id,
                     'name' => $product->category->name,
@@ -87,13 +103,13 @@ class CatalogController extends Controller
                     'icon' => $product->category->icon,
                     'parent' => $product->category->parent?->only(['name', 'slug']),
                 ],
-                'shop' => [
-                    ...$product->shop->only(['id', 'name', 'slug', 'city', 'description']),
-                    'verified_at' => $product->shop->verified_at?->toDateString(),
-                    'products_count' => $product->shop->products()->visible()->count(),
-                ],
             ],
+            // La moins chère d'abord, puis la plus rapide à livrer.
+            'offers' => $product->sellingOffers
+                ->sortBy([['price', 'asc'], ['delivery_days', 'asc']])
+                ->map(fn (Offer $o) => ProductPresenter::offer($o))->values(),
             'similar' => ProductPresenter::cards($similar),
+            'supplierOffer' => $user?->isSupplier() ? ['has_offer' => (bool) $myOfferId, 'offer_id' => $myOfferId] : null,
         ]);
     }
 }

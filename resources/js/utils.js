@@ -38,6 +38,9 @@ export const statusTones = {
     suspendu: 'red',
     paye: 'green',
     rembourse: 'gray',
+    active: 'green',
+    pause: 'gray',
+    suspendue: 'red',
 };
 
 /** Pluriel simple des unités : pièce -> pièces, rouleau -> rouleaux. */

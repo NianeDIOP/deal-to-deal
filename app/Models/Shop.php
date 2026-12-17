@@ -31,9 +31,15 @@ class Shop extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function products(): HasMany
+    public function offers(): HasMany
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(Offer::class);
+    }
+
+    /** Fiches produit créées par cette boutique. */
+    public function createdProducts(): HasMany
+    {
+        return $this->hasMany(Product::class, 'created_by_shop_id');
     }
 
     public function orders(): HasMany

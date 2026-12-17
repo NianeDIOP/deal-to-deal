@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
-use App\Models\Product;
+use App\Models\Offer;
 use App\Support\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,27 +24,28 @@ class CartController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'offer_id' => ['required', 'integer', 'exists:offers,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
         ]);
 
-        $product = Product::with('shop')->findOrFail($data['product_id']);
-        abort_unless($product->isVisible(), 404);
+        $offer = Offer::with(['shop', 'product'])->findOrFail($data['offer_id']);
+        abort_unless($offer->isVisible(), 404);
+        $product = $offer->product;
 
         $item = CartItem::firstOrNew([
             'user_id' => $request->user()->id,
-            'product_id' => $product->id,
+            'offer_id' => $offer->id,
         ]);
-        $quantity = max($product->min_quantity, ($item->quantity ?? 0) + $data['quantity']);
+        $quantity = max($offer->min_quantity, ($item->quantity ?? 0) + $data['quantity']);
 
-        if ($quantity > $product->stock) {
-            return back()->with('error', "Stock insuffisant : {$product->stock} {$product->unit} disponibles.");
+        if ($quantity > $offer->stock) {
+            return back()->with('error', "Stock insuffisant : {$offer->stock} {$product->unit} disponibles chez ce fournisseur.");
         }
 
         $item->quantity = $quantity;
         $item->save();
 
-        return back()->with('success', "« {$product->name} » a été ajouté au panier.");
+        return back()->with('success', "« {$product->name} » a été ajouté au panier ({$offer->shop->name}).");
     }
 
     public function update(Request $request, CartItem $item): RedirectResponse

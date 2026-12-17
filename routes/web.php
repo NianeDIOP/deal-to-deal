@@ -42,7 +42,7 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
     Route::get('/', Supplier\DashboardController::class)->name('dashboard');
     Route::resource('produits', Supplier\ProductController::class)
         ->except('show')
-        ->parameters(['produits' => 'product'])
+        ->parameters(['produits' => 'offer'])
         ->names('products');
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');

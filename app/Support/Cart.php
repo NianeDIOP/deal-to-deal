@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Calcule le contenu du panier d'un acheteur, regroupé par fournisseur.
+ * Chaque ligne porte sur une offre : le produit d'un fournisseur donné.
  */
 class Cart
 {
@@ -19,10 +20,10 @@ class Cart
     public function items(): Collection
     {
         return $this->user->cartItems()
-            ->with(['product.shop', 'product.priceTiers', 'product.category'])
+            ->with(['offer.shop', 'offer.priceTiers', 'offer.product.category'])
             ->latest()
             ->get()
-            ->filter(fn (CartItem $item) => $item->product && $item->product->isVisible())
+            ->filter(fn (CartItem $item) => $item->offer && $item->offer->isVisible())
             ->values();
     }
 
@@ -37,37 +38,40 @@ class Cart
     public function summary(): array
     {
         $groups = $this->items()
-            ->groupBy(fn (CartItem $item) => $item->product->shop_id)
+            ->groupBy(fn (CartItem $item) => $item->offer->shop_id)
             ->map(function (Collection $items) {
-                $shop = $items->first()->product->shop;
+                $shop = $items->first()->offer->shop;
                 $lines = $items->map(function (CartItem $item) {
-                    $product = $item->product;
-                    $unitPrice = $product->unitPriceFor($item->quantity);
+                    $offer = $item->offer;
+                    $product = $offer->product;
+                    $unitPrice = $offer->unitPriceFor($item->quantity);
                     $errors = [];
-                    if ($item->quantity < $product->min_quantity) {
-                        $errors[] = "Minimum de commande : {$product->min_quantity} {$product->unit}.";
+                    if ($item->quantity < $offer->min_quantity) {
+                        $errors[] = "Minimum de commande : {$offer->min_quantity} {$product->unit}.";
                     }
-                    if ($item->quantity > $product->stock) {
-                        $errors[] = "Stock disponible : {$product->stock} {$product->unit}.";
+                    if ($item->quantity > $offer->stock) {
+                        $errors[] = "Stock disponible : {$offer->stock} {$product->unit}.";
                     }
 
                     return [
                         'id' => $item->id,
+                        'offer_id' => $offer->id,
                         'quantity' => $item->quantity,
                         'unit_price' => $unitPrice,
                         'line_total' => $unitPrice * $item->quantity,
                         'errors' => $errors,
+                        // Le produit tel que la ligne l'affiche, avec les conditions de l'offre choisie.
                         'product' => [
                             'id' => $product->id,
                             'name' => $product->name,
                             'slug' => $product->slug,
                             'unit' => $product->unit,
-                            'price' => $product->price,
-                            'min_quantity' => $product->min_quantity,
-                            'stock' => $product->stock,
+                            'price' => $offer->price,
+                            'min_quantity' => $offer->min_quantity,
+                            'stock' => $offer->stock,
                             'image_url' => $product->image_url,
                             'category_icon' => $product->category?->icon,
-                            'price_tiers' => $product->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
+                            'price_tiers' => $offer->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
                         ],
                     ];
                 })->values();

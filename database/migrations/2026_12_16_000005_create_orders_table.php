@@ -38,6 +38,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('offer_id')->nullable()->constrained()->nullOnDelete();
             $table->string('product_name');
             $table->string('unit', 30);
             $table->unsignedInteger('unit_price');

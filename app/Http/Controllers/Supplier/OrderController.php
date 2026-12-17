@@ -56,9 +56,9 @@ class OrderController extends Controller
 
         // Une commande annulée remet le stock en vente.
         if ($newStatus === OrderStatus::Cancelled) {
-            foreach ($order->items()->with('product')->get() as $item) {
-                $item->product?->increment('stock', $item->quantity);
-                $item->product?->decrement('sold_count', min($item->quantity, $item->product->sold_count));
+            foreach ($order->items()->with('offer')->get() as $item) {
+                $item->offer?->increment('stock', $item->quantity);
+                $item->offer?->decrement('sold_count', min($item->quantity, $item->offer->sold_count));
             }
         }
 

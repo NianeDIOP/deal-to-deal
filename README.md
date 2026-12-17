@@ -9,6 +9,9 @@ couleurs des maquettes (marine et or, police Montserrat).
 
 - **Comptes et rôles** : acheteur, fournisseur, administrateur. Connexion,
   inscription (acheteur ou fournisseur), chaque rôle arrive dans son espace.
+- **Plusieurs offres par produit** : une fiche produit commune, sur laquelle
+  chaque fournisseur pose son offre (prix, paliers, minimum, stock, délai).
+  L'acheteur compare les offres, la moins chère d'abord.
 - **Catalogue** : catégories Vêtements, Chaussures, Électronique et leurs
   sous-catégories, recherche, filtres (catégorie, fournisseur, prix), tri,
   fiche produit avec **prix dégressifs** selon la quantité et commande minimum.
@@ -104,6 +107,8 @@ Mot de passe pour tous : `password`
 | Fournisseur vérifié (Ets Ndiaye Textile) | fournisseur@dealtodeal.test |
 | Fournisseur vérifié (Touba Chaussures Gros) | chaussures@dealtodeal.test |
 | Fournisseur vérifié (Colobane Électro) | electro@dealtodeal.test |
+| Fournisseur vérifié (Médina Wax et Textile, concurrent du textile) | textile2@dealtodeal.test |
+| Fournisseur vérifié (Sandaga Phone Center, concurrent de l'électronique) | electro2@dealtodeal.test |
 | Fournisseur en attente de validation | nouveau@dealtodeal.test |
 
 Les noms, boutiques et prix sont fictifs. Ces comptes ne doivent jamais être

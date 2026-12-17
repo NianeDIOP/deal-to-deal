@@ -7,7 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Product;
+use App\Models\Offer;
 use App\Support\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,32 +68,35 @@ class CheckoutController extends Controller
         $checkoutReference = 'PAN-'.now()->format('ymd').'-'.Str::upper(Str::random(6));
 
         DB::transaction(function () use ($user, $data, $checkoutReference) {
-            $items = $user->cartItems()->with('product.priceTiers', 'product.shop')->lockForUpdate()->get();
+            $items = $user->cartItems()->with('offer.priceTiers', 'offer.shop', 'offer.product')->lockForUpdate()->get();
 
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => 'Votre panier est vide.']);
             }
 
-            // Verrouille les produits pour éviter de vendre deux fois le même stock.
-            $products = Product::whereIn('id', $items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
+            // Verrouille les offres pour éviter de vendre deux fois le même stock.
+            $offers = Offer::whereIn('id', $items->pluck('offer_id'))->lockForUpdate()->get()->keyBy('id');
 
-            foreach ($items->groupBy(fn ($item) => $item->product->shop_id) as $shopId => $shopItems) {
+            foreach ($items->groupBy(fn ($item) => $item->offer->shop_id) as $shopId => $shopItems) {
                 $lines = [];
                 foreach ($shopItems as $item) {
-                    $product = $products[$item->product_id];
-                    $product->setRelation('priceTiers', $item->product->priceTiers);
-                    $product->setRelation('shop', $item->product->shop);
+                    $offer = $offers[$item->offer_id];
+                    $offer->setRelation('priceTiers', $item->offer->priceTiers);
+                    $offer->setRelation('shop', $item->offer->shop);
+                    $offer->setRelation('product', $item->offer->product);
+                    $product = $offer->product;
 
-                    if (! $product->isVisible()) {
-                        throw ValidationException::withMessages(['cart' => "« {$product->name} » n'est plus disponible."]);
+                    if (! $offer->isVisible()) {
+                        throw ValidationException::withMessages(['cart' => "« {$product->name} » n'est plus disponible chez ce fournisseur."]);
                     }
-                    if ($item->quantity < $product->min_quantity || $item->quantity > $product->stock) {
+                    if ($item->quantity < $offer->min_quantity || $item->quantity > $offer->stock) {
                         throw ValidationException::withMessages(['cart' => "Quantité invalide pour « {$product->name} »."]);
                     }
 
-                    $unitPrice = $product->unitPriceFor($item->quantity);
+                    $unitPrice = $offer->unitPriceFor($item->quantity);
                     $lines[] = [
                         'product_id' => $product->id,
+                        'offer_id' => $offer->id,
                         'product_name' => $product->name,
                         'unit' => $product->unit,
                         'unit_price' => $unitPrice,
@@ -101,8 +104,8 @@ class CheckoutController extends Controller
                         'line_total' => $unitPrice * $item->quantity,
                     ];
 
-                    $product->decrement('stock', $item->quantity);
-                    $product->increment('sold_count', $item->quantity);
+                    $offer->decrement('stock', $item->quantity);
+                    $offer->increment('sold_count', $item->quantity);
                 }
 
                 $subtotal = array_sum(array_column($lines, 'line_total'));

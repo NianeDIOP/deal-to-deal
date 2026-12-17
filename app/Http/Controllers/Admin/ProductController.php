@@ -17,17 +17,20 @@ class ProductController extends Controller
     {
         $status = $request->input('statut', ProductStatus::Pending->value);
 
-        $products = Product::with(['shop:id,name,status', 'category:id,name,icon'])
+        $products = Product::with(['creatorShop:id,name,status', 'category:id,name,icon'])
+            ->withCount('offers')
+            ->withMin('offers as best_price', 'price')
             ->when($status !== 'tous', fn ($q) => $q->where('status', $status))
             ->when($request->input('q'), fn ($q, $term) => $q->where('name', 'like', "%{$term}%"))
             ->latest()
             ->paginate(20)
             ->withQueryString()
             ->through(fn (Product $p) => [
-                ...$p->only(['id', 'name', 'slug', 'unit', 'price', 'min_quantity', 'stock', 'image_url', 'is_featured']),
+                ...$p->only(['id', 'name', 'slug', 'unit', 'image_url', 'is_featured', 'offers_count']),
+                'price' => (int) $p->best_price,
                 'status' => $p->status->value,
                 'status_label' => $p->status->label(),
-                'shop' => $p->shop?->only(['id', 'name']),
+                'shop' => $p->creatorShop?->only(['id', 'name']),
                 'category' => $p->category?->only(['name', 'icon']),
             ]);
 

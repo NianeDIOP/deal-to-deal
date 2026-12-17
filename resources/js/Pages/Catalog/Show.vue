@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ShopLayout from '@/Layouts/ShopLayout.vue';
 import ProductCard from '@/Components/ProductCard.vue';
 import ProductImage from '@/Components/ProductImage.vue';
@@ -8,13 +8,32 @@ import QuantityInput from '@/Components/QuantityInput.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate, formatNumber, plural, unitPriceFor } from '@/utils';
 
-const props = defineProps({ product: Object, similar: Array });
+const props = defineProps({ product: Object, offers: Array, similar: Array, supplierOffer: Object });
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 
-const form = useForm({ product_id: props.product.id, quantity: props.product.min_quantity });
-const unitPrice = computed(() => unitPriceFor(props.product, form.quantity));
-const tiers = computed(() => [{ min_quantity: props.product.min_quantity, unit_price: props.product.price }, ...props.product.price_tiers]);
+// Tri des offres : la moins chère (par défaut) ou la plus rapide à livrer.
+const sort = ref('prix');
+const sortedOffers = computed(() => {
+    const list = [...props.offers];
+    if (sort.value === 'delai') list.sort((a, b) => a.delivery_days - b.delivery_days || a.price - b.price);
+    return list;
+});
+const cheapestId = computed(() => props.offers[0]?.id);
+const fastestId = computed(() => [...props.offers].sort((a, b) => a.delivery_days - b.delivery_days || a.price - b.price)[0]?.id);
+
+const selectedId = ref(props.offers[0]?.id);
+const selected = computed(() => props.offers.find((o) => o.id === selectedId.value) || props.offers[0]);
+
+const form = useForm({ offer_id: selected.value?.id, quantity: selected.value?.min_quantity || 1 });
+watch(selected, (offer) => {
+    form.offer_id = offer.id;
+    form.quantity = Math.max(offer.min_quantity, Math.min(form.quantity, offer.stock));
+});
+
+const unitPrice = computed(() => unitPriceFor(selected.value, form.quantity));
+const tiers = computed(() => [{ min_quantity: selected.value.min_quantity, unit_price: selected.value.price }, ...selected.value.price_tiers]);
+const delay = (days) => (days === 0 ? 'Livré le jour même' : days === 1 ? 'Livré en 24 h' : `Livré en ${days} jours`);
 
 function addToCart() {
     form.post('/panier', { preserveScroll: true });
@@ -31,13 +50,25 @@ function addToCart() {
                 › <Link :href="`/catalogue?categorie=${product.category.slug}`">{{ product.category.name }}</Link>
             </nav>
 
-            <div class="grid gap-6 lg:grid-cols-[1fr_1fr_300px]">
+            <div class="grid gap-6 lg:grid-cols-[1fr_1fr_340px]">
                 <ProductImage :src="product.image_url" :icon="product.category.icon" :alt="product.name" size="lg" class="card aspect-square" />
 
                 <div class="space-y-5">
                     <div>
                         <h1 class="text-2xl font-extrabold leading-tight">{{ product.name }}</h1>
-                        <p class="mt-1 text-xs text-muted">{{ formatNumber(product.sold_count) }} {{ plural(product.unit) }} vendus · Stock : {{ formatNumber(product.stock) }}</p>
+                        <p class="mt-1 text-xs text-muted">
+                            {{ product.offers_count }} {{ product.offers_count > 1 ? 'fournisseurs proposent' : 'fournisseur propose' }} ce produit
+                            · {{ formatNumber(product.sold_count) }} {{ plural(product.unit) }} vendus
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-navy-100 bg-navy-50 p-3 text-sm">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Offre choisie</p>
+                        <p class="mt-0.5 flex flex-wrap items-center gap-2 font-extrabold">
+                            {{ selected.shop.name }}
+                            <span class="flex items-center gap-1 text-xs font-semibold text-emerald-700"><Icon name="shield" :size="13" /> Vérifié</span>
+                        </p>
+                        <p class="text-xs text-muted">{{ delay(selected.delivery_days) }} · Stock : {{ formatNumber(selected.stock) }} {{ plural(product.unit) }}</p>
                     </div>
 
                     <div class="card overflow-hidden">
@@ -52,15 +83,25 @@ function addToCart() {
 
                     <div v-if="!user || user.role === 'acheteur'" class="space-y-3">
                         <div class="flex flex-wrap items-center gap-4">
-                            <QuantityInput v-model="form.quantity" :min="product.min_quantity" :max="product.stock" />
+                            <QuantityInput v-model="form.quantity" :min="selected.min_quantity" :max="selected.stock" />
                             <p class="text-sm">Total : <span class="text-lg font-extrabold text-navy-900">{{ fcfa(unitPrice * form.quantity) }}</span></p>
                         </div>
-                        <p class="text-xs text-muted">Commande minimum : {{ formatNumber(product.min_quantity) }} {{ plural(product.unit) }}</p>
+                        <p class="text-xs text-muted">Commande minimum chez ce fournisseur : {{ formatNumber(selected.min_quantity) }} {{ plural(product.unit) }}</p>
                         <p v-if="form.errors.quantity" class="error">{{ form.errors.quantity }}</p>
                         <div class="flex flex-wrap gap-3">
-                            <button v-if="user" type="button" class="btn-gold" :disabled="form.processing || product.stock < product.min_quantity" @click="addToCart"><Icon name="cart" /> Ajouter au panier</button>
+                            <button v-if="user" type="button" class="btn-gold" :disabled="form.processing || selected.stock < selected.min_quantity" @click="addToCart"><Icon name="cart" /> Ajouter au panier</button>
                             <Link v-else href="/connexion" class="btn-gold"><Icon name="cart" /> Se connecter pour commander</Link>
                         </div>
+                    </div>
+                    <div v-else-if="supplierOffer" class="rounded-lg bg-navy-50 p-3 text-sm text-navy-900">
+                        <template v-if="supplierOffer.has_offer">
+                            Vous vendez déjà ce produit.
+                            <Link :href="`/fournisseur/produits/${supplierOffer.offer_id}/edit`" class="font-bold">Modifier mon offre</Link>
+                        </template>
+                        <template v-else>
+                            Vous avez ce produit en stock ?
+                            <Link :href="`/fournisseur/produits/create?produit=${product.id}`" class="btn-primary btn-sm ml-2"><Icon name="plus" :size="14" /> Vendre aussi ce produit</Link>
+                        </template>
                     </div>
                     <p v-else class="rounded-lg bg-navy-50 p-3 text-xs text-navy-900">Les commandes se passent avec un compte acheteur.</p>
 
@@ -71,16 +112,41 @@ function addToCart() {
                 </div>
 
                 <aside class="space-y-3">
-                    <div class="card p-4">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Vendu par</p>
-                        <p class="mt-1 text-base font-extrabold">{{ product.shop.name }}</p>
-                        <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-emerald-700"><Icon name="shield" :size="14" /> Fournisseur vérifié<span v-if="product.shop.verified_at" class="font-normal text-muted">&nbsp;depuis {{ formatDate(product.shop.verified_at) }}</span></p>
-                        <p class="mt-1 flex items-center gap-1 text-xs text-muted"><Icon name="pin" :size="14" /> {{ product.shop.city }} · {{ product.shop.products_count }} produits</p>
-                        <Link :href="`/catalogue?fournisseur=${product.shop.slug}`" class="btn-outline btn-sm mt-3 w-full">Voir la boutique</Link>
+                    <div class="card overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+                            <p class="font-extrabold">Comparer les offres <span class="text-xs font-semibold text-muted">({{ offers.length }})</span></p>
+                            <div v-if="offers.length > 1" class="flex rounded-lg border border-line text-xs font-semibold">
+                                <button type="button" class="rounded-l-lg px-2 py-1" :class="sort === 'prix' ? 'bg-navy-900 text-white' : ''" @click="sort = 'prix'">Prix</button>
+                                <button type="button" class="rounded-r-lg px-2 py-1" :class="sort === 'delai' ? 'bg-navy-900 text-white' : ''" @click="sort = 'delai'">Délai</button>
+                            </div>
+                        </div>
+                        <ul>
+                            <li v-for="offer in sortedOffers" :key="offer.id">
+                                <button type="button" class="flex w-full gap-3 border-b border-line px-4 py-3 text-left last:border-0 hover:bg-navy-50"
+                                    :class="offer.id === selected.id ? 'bg-navy-50 ring-2 ring-inset ring-navy-600' : ''" @click="selectedId = offer.id">
+                                    <span class="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full border-2" :class="offer.id === selected.id ? 'border-navy-600' : 'border-line'">
+                                        <span v-if="offer.id === selected.id" class="h-2 w-2 rounded-full bg-navy-600" />
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex flex-wrap items-center gap-1">
+                                            <span class="font-bold">{{ offer.shop.name }}</span>
+                                            <span v-if="offer.id === cheapestId && offers.length > 1" class="rounded bg-gold-100 px-1.5 text-[10px] font-bold text-navy-900">Meilleur prix</span>
+                                            <span v-if="offer.id === fastestId && offers.length > 1 && fastestId !== cheapestId" class="rounded bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700">Plus rapide</span>
+                                        </span>
+                                        <span class="block text-xs text-muted">{{ offer.shop.city }} · vérifié<template v-if="offer.shop.verified_at"> depuis {{ formatDate(offer.shop.verified_at) }}</template></span>
+                                        <span class="mt-1 block text-xs text-muted">Min. {{ formatNumber(offer.min_quantity) }} · {{ delay(offer.delivery_days) }}</span>
+                                    </span>
+                                    <span class="text-right">
+                                        <span class="block font-extrabold text-navy-900">{{ fcfa(offer.price) }}</span>
+                                        <span v-if="offer.lowest_price < offer.price" class="block text-[11px] text-muted">dès {{ fcfa(offer.lowest_price) }}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        </ul>
                     </div>
                     <div class="card space-y-2 p-4 text-xs">
-                        <p class="flex gap-2"><Icon name="shield" :size="16" class="shrink-0 text-navy-600" /> Paiement protégé : le fournisseur est payé après réception.</p>
-                        <p class="flex gap-2"><Icon name="truck" :size="16" class="shrink-0 text-navy-600" /> Livraison suivie, offerte à Dakar dès 300 000 FCFA.</p>
+                        <p class="flex gap-2"><Icon name="shield" :size="16" class="shrink-0 text-navy-600" /> Fournisseurs vérifiés par DEAL TO DEAL. Vous commandez et échangez uniquement sur la plateforme.</p>
+                        <p class="flex gap-2"><Icon name="truck" :size="16" class="shrink-0 text-navy-600" /> Livraison suivie, offerte dès 300 000 FCFA par fournisseur.</p>
                     </div>
                 </aside>
             </div>

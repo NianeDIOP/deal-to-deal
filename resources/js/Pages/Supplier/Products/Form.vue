@@ -1,49 +1,107 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
 
-const props = defineProps({ product: Object, categories: Array });
-const editing = computed(() => !!props.product);
+/*
+ * Trois cas :
+ * - création, sans produit choisi : on cherche d'abord si le produit existe au catalogue,
+ *   sinon le fournisseur crée une nouvelle fiche (modérée) avec son offre ;
+ * - création sur un produit existant (?produit=ID) : seule l'offre est à remplir ;
+ * - modification d'une offre : la fiche n'est modifiable que si ce fournisseur l'a créée
+ *   et qu'elle n'est pas encore publiée.
+ */
+const props = defineProps({ offer: Object, product: Object, search: Object, categories: Array, offerStatuses: Array });
+const editing = computed(() => !!props.offer);
+const existingProduct = computed(() => !!props.product && !props.product.editable);
+const showProductFields = computed(() => !props.product || props.product.editable);
+
+const q = ref(props.search?.q || '');
+function searchCatalog() {
+    router.get('/fournisseur/produits/create', q.value ? { q: q.value } : {}, { preserveState: true, preserveScroll: true });
+}
 
 const form = useForm({
-    _method: props.product ? 'put' : 'post',
-    name: props.product?.name || '',
+    _method: editing.value ? 'put' : 'post',
+    product_id: !editing.value && existingProduct.value ? props.product.id : null,
+    name: props.product?.name || props.search?.q || '',
     category_id: props.product?.category_id || '',
     description: props.product?.description || '',
     unit: props.product?.unit || 'pièce',
-    price: props.product?.price || '',
-    min_quantity: props.product?.min_quantity || 1,
-    stock: props.product?.stock ?? 0,
     image: null,
-    price_tiers: props.product?.price_tiers ? props.product.price_tiers.map((t) => ({ ...t })) : [],
+    price: props.offer?.price || '',
+    min_quantity: props.offer?.min_quantity || 1,
+    stock: props.offer?.stock ?? 0,
+    delivery_days: props.offer?.delivery_days ?? 2,
+    status: props.offer?.status || 'active',
+    price_tiers: props.offer?.price_tiers ? props.offer.price_tiers.map((t) => ({ ...t })) : [],
 });
 
 const units = ['pièce', 'paire', 'lot', 'carton', 'rouleau', 'ensemble', 'douzaine', 'kg', 'sac'];
+const suspended = computed(() => props.offer?.status === 'suspendue');
 
 function submit() {
     // Les fichiers passent en multipart : on envoie donc toujours en POST avec _method.
-    const url = editing.value ? `/fournisseur/produits/${props.product.id}` : '/fournisseur/produits';
-    form.post(url, { forceFormData: true });
+    const url = editing.value ? `/fournisseur/produits/${props.offer.id}` : '/fournisseur/produits';
+    form.transform((data) => {
+        const out = { ...data };
+        if (!showProductFields.value) ['name', 'category_id', 'description', 'unit', 'image'].forEach((k) => delete out[k]);
+        if (!out.product_id) delete out.product_id;
+        if (suspended.value) delete out.status;
+        return out;
+    }).post(url, { forceFormData: true });
 }
 function addTier() {
     const last = form.price_tiers[form.price_tiers.length - 1];
     form.price_tiers.push({ min_quantity: last ? last.min_quantity * 2 : Math.max(2, form.min_quantity * 5), unit_price: '' });
 }
+const title = computed(() => (editing.value ? 'Modifier mon offre' : existingProduct.value ? 'Vendre ce produit' : 'Ajouter un produit'));
 </script>
 
 <template>
-    <Head :title="editing ? 'Modifier le produit' : 'Ajouter un produit'" />
-    <DashboardLayout :title="editing ? 'Modifier le produit' : 'Ajouter un produit'">
+    <Head :title="title" />
+    <DashboardLayout :title="title">
         <template #actions><Link href="/fournisseur/produits" class="btn-outline btn-sm"><Icon name="back" :size="14" /> Retour</Link></template>
+
+        <!-- Étape 1 de la création : le produit existe-t-il déjà ? -->
+        <section v-if="search && !product" class="card mb-6 max-w-6xl space-y-3 p-5">
+            <p class="font-extrabold">Ce produit est-il déjà au catalogue ?</p>
+            <p class="text-sm text-muted">Si oui, proposez simplement votre offre dessus : elle est en vente tout de suite, sans nouvelle validation.</p>
+            <form class="flex max-w-xl gap-2" @submit.prevent="searchCatalog">
+                <input v-model="q" type="search" class="field" placeholder="Ex. : t-shirt coton, batterie externe…" />
+                <button class="btn-primary"><Icon name="search" :size="16" /> Chercher</button>
+            </form>
+            <ul v-if="search.matches.length" class="divide-y divide-line rounded-lg border border-line">
+                <li v-for="m in search.matches" :key="m.id" class="flex items-center gap-3 p-3">
+                    <ProductImage :src="m.image_url" :icon="m.category?.icon" class="h-10 w-10 shrink-0" />
+                    <span class="flex-1"><span class="block font-semibold">{{ m.name }}</span>
+                        <span class="text-xs text-muted">{{ m.category?.name }} · {{ m.offers_count }} {{ m.offers_count > 1 ? 'offres' : 'offre' }} en vente</span></span>
+                    <Link :href="`/fournisseur/produits/create?produit=${m.id}`" class="btn-gold btn-sm">Vendre ce produit</Link>
+                </li>
+            </ul>
+            <p v-else-if="search.q" class="text-sm text-muted">Aucun produit trouvé pour « {{ search.q }} » : créez la fiche ci-dessous.</p>
+        </section>
 
         <form class="grid max-w-6xl gap-6 lg:grid-cols-[1fr_320px]" @submit.prevent="submit">
             <div class="space-y-6">
-                <section class="card space-y-4 p-5">
-                    <p class="font-extrabold">Informations</p>
+                <!-- Fiche existante, en lecture seule -->
+                <section v-if="existingProduct" class="card flex gap-4 p-5">
+                    <ProductImage :src="product.image_url" :icon="product.category?.icon" class="h-20 w-20 shrink-0" />
+                    <div class="flex-1">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Produit du catalogue</p>
+                        <p class="font-extrabold">{{ product.name }}</p>
+                        <p class="text-xs text-muted">{{ product.category?.name }} · vendu à la {{ product.unit }}</p>
+                        <p class="mt-2 text-xs text-muted">La fiche est commune à tous les fournisseurs. Pour la corriger, écrivez à l'équipe DEAL TO DEAL.</p>
+                    </div>
+                    <StatusBadge v-if="product.status" :status="product.status" :label="product.status_label" />
+                </section>
+
+                <!-- Nouvelle fiche, ou fiche non publiée créée par ce fournisseur -->
+                <section v-if="showProductFields" class="card space-y-4 p-5">
+                    <p class="font-extrabold">{{ product ? 'Fiche produit' : 'Nouvelle fiche produit' }}</p>
                     <div>
                         <label class="label" for="name">Nom du produit</label>
                         <input id="name" v-model="form.name" class="field" placeholder="Ex. : T-shirt coton 180 g, col rond, S à XXL" required />
@@ -71,13 +129,14 @@ function addTier() {
                     <div>
                         <label class="label" for="description">Description</label>
                         <textarea id="description" v-model="form.description" rows="5" class="field" placeholder="Matière, tailles, coloris, conditionnement…" />
+                        <p class="mt-1 text-xs text-muted">N'indiquez ni numéro de téléphone, ni adresse : les échanges passent par DEAL TO DEAL.</p>
                         <p v-if="form.errors.description" class="error">{{ form.errors.description }}</p>
                     </div>
                 </section>
 
                 <section class="card space-y-4 p-5">
-                    <p class="font-extrabold">Prix et stock</p>
-                    <div class="grid gap-4 sm:grid-cols-3">
+                    <p class="font-extrabold">Mon offre : prix, stock et délai</p>
+                    <div class="grid gap-4 sm:grid-cols-4">
                         <div>
                             <label class="label" for="price">Prix unitaire de base (FCFA)</label>
                             <input id="price" v-model.number="form.price" type="number" min="1" class="field" required />
@@ -92,6 +151,11 @@ function addTier() {
                             <label class="label" for="stock">Stock disponible</label>
                             <input id="stock" v-model.number="form.stock" type="number" min="0" class="field" required />
                             <p v-if="form.errors.stock" class="error">{{ form.errors.stock }}</p>
+                        </div>
+                        <div>
+                            <label class="label" for="delivery_days">Délai de livraison (jours)</label>
+                            <input id="delivery_days" v-model.number="form.delivery_days" type="number" min="0" max="60" class="field" required />
+                            <p v-if="form.errors.delivery_days" class="error">{{ form.errors.delivery_days }}</p>
                         </div>
                     </div>
 
@@ -115,7 +179,7 @@ function addTier() {
             </div>
 
             <aside class="space-y-4">
-                <section class="card space-y-3 p-5">
+                <section v-if="showProductFields" class="card space-y-3 p-5">
                     <p class="font-extrabold">Photo</p>
                     <ProductImage :src="product?.image_url" class="aspect-square w-full" />
                     <input type="file" accept="image/*" class="block w-full text-xs" @input="form.image = $event.target.files[0]" />
@@ -123,9 +187,22 @@ function addTier() {
                     <p class="text-xs text-muted">JPG ou PNG, 4 Mo au plus.</p>
                 </section>
                 <section class="card space-y-3 p-5">
-                    <div v-if="product" class="flex items-center justify-between text-sm"><span class="text-muted">Statut</span><StatusBadge :status="product.status" :label="product.status_label" /></div>
-                    <p class="text-xs text-muted">{{ editing ? 'Les modifications sont visibles tout de suite si le produit est déjà publié.' : 'Le produit sera vérifié par l\'équipe DEAL TO DEAL avant d\'apparaître dans le catalogue.' }}</p>
-                    <button type="submit" class="btn-primary w-full" :disabled="form.processing">{{ editing ? 'Enregistrer' : 'Envoyer en validation' }}</button>
+                    <div v-if="editing">
+                        <label class="label" for="status">Mon offre</label>
+                        <p v-if="suspended" class="rounded-lg bg-red-50 p-2 text-xs font-semibold text-red-700">Suspendue par DEAL TO DEAL : contactez l'équipe.</p>
+                        <select v-else id="status" v-model="form.status" class="field">
+                            <option v-for="s in offerStatuses" :key="s.value" :value="s.value">{{ s.label }}</option>
+                        </select>
+                        <p v-if="form.errors.status" class="error">{{ form.errors.status }}</p>
+                    </div>
+                    <p class="text-xs text-muted">
+                        <template v-if="editing">Vos prix et votre stock changent tout de suite pour les acheteurs.</template>
+                        <template v-else-if="existingProduct">Votre offre sera en vente dès l'enregistrement.</template>
+                        <template v-else>La fiche sera vérifiée par l'équipe DEAL TO DEAL avant d'apparaître dans le catalogue.</template>
+                    </p>
+                    <button type="submit" class="btn-primary w-full" :disabled="form.processing">
+                        {{ editing ? 'Enregistrer' : existingProduct ? 'Mettre en vente' : 'Envoyer en validation' }}
+                    </button>
                     <progress v-if="form.progress" :value="form.progress.percentage" max="100" class="w-full" />
                 </section>
             </aside>

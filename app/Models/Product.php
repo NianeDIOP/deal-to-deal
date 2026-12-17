@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
-use App\Enums\ShopStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,13 +11,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
+/**
+ * Fiche produit commune du catalogue. Les prix, stocks et délais sont portés
+ * par les offres des fournisseurs (Offer), qui se font concurrence sur la fiche.
+ */
 class Product extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'shop_id', 'category_id', 'name', 'slug', 'description', 'unit', 'price',
-        'min_quantity', 'stock', 'image_path', 'status', 'is_featured', 'sold_count',
+        'category_id', 'created_by_shop_id', 'name', 'slug', 'description',
+        'unit', 'image_path', 'status', 'is_featured',
     ];
 
     protected $appends = ['image_url'];
@@ -28,9 +31,6 @@ class Product extends Model
         return [
             'status' => ProductStatus::class,
             'is_featured' => 'boolean',
-            'price' => 'integer',
-            'min_quantity' => 'integer',
-            'stock' => 'integer',
         ];
     }
 
@@ -55,49 +55,45 @@ class Product extends Model
         return $slug;
     }
 
-    public function shop(): BelongsTo
-    {
-        return $this->belongsTo(Shop::class);
-    }
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    public function priceTiers(): HasMany
+    public function creatorShop(): BelongsTo
     {
-        return $this->hasMany(ProductPriceTier::class)->orderBy('min_quantity');
+        return $this->belongsTo(Shop::class, 'created_by_shop_id');
     }
 
-    /** Produits visibles par les acheteurs : publiés, chez un fournisseur vérifié. */
+    public function offers(): HasMany
+    {
+        return $this->hasMany(Offer::class);
+    }
+
+    /**
+     * Offres en vente chez des fournisseurs vérifiés. Pas de tri ici : la relation
+     * sert aussi aux agrégats (withMin, withSum), qu'un ORDER BY casserait sous PostgreSQL.
+     */
+    public function sellingOffers(): HasMany
+    {
+        return $this->hasMany(Offer::class)->selling();
+    }
+
+    /** Produits visibles par les acheteurs : publiés, avec au moins une offre en vente. */
     public function scopeVisible(Builder $query): Builder
     {
-        return $query->where('status', ProductStatus::Published)
-            ->whereHas('shop', fn (Builder $q) => $q->where('status', ShopStatus::Approved));
+        return $query->where('products.status', ProductStatus::Published)
+            ->whereHas('offers', fn (Builder $q) => $q->selling());
     }
 
-    /** Prix unitaire appliqué pour une quantité donnée (prix dégressifs). */
-    public function unitPriceFor(int $quantity): int
+    /** Ce qu'il faut charger pour afficher une carte produit. */
+    public function scopeWithCardData(Builder $query): Builder
     {
-        $tiers = $this->relationLoaded('priceTiers') ? $this->priceTiers : $this->priceTiers()->get();
-
-        $price = $this->price;
-        foreach ($tiers->sortBy('min_quantity') as $tier) {
-            if ($quantity >= $tier->min_quantity && $tier->unit_price < $price) {
-                $price = $tier->unit_price;
-            }
-        }
-
-        return $price;
-    }
-
-    /** Prix le plus bas possible (meilleur palier). */
-    public function getLowestPriceAttribute(): int
-    {
-        $tiers = $this->relationLoaded('priceTiers') ? $this->priceTiers : collect();
-
-        return (int) min($this->price, $tiers->min('unit_price') ?? $this->price);
+        return $query->with([
+            'category:id,name,icon',
+            'sellingOffers.priceTiers',
+            'sellingOffers.shop:id,name,slug,city,status',
+        ]);
     }
 
     public function getImageUrlAttribute(): ?string
@@ -105,9 +101,14 @@ class Product extends Model
         return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
     }
 
-    public function isVisible(): bool
+    public function isPublished(): bool
     {
-        return $this->status === ProductStatus::Published
-            && $this->shop?->status === ShopStatus::Approved;
+        return $this->status === ProductStatus::Published;
+    }
+
+    /** Le fournisseur créateur peut corriger la fiche tant qu'elle n'est pas publiée. */
+    public function isEditableBy(Shop $shop): bool
+    {
+        return $this->created_by_shop_id === $shop->id && ! $this->isPublished();
     }
 }

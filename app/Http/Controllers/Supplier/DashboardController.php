@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Supplier;
 
+use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
@@ -29,9 +30,12 @@ class DashboardController extends Controller
                 'revenue' => (int) $revenue,
                 'orders_pending' => (clone $orders)->where('status', OrderStatus::Pending)->count(),
                 'orders_total' => (clone $orders)->count(),
-                'products_published' => $shop->products()->where('status', ProductStatus::Published)->count(),
-                'products_pending' => $shop->products()->where('status', ProductStatus::Pending)->count(),
-                'low_stock' => $shop->products()->whereColumn('stock', '<', 'min_quantity')->count(),
+                // Offres en vente sur un produit publié, et offres dont la fiche attend la modération.
+                'products_published' => $shop->offers()->where('status', OfferStatus::Active)
+                    ->whereHas('product', fn ($q) => $q->where('status', ProductStatus::Published))->count(),
+                'products_pending' => $shop->offers()
+                    ->whereHas('product', fn ($q) => $q->where('status', ProductStatus::Pending))->count(),
+                'low_stock' => $shop->offers()->whereColumn('stock', '<', 'min_quantity')->count(),
             ],
             'recentOrders' => $shop->orders()->with('items')
                 ->latest()->take(6)->get()->map(fn ($o) => OrderPresenter::summary($o, OrderPresenter::FOR_SUPPLIER)),
