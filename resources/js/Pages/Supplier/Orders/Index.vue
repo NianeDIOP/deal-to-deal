@@ -25,7 +25,7 @@ function filter(statut) {
                 <tbody>
                     <tr v-for="o in orders.data" :key="o.id">
                         <td><Link :href="`/fournisseur/commandes/${o.id}`" class="font-bold">{{ o.reference }}</Link></td>
-                        <td>{{ o.buyer?.company_name || o.buyer?.name }}<span class="block text-xs text-muted">{{ o.buyer?.phone }}</span></td>
+                        <td>{{ o.buyer?.code }}</td>
                         <td class="max-w-56 truncate">{{ o.first_item }}<span v-if="o.items_count > 1" class="text-muted"> +{{ o.items_count - 1 }}</span></td>
                         <td class="whitespace-nowrap">{{ formatDate(o.created_at) }}</td>
                         <td class="whitespace-nowrap">{{ o.payment_method_label }}<span class="block text-xs text-muted">{{ o.payment_status_label }}</span></td>

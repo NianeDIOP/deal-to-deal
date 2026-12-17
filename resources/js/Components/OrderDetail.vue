@@ -15,7 +15,7 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
                 <h1 class="text-xl font-extrabold">Commande {{ order.reference }}</h1>
                 <p class="text-xs text-muted">Passée le {{ formatDate(order.created_at, true) }}
                     <template v-if="party === 'shop'"> · Fournisseur : {{ order.shop?.name }}</template>
-                    <template v-else> · Client : {{ order.buyer?.company_name || order.buyer?.name }} ({{ order.buyer?.phone }})</template>
+                    <template v-else> · Client {{ order.buyer?.code }}</template>
                 </p>
             </div>
             <StatusBadge :status="order.status" :label="order.status_label" />
@@ -63,9 +63,16 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
             <div class="space-y-4">
                 <div class="card p-4 text-sm">
                     <p class="mb-2 font-extrabold">Livraison</p>
-                    <p class="font-semibold">{{ order.delivery.delivery_name }}</p>
-                    <p>{{ order.delivery.delivery_address }}, {{ order.delivery.delivery_city }}</p>
-                    <p>{{ order.delivery.delivery_phone }}</p>
+                    <template v-if="order.delivery.masked">
+                        <p>{{ order.delivery.delivery_city }}</p>
+                        <p class="mt-1 text-xs text-muted">Adresse et téléphone masqués : la commande est terminée.</p>
+                    </template>
+                    <template v-else>
+                        <p class="font-semibold">{{ order.delivery.delivery_name }}</p>
+                        <p>{{ order.delivery.delivery_address }}, {{ order.delivery.delivery_city }}</p>
+                        <p>{{ order.delivery.delivery_phone }}</p>
+                        <p v-if="party === 'buyer'" class="mt-1 text-xs text-muted">Pour cette livraison uniquement. Ces coordonnées seront masquées une fois la commande livrée.</p>
+                    </template>
                     <p v-if="order.note" class="mt-2 rounded bg-navy-50 p-2 text-xs">{{ order.note }}</p>
                 </div>
                 <div class="card p-4 text-sm">

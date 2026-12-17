@@ -211,6 +211,74 @@ class MarketplaceTest extends TestCase
         $this->assertNotNull($shop->fresh()->verified_at);
     }
 
+    public function test_supplier_never_receives_buyer_identity(): void
+    {
+        $order = Order::where('status', OrderStatus::Pending)->firstOrFail();
+        $owner = $order->shop->owner;
+        $buyer = $order->buyer;
+
+        // Listes et tableau de bord : ni e-mail, ni nom, ni téléphone de l'acheteur.
+        foreach (['/fournisseur', '/fournisseur/commandes'] as $url) {
+            $response = $this->actingAs($owner)->get($url)->assertOk();
+            $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+            $this->assertStringNotContainsString($buyer->email, $props);
+            $this->assertStringNotContainsString($buyer->name, $props);
+            if ($buyer->phone) {
+                $this->assertStringNotContainsString($buyer->phone, $props);
+            }
+        }
+
+        // Fiche de commande : jamais l'e-mail ni le nom du compte acheteur.
+        $response = $this->actingAs($owner)->get("/fournisseur/commandes/{$order->id}")->assertOk();
+        $props = json_encode($response->viewData('page')['props'], JSON_UNESCAPED_UNICODE);
+        $this->assertStringNotContainsString($buyer->email, $props);
+        $this->assertStringNotContainsString($buyer->name, $props);
+
+        // Commande en cours : l'adresse de livraison est donnée pour livrer.
+        $this->actingAs($owner)->get("/fournisseur/commandes/{$order->id}")
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('order.buyer.code', 'CL-'.str_pad((string) $buyer->id, 5, '0', STR_PAD_LEFT))
+                ->missing('order.buyer.name')
+                ->where('order.delivery.masked', false)
+                ->where('order.delivery.delivery_address', $order->delivery_address));
+
+        // Commande terminée : l'adresse et le téléphone disparaissent.
+        $order->moveTo(OrderStatus::Cancelled);
+        $this->actingAs($owner)->get("/fournisseur/commandes/{$order->id}")
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('order.delivery.masked', true)
+                ->missing('order.delivery.delivery_address')
+                ->missing('order.delivery.delivery_phone'));
+    }
+
+    public function test_buyer_can_choose_cash_on_delivery(): void
+    {
+        $buyer = $this->user('acheteur@dealtodeal.test');
+        $product = Product::visible()->where('stock', '>', 50)->firstOrFail();
+        $buyer->cartItems()->delete();
+        $buyer->cartItems()->create(['product_id' => $product->id, 'quantity' => $product->min_quantity]);
+
+        $this->actingAs($buyer)->post('/commande', [
+            'delivery_name' => 'Boutique test',
+            'delivery_phone' => '770000000',
+            'delivery_city' => 'Dakar',
+            'delivery_address' => 'Marché Sandaga',
+            'payment_method' => 'livraison',
+        ])->assertRedirect('/mes-commandes');
+
+        $this->assertSame('livraison', $buyer->orders()->latest('id')->first()->payment_method->value);
+    }
+
+    public function test_admin_commission_counts_delivered_orders_only(): void
+    {
+        $rate = config('marketplace.commission_rate');
+        $delivered = (int) Order::where('status', OrderStatus::Delivered)->sum('subtotal');
+
+        $this->actingAs($this->user('admin@dealtodeal.test'))->get('/admin')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('stats.commission', (int) round($delivered * $rate)));
+    }
+
     public function test_every_space_page_renders(): void
     {
         $admin = $this->user('admin@dealtodeal.test');

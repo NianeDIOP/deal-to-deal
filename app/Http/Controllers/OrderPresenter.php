@@ -2,12 +2,41 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 
+/**
+ * Forme commune des commandes envoyées aux pages Vue.
+ *
+ * Confidentialité : le fournisseur ne reçoit jamais l'identité ni le téléphone
+ * de l'acheteur, seulement un code client. L'adresse de livraison lui est
+ * donnée pour la seule commande en cours, puis masquée une fois la commande
+ * livrée ou annulée. Le masquage se fait ici, côté serveur, car tout ce qui
+ * part vers la page est lisible dans le navigateur.
+ */
 class OrderPresenter
 {
-    public static function summary(Order $order): array
+    public const FOR_BUYER = 'acheteur';
+    public const FOR_SUPPLIER = 'fournisseur';
+    public const FOR_ADMIN = 'admin';
+
+    public static function buyerCode(int $buyerId): string
     {
+        return 'CL-'.str_pad((string) $buyerId, 5, '0', STR_PAD_LEFT);
+    }
+
+    public static function summary(Order $order, string $viewer = self::FOR_ADMIN): array
+    {
+        $buyer = null;
+        if ($viewer === self::FOR_SUPPLIER) {
+            $buyer = ['code' => self::buyerCode($order->buyer_id)];
+        } elseif ($order->relationLoaded('buyer') && $order->buyer) {
+            $buyer = [
+                ...$order->buyer->only(['id', 'name', 'company_name', 'phone']),
+                'code' => self::buyerCode($order->buyer_id),
+            ];
+        }
+
         return [
             'id' => $order->id,
             'reference' => $order->reference,
@@ -20,18 +49,23 @@ class OrderPresenter
             'items_count' => $order->relationLoaded('items') ? $order->items->count() : null,
             'first_item' => $order->relationLoaded('items') ? $order->items->first()?->product_name : null,
             'shop' => $order->relationLoaded('shop') ? $order->shop?->only(['id', 'name', 'city']) : null,
-            'buyer' => $order->relationLoaded('buyer') ? $order->buyer?->only(['id', 'name', 'company_name', 'phone']) : null,
+            'buyer' => $buyer,
             'created_at' => $order->created_at?->toIso8601String(),
         ];
     }
 
-    public static function detail(Order $order): array
+    public static function detail(Order $order, string $viewer = self::FOR_ADMIN): array
     {
+        $deliveryMasked = $viewer === self::FOR_SUPPLIER
+            && in_array($order->status, [OrderStatus::Delivered, OrderStatus::Cancelled], true);
+
         return [
-            ...self::summary($order),
+            ...self::summary($order, $viewer),
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
-            'delivery' => $order->only(['delivery_name', 'delivery_phone', 'delivery_city', 'delivery_address']),
+            'delivery' => $deliveryMasked
+                ? ['masked' => true, 'delivery_city' => $order->delivery_city]
+                : [...$order->only(['delivery_name', 'delivery_phone', 'delivery_city', 'delivery_address']), 'masked' => false],
             'note' => $order->note,
             'timeline' => [
                 ['label' => 'Commande passée', 'at' => $order->created_at?->toIso8601String()],

@@ -20,11 +20,14 @@ class DashboardController extends Controller
     public function __invoke(): Response
     {
         $volume = (int) Order::where('status', '!=', OrderStatus::Cancelled)->sum('subtotal');
+        // La commission n'est acquise que sur les commandes livrées.
+        $deliveredVolume = (int) Order::where('status', OrderStatus::Delivered)->sum('subtotal');
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'volume' => $volume,
-                'commission' => (int) round($volume * config('marketplace.commission_rate')),
+                'delivered_volume' => $deliveredVolume,
+                'commission' => (int) round($deliveredVolume * config('marketplace.commission_rate')),
                 'commission_rate' => config('marketplace.commission_rate'),
                 'orders' => Order::count(),
                 'orders_pending' => Order::where('status', OrderStatus::Pending)->count(),

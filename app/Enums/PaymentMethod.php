@@ -21,9 +21,9 @@ enum PaymentMethod: string
         };
     }
 
-    /** Moyens proposés aujourd'hui (le paiement à la livraison viendra plus tard). */
+    /** Moyens proposés aux acheteurs. */
     public static function available(): array
     {
-        return [self::Wave, self::OrangeMoney, self::FreeMoney, self::Card];
+        return [self::Wave, self::OrangeMoney, self::FreeMoney, self::Card, self::CashOnDelivery];
     }
 }

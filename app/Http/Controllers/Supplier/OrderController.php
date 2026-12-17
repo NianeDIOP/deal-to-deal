@@ -19,12 +19,12 @@ class OrderController extends Controller
         $status = $request->input('statut');
 
         $orders = $request->user()->shop->orders()
-            ->with(['buyer:id,name,company_name,phone', 'items'])
+            ->with('items')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate(20)
             ->withQueryString()
-            ->through(fn (Order $o) => OrderPresenter::summary($o));
+            ->through(fn (Order $o) => OrderPresenter::summary($o, OrderPresenter::FOR_SUPPLIER));
 
         return Inertia::render('Supplier/Orders/Index', [
             'orders' => $orders,
@@ -36,10 +36,10 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): Response
     {
         abort_unless($order->shop_id === $request->user()->shop->id, 404);
-        $order->load(['buyer', 'items.product', 'shop']);
+        $order->load(['items.product', 'shop']);
 
         return Inertia::render('Supplier/Orders/Show', [
-            'order' => OrderPresenter::detail($order),
+            'order' => OrderPresenter::detail($order, OrderPresenter::FOR_SUPPLIER),
             'nextStatuses' => collect($order->status->nextForSupplier())
                 ->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
         ]);

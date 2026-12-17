@@ -17,7 +17,7 @@ class OrderController extends Controller
             ->with(['shop:id,name,city', 'items'])
             ->latest()
             ->paginate(15)
-            ->through(fn (Order $o) => OrderPresenter::summary($o));
+            ->through(fn (Order $o) => OrderPresenter::summary($o, OrderPresenter::FOR_BUYER));
 
         return Inertia::render('Orders/Index', ['orders' => $orders]);
     }
@@ -27,6 +27,6 @@ class OrderController extends Controller
         abort_unless($order->buyer_id === $request->user()->id, 404);
         $order->load(['shop', 'items.product']);
 
-        return Inertia::render('Orders/Show', ['order' => OrderPresenter::detail($order)]);
+        return Inertia::render('Orders/Show', ['order' => OrderPresenter::detail($order, OrderPresenter::FOR_BUYER)]);
     }
 }

@@ -33,8 +33,8 @@ class DashboardController extends Controller
                 'products_pending' => $shop->products()->where('status', ProductStatus::Pending)->count(),
                 'low_stock' => $shop->products()->whereColumn('stock', '<', 'min_quantity')->count(),
             ],
-            'recentOrders' => $shop->orders()->with(['buyer:id,name,company_name,phone', 'items'])
-                ->latest()->take(6)->get()->map(fn ($o) => OrderPresenter::summary($o)),
+            'recentOrders' => $shop->orders()->with('items')
+                ->latest()->take(6)->get()->map(fn ($o) => OrderPresenter::summary($o, OrderPresenter::FOR_SUPPLIER)),
         ]);
     }
 }

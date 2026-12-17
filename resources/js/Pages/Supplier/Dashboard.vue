@@ -36,7 +36,7 @@ defineProps({ shop: Object, stats: Object, recentOrders: Array });
                     <tbody>
                         <tr v-for="o in recentOrders" :key="o.id">
                             <td><Link :href="`/fournisseur/commandes/${o.id}`" class="font-bold">{{ o.reference }}</Link></td>
-                            <td>{{ o.buyer?.company_name || o.buyer?.name }}</td>
+                            <td>{{ o.buyer?.code }}</td>
                             <td class="max-w-56 truncate">{{ o.first_item }}</td>
                             <td class="whitespace-nowrap">{{ formatDate(o.created_at) }}</td>
                             <td class="text-right font-bold">{{ fcfa(o.total) }}</td>
