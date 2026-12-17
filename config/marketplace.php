@@ -17,4 +17,7 @@ return [
     'dispute_window_hours' => (int) env('MARKETPLACE_DISPUTE_WINDOW_HOURS', 48),
     // Délai dans lequel l'équipe s'engage à trancher une réclamation.
     'dispute_deadline_hours' => (int) env('MARKETPLACE_DISPUTE_DEADLINE_HOURS', 72),
+
+    // Essais : envoie tous les e-mails à cette seule adresse. À laisser vide en production.
+    'mail_always_to' => env('MAIL_ALWAYS_TO'),
 ];

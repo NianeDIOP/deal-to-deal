@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\OrderPresenter;
 use App\Models\Order;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -65,6 +66,7 @@ class OrderController extends Controller
         }
 
         $order->moveTo($newStatus);
+        Notify::orderMoved($order);
 
         return back()->with('success', "Commande {$order->reference} : {$newStatus->label()}.");
     }

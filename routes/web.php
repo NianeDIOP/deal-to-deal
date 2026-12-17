@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Buyer;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DisputeController;
+use App\Http\Controllers\EmailPreferenceController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocalMailboxController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Supplier;
@@ -24,8 +27,22 @@ Route::middleware('guest')->group(function () {
     Route::post('/connexion', [LoginController::class, 'store']);
     Route::get('/inscription', [RegisterController::class, 'create'])->name('register');
     Route::post('/inscription', [RegisterController::class, 'store']);
+    Route::get('/mot-de-passe/oublie', [PasswordController::class, 'request'])->name('password.request');
+    Route::post('/mot-de-passe/oublie', [PasswordController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/mot-de-passe/nouveau/{token}', [PasswordController::class, 'edit'])->name('password.reset');
+    Route::post('/mot-de-passe/nouveau', [PasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 });
 Route::post('/deconnexion', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// Alertes par e-mail : lien signé, sans connexion
+Route::middleware('signed:relative')->group(function () {
+    Route::get('/alertes-email/{user}', [EmailPreferenceController::class, 'edit'])->name('emails.preferences');
+    Route::post('/alertes-email/{user}', [EmailPreferenceController::class, 'update']);
+});
+
+// E-mails de test : sur ce PC, en développement seulement
+Route::get('/emails-test', [LocalMailboxController::class, 'index']);
+Route::get('/emails-test/{id}', [LocalMailboxController::class, 'show'])->where('id', '[0-9a-z-]+');
 
 // Photos des réclamations : réservées à l'acheteur, au fournisseur et à l'administration
 Route::get('/litiges/photos/{message}/{index}', [DisputeController::class, 'photo'])->whereNumber('index')->middleware('auth')->name('disputes.photo');

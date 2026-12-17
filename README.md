@@ -52,6 +52,9 @@ couleurs des maquettes (marine et or, police Montserrat).
 - **Paiement** : l'acheteur choisit Wave, Orange Money, Free Money ou carte,
   mais **aucun paiement réel n'est encore branché** (étape suivante, via
   PayDunya ou PayTech). Le paiement à la livraison est prévu plus tard.
+- **E-mails** : commandes, devis, messages, réclamations, validation des
+  boutiques et des produits, mot de passe oublié. Le fournisseur n'y voit qu'un
+  code client.
 - **Données de démonstration** et **tests automatiques**.
 
 ## Ce qu'il faut sur le PC (Windows avec XAMPP)
@@ -167,6 +170,27 @@ nécessaire) ; les suivants prennent quelques secondes. Elle refuse de tourner e
 - Les photos ne sont pas dans le dépôt. Source, auteur et licence de chacune : `database/seeders/Demo/photos.json`.
 - Les photos marquées « démonstration seulement » montrent des marques et viennent de DummyJSON :
   **à remplacer par celles des fournisseurs avant la mise en ligne.**
+
+## E-mails
+
+Sur le PC, aucun e-mail ne part vraiment : une copie est lisible sur
+**http://localhost:8000/emails-test** (en développement et depuis ce PC seulement).
+
+Pour essayer un vrai serveur d'envoi sans écrire aux clients, remplir
+`MAIL_ALWAYS_TO` dans `.env` : tout part vers cette seule adresse.
+
+En production, dans `.env` :
+
+- `APP_ENV=production` et `APP_URL` avec la vraie adresse (les liens des e-mails en dépendent) ;
+- `MAIL_MAILER=smtp`, puis `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` du service d'envoi ;
+- `QUEUE_CONNECTION=database` et `MAIL_ALWAYS_TO` vide.
+
+Régler aussi SPF, DKIM et DMARC sur le domaine, sinon les e-mails arrivent en indésirables.
+
+Un seul cron suffit pour les e-mails et la réception automatique après 48 h :
+`* * * * * php /chemin/du/site/artisan schedule:run`
+
+Les textes sont dans `app/Support/Notify.php`, la mise en page dans `resources/views/emails`.
 
 ## Tests
 

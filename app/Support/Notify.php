@@ -1,0 +1,365 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\DisputeDecision;
+use App\Enums\OrderStatus;
+use App\Enums\ProductStatus;
+use App\Enums\Role;
+use App\Enums\ShopStatus;
+use App\Http\Controllers\OrderPresenter;
+use App\Models\Category;
+use App\Models\Dispute;
+use App\Models\Message;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Quote;
+use App\Models\QuoteRequest;
+use App\Models\Shop;
+use App\Models\User;
+use App\Notifications\Notice;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\URL;
+use Throwable;
+
+/**
+ * Tous les e-mails du site, un par événement.
+ *
+ * - À appeler après la transaction : un e-mail ne part que si l'action est enregistrée.
+ * - Un e-mail qui échoue est noté dans le journal et ne bloque jamais l'action.
+ * - Confidentialité : le fournisseur ne reçoit qu'un code client, jamais de nom,
+ *   de téléphone ni d'adresse, comme à l'écran.
+ */
+class Notify
+{
+    public static function welcome(User $user): void
+    {
+        if ($user->isSupplier()) {
+            self::send($user, fn () => new Notice(
+                'Votre boutique est en cours de vérification',
+                ["Merci d'avoir inscrit {$user->company_name} sur DEAL TO DEAL.", 'Notre équipe contrôle votre dossier. Vous recevrez un e-mail dès la validation. En attendant, vous pouvez déjà préparer vos produits.'],
+                actionLabel: 'Préparer mes produits', actionUrl: self::url('/fournisseur/produits'),
+            ));
+            self::sendToAdmins(fn () => new Notice(
+                'Nouveau fournisseur à valider',
+                ['Une boutique vient de s\'inscrire et attend votre validation.'],
+                ['Boutique' => $user->company_name, 'Responsable' => $user->name, 'Ville' => $user->city],
+                'Voir la demande', self::url('/admin/fournisseurs?statut='.ShopStatus::Pending->value),
+            ));
+
+            return;
+        }
+        self::send($user, fn () => new Notice(
+            'Bienvenue sur DEAL TO DEAL',
+            ['Votre compte est prêt. Comparez les prix des fournisseurs vérifiés, commandez en gros et suivez vos livraisons.', 'Vous ne trouvez pas un produit ? Publiez une demande de devis, c\'est gratuit.'],
+            actionLabel: 'Voir le catalogue', actionUrl: self::url('/catalogue'),
+        ));
+    }
+
+    public static function passwordReset(User $user, string $token): void
+    {
+        self::send($user, fn () => new Notice(
+            'Choisir un nouveau mot de passe',
+            ['Vous avez demandé à changer votre mot de passe. Cliquez sur le bouton pour en choisir un nouveau.'],
+            actionLabel: 'Choisir mon mot de passe',
+            actionUrl: self::url("/mot-de-passe/nouveau/{$token}?email=".urlencode($user->email)),
+            note: 'Ce lien est valable '.config('auth.passwords.users.expire').' minutes. Si vous n\'avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
+        ));
+    }
+
+    /** @param Collection<int, Order> $orders une commande par fournisseur */
+    public static function ordersPlaced(Collection $orders): void
+    {
+        $orders->each(fn (Order $o) => $o->loadMissing(['items', 'shop.owner', 'buyer']));
+        if ($orders->isEmpty()) {
+            return;
+        }
+        $single = $orders->count() === 1 ? $orders->first() : null;
+
+        self::send($orders->first()->buyer, fn () => new Notice(
+            $single ? "Commande {$single->reference} enregistrée" : "Vos {$orders->count()} commandes sont enregistrées",
+            [$single ? "Votre commande est transmise à {$single->shop->name}." : 'Votre panier contenait plusieurs fournisseurs : chacun prépare sa commande.', 'Nous vous écrirons à chaque étape.'],
+            [
+                ...$orders->mapWithKeys(fn (Order $o) => ["{$o->reference} · {$o->shop->name}" => self::money($o->total)])->all(),
+                ...($single ? [] : ['Total' => self::money($orders->sum('total'))]),
+            ],
+            'Suivre ma commande', self::url($single ? "/mes-commandes/{$single->id}" : '/mes-commandes'),
+        ));
+
+        foreach ($orders as $order) {
+            self::send($order->shop->owner, fn () => new Notice(
+                "Nouvelle commande {$order->reference}",
+                ['Vous avez reçu une commande. Confirmez-la rapidement pour rassurer votre client.'],
+                ['Client' => OrderPresenter::buyerCode($order->buyer_id), 'Articles' => self::items($order), 'Ville' => $order->delivery_city, 'Total' => self::money($order->total)],
+                'Confirmer la commande', self::url("/fournisseur/commandes/{$order->id}"),
+            ));
+        }
+    }
+
+    /** Le fournisseur a fait avancer ou annulé la commande : l'acheteur est prévenu. */
+    public static function orderMoved(Order $order): void
+    {
+        $order->loadMissing(['items', 'shop', 'buyer']);
+        $hours = (int) config('marketplace.dispute_window_hours');
+        [$subject, $line, $action] = match ($order->status) {
+            OrderStatus::Confirmed => ["Commande {$order->reference} confirmée", "{$order->shop->name} a confirmé votre commande et la prépare.", 'Suivre ma commande'],
+            OrderStatus::Shipped => ["Commande {$order->reference} expédiée", "{$order->shop->name} a expédié votre commande. Elle est en route.", 'Suivre ma commande'],
+            OrderStatus::Delivered => ["Commande {$order->reference} livrée", "Vérifiez les articles, puis confirmez la réception. Un problème ? Signalez-le dans les {$hours} h : passé ce délai, la réception est confirmée automatiquement.", 'Vérifier et confirmer'],
+            OrderStatus::Cancelled => ["Commande {$order->reference} annulée", "{$order->shop->name} n'a pas pu honorer votre commande. D'autres fournisseurs proposent peut-être les mêmes produits.", 'Voir la commande'],
+            default => [null, null, null],
+        };
+        if ($subject) {
+            self::send($order->buyer, fn () => new Notice($subject, [$line],
+                ['Articles' => self::items($order), 'Total' => self::money($order->total)],
+                $action, self::url("/mes-commandes/{$order->id}")));
+        }
+    }
+
+    /** Fournisseurs qui vendent déjà dans ce rayon. Alerte facultative. */
+    public static function quoteRequested(QuoteRequest $request): void
+    {
+        $category = $request->category_id ? Category::find($request->category_id) : null;
+        if (! $category) {
+            return; // sans rayon, la demande reste visible dans l'espace fournisseur
+        }
+        // Demande dans un rayon : ses vendeurs. Demande dans une grande catégorie : tous ses rayons.
+        $ids = Category::where('parent_id', $category->id)->pluck('id')->push($category->id);
+        $shops = Shop::approved()->with('owner')
+            ->whereHas('offers.product', fn ($q) => $q->whereIn('category_id', $ids))->get();
+
+        foreach ($shops as $shop) {
+            self::sendAlert($shop->owner, fn (string $optOut) => new Notice(
+                "Demande de devis : {$request->title}",
+                ['Un commerçant cherche un produit de votre rayon. Les premiers devis reçus ont plus de chances d\'être choisis.'],
+                array_filter([
+                    'Quantité' => self::number($request->quantity)." {$request->unit}",
+                    'Livraison' => $request->delivery_city,
+                    'Budget par unité' => $request->target_price ? self::money($request->target_price) : null,
+                    'Réponse avant le' => $request->expires_at->format('d/m/Y'),
+                ]),
+                'Envoyer un devis', self::url("/fournisseur/demandes-de-devis/{$request->id}"), optOutUrl: $optOut,
+            ));
+        }
+    }
+
+    public static function quoteReceived(Quote $quote): void
+    {
+        $quote->loadMissing(['request.buyer', 'shop']);
+        self::send($quote->request->buyer, fn () => new Notice(
+            "Nouveau devis de {$quote->shop->name}",
+            ["Un fournisseur vérifié a répondu à votre demande « {$quote->request->title} »."],
+            ['Prix unitaire' => self::money($quote->unit_price), 'Quantité' => self::number($quote->quantity), 'Total' => self::money($quote->total()), 'Valable jusqu\'au' => $quote->valid_until->format('d/m/Y')],
+            'Comparer les devis', self::url("/demandes-de-devis/{$quote->request->id}"),
+        ));
+    }
+
+    public static function disputeOpened(Dispute $dispute): void
+    {
+        $dispute->loadMissing(['order', 'shop.owner', 'buyer']);
+        $rows = ['Commande' => $dispute->order->reference, 'Problème' => $dispute->reason->label(), 'Montant' => self::money($dispute->order->total)];
+
+        self::send($dispute->buyer, fn () => new Notice(
+            "Réclamation {$dispute->reference} enregistrée",
+            ['Le fournisseur est prévenu. Notre équipe tranche au plus tard le '.$dispute->deadline_at->format('d/m/Y à H:i').'.'],
+            $rows, 'Suivre mon dossier', self::url("/reclamations/{$dispute->id}"),
+        ));
+        self::send($dispute->shop->owner, fn () => new Notice(
+            "Réclamation sur la commande {$dispute->order->reference}",
+            ['Un client signale un problème. Répondez vite, avec des photos si possible : sans réponse, notre équipe décidera avec les seuls éléments du client.'],
+            $rows, 'Répondre', self::url("/fournisseur/reclamations/{$dispute->id}"),
+        ));
+        self::sendToAdmins(fn () => new Notice(
+            "Nouvelle réclamation {$dispute->reference}",
+            ['À trancher avant le '.$dispute->deadline_at->format('d/m/Y à H:i').'.'],
+            [...$rows, 'Fournisseur' => $dispute->shop->name], 'Ouvrir le dossier', self::url("/admin/reclamations/{$dispute->id}"),
+        ));
+    }
+
+    /** Nouveau message dans le dossier : les autres parties sont prévenues. */
+    public static function disputeMessage(Dispute $dispute, User $author, bool $nowInMediation = false): void
+    {
+        $dispute->loadMissing(['order', 'shop.owner', 'buyer']);
+        $from = match ($author->role) {
+            Role::Admin => 'L\'équipe DEAL TO DEAL',
+            Role::Supplier => 'Le fournisseur',
+            default => 'L\'acheteur',
+        };
+        $notice = fn (string $path) => fn () => new Notice(
+            "Nouveau message, réclamation {$dispute->reference}",
+            ["{$from} a ajouté un message au dossier de la commande {$dispute->order->reference}."],
+            actionLabel: 'Lire et répondre', actionUrl: self::url("{$path}/{$dispute->id}"),
+        );
+        if (! $author->isBuyer()) {
+            self::send($dispute->buyer, $notice('/reclamations'));
+        }
+        if (! $author->isSupplier()) {
+            self::send($dispute->shop->owner, $notice('/fournisseur/reclamations'));
+        }
+        if ($nowInMediation) {
+            self::sendToAdmins(fn () => new Notice(
+                "Réclamation {$dispute->reference} prête à trancher",
+                ["{$dispute->shop->name} a répondu. Vous pouvez décider."],
+                ['Commande' => $dispute->order->reference, 'Avant le' => $dispute->deadline_at->format('d/m/Y à H:i')],
+                'Ouvrir le dossier', self::url("/admin/reclamations/{$dispute->id}"),
+            ));
+        }
+    }
+
+    public static function disputeWithdrawn(Dispute $dispute): void
+    {
+        $dispute->loadMissing(['order', 'shop.owner']);
+        self::send($dispute->shop->owner, fn () => new Notice(
+            "Réclamation {$dispute->reference} retirée",
+            ["Le client a retiré sa réclamation. La commande {$dispute->order->reference} est marquée comme reçue."],
+            actionLabel: 'Voir le dossier', actionUrl: self::url("/fournisseur/reclamations/{$dispute->id}"),
+        ));
+    }
+
+    public static function disputeDecided(Dispute $dispute): void
+    {
+        $dispute->loadMissing(['order', 'shop.owner', 'buyer']);
+        $rows = ['Commande' => $dispute->order->reference, 'Décision' => $dispute->decision->label()];
+        if ($dispute->refund_amount > 0) {
+            $rows['Montant remboursé'] = self::money($dispute->refund_amount);
+        }
+        $next = match ($dispute->decision) {
+            DisputeDecision::Rejected => null,
+            DisputeDecision::ReturnAndRefund => 'Le remboursement est fait après le retour de la marchandise.',
+            default => 'Vous recevrez un e-mail quand le remboursement sera fait.',
+        };
+        self::send($dispute->buyer, fn () => new Notice(
+            "Décision sur votre réclamation {$dispute->reference}",
+            array_values(array_filter(['Notre équipe a étudié les éléments des deux parties.', $next])),
+            $rows, 'Lire l\'explication', self::url("/reclamations/{$dispute->id}"),
+        ));
+        self::send($dispute->shop->owner, fn () => new Notice(
+            "Décision sur la réclamation {$dispute->reference}",
+            ['Notre équipe a étudié les éléments des deux parties.'],
+            $rows, 'Lire l\'explication', self::url("/fournisseur/reclamations/{$dispute->id}"),
+        ));
+    }
+
+    public static function disputeRefunded(Dispute $dispute): void
+    {
+        $dispute->loadMissing(['order', 'buyer']);
+        self::send($dispute->buyer, fn () => new Notice(
+            'Votre remboursement est fait',
+            ["Le remboursement de la réclamation {$dispute->reference} a été envoyé."],
+            ['Commande' => $dispute->order->reference, 'Montant' => self::money($dispute->refund_amount)],
+            'Voir le dossier', self::url("/reclamations/{$dispute->id}"),
+        ));
+    }
+
+    public static function shopReviewed(Shop $shop): void
+    {
+        $shop->loadMissing('owner');
+        match ($shop->status) {
+            ShopStatus::Approved => self::send($shop->owner, fn () => new Notice(
+                'Votre boutique est validée',
+                ["{$shop->name} porte maintenant le badge « Vérifié ». Vos produits publiés sont visibles et vous pouvez répondre aux demandes de devis."],
+                actionLabel: 'Ouvrir mon espace', actionUrl: self::url('/fournisseur'),
+            )),
+            ShopStatus::Suspended => self::send($shop->owner, fn () => new Notice(
+                'Votre boutique est suspendue',
+                ["{$shop->name} n'est plus visible sur DEAL TO DEAL. Répondez à cet e-mail pour en connaître la raison et régler la situation."],
+            )),
+            default => null,
+        };
+    }
+
+    public static function productReviewed(Product $product): void
+    {
+        $owner = $product->loadMissing('creatorShop.owner')->creatorShop?->owner;
+        match ($product->status) {
+            ProductStatus::Published => self::send($owner, fn () => new Notice(
+                'Votre produit est en ligne',
+                ["« {$product->name} » est publié dans le catalogue."],
+                actionLabel: 'Voir la fiche', actionUrl: self::url("/produits/{$product->slug}"),
+            )),
+            ProductStatus::Rejected => self::send($owner, fn () => new Notice(
+                'Votre produit n\'a pas été accepté',
+                ["« {$product->name} » n'a pas été publié. Vérifiez la photo, le nom et la description, puis enregistrez à nouveau la fiche."],
+                actionLabel: 'Corriger mes produits', actionUrl: self::url('/fournisseur/produits'),
+            )),
+            default => null,
+        };
+    }
+
+    /**
+     * Un seul e-mail par série de messages : si le destinataire en a déjà un
+     * non lu dans cette conversation, il est déjà prévenu. Alerte facultative.
+     */
+    public static function messageSent(Message $message): void
+    {
+        $conversation = $message->conversation()->with(['shop.owner', 'buyer'])->first();
+        $alreadyWarned = $conversation->messages()->whereKeyNot($message->id)
+            ->where('sender_id', $message->sender_id)->whereNull('read_at')->exists();
+        if ($alreadyWarned) {
+            return;
+        }
+        $toSupplier = $message->sender_id === $conversation->buyer_id;
+        $from = $toSupplier ? 'Client '.OrderPresenter::buyerCode($conversation->buyer_id) : $conversation->shop->name;
+
+        self::sendAlert($toSupplier ? $conversation->shop->owner : $conversation->buyer, fn (string $optOut) => new Notice(
+            "Nouveau message de {$from}",
+            ['« '.str($message->body)->squish()->limit(160).' »'],
+            actionLabel: 'Répondre',
+            actionUrl: self::url($toSupplier ? "/fournisseur/messages/{$conversation->buyer_id}" : "/messages/{$conversation->shop->slug}"),
+            note: 'Répondez sur le site : une réponse à cet e-mail n\'arrive pas à votre interlocuteur.', optOutUrl: $optOut,
+        ));
+    }
+
+    /** Lien signé pour couper les alertes facultatives sans se connecter. */
+    public static function preferencesUrl(User $user): string
+    {
+        return self::url(URL::signedRoute('emails.preferences', ['user' => $user->id], absolute: false));
+    }
+
+    private static function sendAlert(?User $user, callable $notice): void
+    {
+        if ($user?->email_alerts) {
+            self::send($user, fn () => $notice(self::preferencesUrl($user)));
+        }
+    }
+
+    private static function sendToAdmins(callable $notice): void
+    {
+        User::where('role', Role::Admin)->where('is_active', true)->get()->each(fn (User $admin) => self::send($admin, $notice));
+    }
+
+    private static function send(?User $user, callable $notice): void
+    {
+        if (! $user?->is_active) {
+            return;
+        }
+        try {
+            $user->notify($notice());
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** Toujours à partir de APP_URL, jamais de l'adresse envoyée par le navigateur. */
+    private static function url(string $path): string
+    {
+        return rtrim(config('app.url'), '/').$path;
+    }
+
+    private static function items(Order $order): string
+    {
+        $first = $order->items->first()?->product_name ?? '';
+        $others = $order->items->count() - 1;
+
+        return $others > 0 ? "{$first} et {$others} autre".($others > 1 ? 's' : '') : $first;
+    }
+
+    private static function number(int $value): string
+    {
+        return number_format($value, 0, ',', "\u{00A0}");
+    }
+
+    private static function money(int $value): string
+    {
+        return self::number($value)."\u{00A0}FCFA";
+    }
+}

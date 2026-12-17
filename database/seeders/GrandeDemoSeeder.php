@@ -460,7 +460,7 @@ class GrandeDemoSeeder extends Seeder
             $awarded = ! $open && $i % 3 !== 0;
             $request = new QuoteRequest([
                 'reference' => 'DR-'.$at->format('ymd').'-'.$this->code(4), 'buyer_id' => $this->pick($buyers->all())->id, 'category_id' => $product->category_id, 'product_id' => $product->id,
-                'title' => number_format($quantity, 0, ',', ' ').' × '.Str::lcfirst($product->name), 'details' => $this->pick($details), 'quantity' => $quantity, 'unit' => $product->unit,
+                'title' => number_format($quantity, 0, ',', ' ').' × '.$product->name, 'details' => $this->pick($details), 'quantity' => $quantity, 'unit' => $product->unit,
                 'target_price' => mt_rand(0, 1) ? (int) (round($base * 0.85 / 50) * 50) : null, 'delivery_city' => $this->pick(self::CITIES),
                 'status' => $awarded ? QuoteRequestStatus::Awarded : QuoteRequestStatus::Open, 'expires_at' => $at->copy()->addDays(QuoteRequest::OPEN_DAYS),
             ]);

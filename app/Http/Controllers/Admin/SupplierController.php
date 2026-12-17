@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ShopStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,6 +51,10 @@ class SupplierController extends Controller
             'status' => $status,
             'verified_at' => $status === ShopStatus::Approved ? ($shop->verified_at ?? now()) : $shop->verified_at,
         ]);
+
+        if ($shop->wasChanged('status')) {
+            Notify::shopReviewed($shop);
+        }
 
         return back()->with('success', "{$shop->name} : {$status->label()}.");
     }

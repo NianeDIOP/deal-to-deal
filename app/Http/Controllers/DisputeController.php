@@ -10,6 +10,7 @@ use App\Models\DisputeMessage;
 use App\Models\Order;
 use App\Models\User;
 use App\Support\ContactFilter;
+use App\Support\Notify;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,6 +88,8 @@ class DisputeController extends Controller
             return $dispute;
         });
 
+        Notify::disputeOpened($dispute);
+
         return redirect()->route('disputes.show', $dispute)->with('success', 'Réclamation envoyée. Nous suivons votre dossier jusqu\'à la décision.');
     }
 
@@ -107,6 +110,7 @@ class DisputeController extends Controller
         abort_unless($dispute->isOpen(), 422, 'Ce dossier est clos.');
         $data = $request->validate(self::RULES_MESSAGE, [], self::ATTRIBUTES);
 
+        $wasWaiting = $dispute->status === DisputeStatus::AwaitingSupplier;
         DB::transaction(function () use ($request, $dispute, $data, $user) {
             $this->addMessage($request, $dispute, $data['body']);
             // Dès que le fournisseur a répondu, le dossier passe à l'équipe.
@@ -114,6 +118,7 @@ class DisputeController extends Controller
                 $dispute->update(['status' => DisputeStatus::Mediation]);
             }
         });
+        Notify::disputeMessage($dispute, $user, nowInMediation: $wasWaiting && $dispute->status === DisputeStatus::Mediation);
 
         return back();
     }
@@ -128,6 +133,8 @@ class DisputeController extends Controller
             $dispute->update(['status' => DisputeStatus::Withdrawn, 'resolved_at' => now()]);
             $dispute->order->confirmReception();
         });
+
+        Notify::disputeWithdrawn($dispute);
 
         return back()->with('success', 'Réclamation retirée : votre commande est marquée comme reçue.');
     }

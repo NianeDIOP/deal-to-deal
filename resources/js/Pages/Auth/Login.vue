@@ -29,6 +29,7 @@ const form = useForm({ email: '', password: '', remember: true });
                     <h2 class="text-2xl font-extrabold">Connexion</h2>
                     <p class="text-sm text-muted">Pas encore de compte ? <Link href="/inscription" class="font-semibold">Créer un compte</Link></p>
                 </div>
+                <p v-if="$page.props.flash?.success" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ $page.props.flash.success }}</p>
                 <div>
                     <label class="label" for="email">Adresse e-mail</label>
                     <input id="email" v-model="form.email" type="email" class="field" autocomplete="username" required autofocus />
@@ -39,7 +40,10 @@ const form = useForm({ email: '', password: '', remember: true });
                     <input id="password" v-model="form.password" type="password" class="field" autocomplete="current-password" required />
                     <p v-if="form.errors.password" class="error">{{ form.errors.password }}</p>
                 </div>
-                <label class="flex items-center gap-2 text-sm"><input v-model="form.remember" type="checkbox" class="accent-navy-900" /> Rester connecté</label>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <label class="flex items-center gap-2"><input v-model="form.remember" type="checkbox" class="accent-navy-900" /> Rester connecté</label>
+                    <Link href="/mot-de-passe/oublie" class="font-semibold">Mot de passe oublié ?</Link>
+                </div>
                 <button class="btn-primary w-full" :disabled="form.processing">Se connecter</button>
                 <Link href="/" class="block text-center text-xs font-semibold">Continuer sans compte</Link>
             </form>

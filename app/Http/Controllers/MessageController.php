@@ -11,6 +11,7 @@ use App\Models\QuoteRequest;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\ContactFilter;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -74,16 +75,19 @@ class MessageController extends Controller
         [$body, $masked] = ContactFilter::scan(trim($data['body']));
         $subject = $this->subject($request, $buyer, $shop);
 
-        DB::transaction(function () use ($request, $buyer, $shop, $body, $masked, $subject) {
+        $message = DB::transaction(function () use ($request, $buyer, $shop, $body, $masked, $subject) {
             $conversation = Conversation::firstOrCreate(['buyer_id' => $buyer->id, 'shop_id' => $shop->id]);
-            $conversation->messages()->create([
+            $message = $conversation->messages()->create([
                 'sender_id' => $request->user()->id,
                 'body' => $body,
                 'was_masked' => $masked,
                 ...($subject ? [$subject['column'] => $subject['id']] : []),
             ]);
             $conversation->update(['last_message_at' => now()]);
+
+            return $message;
         });
+        Notify::messageSent($message);
 
         $url = $request->user()->isSupplier() ? "/fournisseur/messages/{$buyer->id}" : "/messages/{$shop->slug}";
 

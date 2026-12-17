@@ -17,6 +17,7 @@ use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Support\Cart;
 use App\Support\ContactFilter;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -105,6 +106,8 @@ class QuoteRequestController extends Controller
             'fee_amount' => (int) config('marketplace.quote_request_fee'),
             'expires_at' => now()->addDays(QuoteRequest::OPEN_DAYS),
         ]);
+
+        Notify::quoteRequested($quoteRequest);
 
         return redirect()->route('quotes.show', $quoteRequest)
             ->with('success', 'Demande publiée. Les fournisseurs vérifiés vont vous envoyer leurs devis.');
@@ -200,6 +203,8 @@ class QuoteRequestController extends Controller
 
             return $order;
         });
+
+        Notify::ordersPlaced(collect([$order]));
 
         return redirect()->route('orders.show', $order)
             ->with('success', "Devis accepté : commande {$order->reference} envoyée au fournisseur.");

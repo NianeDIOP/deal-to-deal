@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\DisputePresenter;
 use App\Models\Dispute;
 use App\Models\Order;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -104,6 +105,8 @@ class DisputeController extends Controller
             }
         });
 
+        Notify::disputeDecided($dispute->fresh());
+
         return back()->with('success', 'Décision enregistrée et visible par les deux parties.');
     }
 
@@ -118,6 +121,8 @@ class DisputeController extends Controller
                 $dispute->order->update(['payment_status' => PaymentStatus::Refunded]);
             }
         });
+
+        Notify::disputeRefunded($dispute);
 
         return back()->with('success', 'Remboursement noté comme effectué.');
     }

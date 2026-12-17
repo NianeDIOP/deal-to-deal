@@ -17,3 +17,7 @@ Artisan::command('commandes:confirmer-receptions', function () {
 })->purpose('Confirme la réception des commandes livrées depuis plus de 48 h');
 
 Schedule::command('commandes:confirmer-receptions')->hourly()->withoutOverlapping();
+
+// Envoie les e-mails en attente. Un seul cron suffit donc sur le serveur (schedule:run).
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(5)
+    ->when(fn () => config('queue.default') !== 'sync');

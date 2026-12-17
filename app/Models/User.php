@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Support\Notify;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'company_name',
         'city',
         'is_active',
+        'email_alerts',
     ];
 
     protected $hidden = [
@@ -38,7 +40,16 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'is_active' => 'boolean',
+            'email_alerts' => 'boolean',
         ];
+    }
+
+    /** Valeur par défaut aussi connue avant de relire la base. */
+    protected $attributes = ['is_active' => true, 'email_alerts' => true];
+
+    public function sendPasswordResetNotification($token): void
+    {
+        Notify::passwordReset($this, $token);
     }
 
     public function shop(): HasOne

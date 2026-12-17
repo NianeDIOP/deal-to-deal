@@ -7,6 +7,7 @@ use App\Enums\ShopStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
 use App\Models\User;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +63,7 @@ class RegisterController extends Controller
             return $user;
         });
 
+        Notify::welcome($user);
         Auth::login($user);
         $request->session()->regenerate();
 

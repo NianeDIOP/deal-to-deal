@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Offer;
 use App\Support\Cart;
 use App\Support\ContactFilter;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,8 @@ class CheckoutController extends Controller
 
         $checkoutReference = 'PAN-'.now()->format('ymd').'-'.Str::upper(Str::random(6));
 
-        DB::transaction(function () use ($user, $data, $checkoutReference) {
+        $orders = DB::transaction(function () use ($user, $data, $checkoutReference) {
+            $orders = collect();
             $items = $user->cartItems()->with('offer.priceTiers', 'offer.shop', 'offer.product')->lockForUpdate()->get();
 
             if ($items->isEmpty()) {
@@ -127,10 +129,14 @@ class CheckoutController extends Controller
                     'total' => $subtotal + $deliveryFee,
                 ]);
                 $order->items()->createMany($lines);
+                $orders->push($order);
             }
 
             $user->cartItems()->delete();
+
+            return $orders;
         });
+        Notify::ordersPlaced($orders);
 
         return redirect()->route('orders.index')
             ->with('success', 'Commande enregistrée. Le paiement en ligne sera branché à l\'étape suivante du projet.');

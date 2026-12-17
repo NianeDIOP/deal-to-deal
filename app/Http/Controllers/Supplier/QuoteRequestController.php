@@ -10,6 +10,7 @@ use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Models\Shop;
 use App\Support\ContactFilter;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -102,6 +103,9 @@ class QuoteRequestController extends Controller
         $quote->reference ??= Quote::newReference();
         $wasNew = ! $quote->exists;
         $quote->save();
+        if ($wasNew) {
+            Notify::quoteReceived($quote);
+        }
 
         return redirect()->route('supplier.quotes.show', $quoteRequest)
             ->with('success', $wasNew ? "Devis {$quote->reference} envoyé au commerçant." : 'Devis mis à jour.');

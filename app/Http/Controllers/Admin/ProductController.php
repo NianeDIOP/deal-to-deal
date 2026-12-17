@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -48,6 +49,9 @@ class ProductController extends Controller
             'is_featured' => ['sometimes', 'boolean'],
         ]);
         $product->update($data);
+        if ($product->wasChanged('status')) {
+            Notify::productReviewed($product);
+        }
 
         return back()->with('success', "« {$product->name} » mis à jour.");
     }
