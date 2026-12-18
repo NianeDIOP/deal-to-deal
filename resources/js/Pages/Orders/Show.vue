@@ -6,8 +6,15 @@ import OrderDetail from '@/Components/OrderDetail.vue';
 import Icon from '@/Components/Icon.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import ReviewForm from '@/Components/ReviewForm.vue';
+import { fcfa } from '@/utils';
 
 const props = defineProps({ order: Object });
+
+const paying = ref(false);
+function pay() {
+    paying.value = true;
+    router.post(`/mes-commandes/${props.order.id}/payer`, {}, { preserveScroll: true, onFinish: () => (paying.value = false) });
+}
 
 const asking = ref(false);
 const sending = ref(false);
@@ -22,6 +29,11 @@ function confirmReception() {
     <ShopLayout>
         <div class="mx-auto max-w-5xl space-y-4 px-4">
             <Link href="/mes-commandes" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Mes commandes</Link>
+            <section v-if="order.awaiting_payment" class="card flex flex-wrap items-center gap-4 border-2 border-gold-500 p-5">
+                <Icon name="wallet" :size="32" class="shrink-0 text-navy-800" />
+                <div class="min-w-48 flex-1"><p class="font-extrabold">Commande en attente de paiement</p><p class="text-sm text-muted">Le fournisseur la prépare dès que le paiement est reçu. Sans paiement sous {{ order.pay_within_hours }} h, elle est annulée.</p></div>
+                <button type="button" class="btn-gold" :disabled="paying" @click="pay"><Icon name="wallet" /> Payer {{ fcfa(order.total) }}</button>
+            </section>
             <section v-if="order.can_confirm_reception" class="card flex flex-wrap items-center gap-4 border-2 border-gold-500 p-5">
                 <Icon name="truck" :size="32" class="shrink-0 text-navy-800" />
                 <div class="min-w-48 flex-1"><p class="font-extrabold">{{ order.status === 'livree' ? 'Votre commande est arrivée ?' : 'Votre commande est en route' }}</p><p class="text-sm text-muted">{{ asking ? 'Avez-vous bien reçu et vérifié tous les articles ?' : (order.status === 'livree' ? 'Le fournisseur indique l\'avoir livrée. Vérifiez-la puis confirmez : sans réponse de votre part, elle sera confirmée 48 h après la livraison.' : 'Quand elle arrive, vérifiez-la puis confirmez.') }}</p></div>

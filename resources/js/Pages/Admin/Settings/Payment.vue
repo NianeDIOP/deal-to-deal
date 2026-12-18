@@ -5,7 +5,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate } from '@/utils';
 
-const props = defineProps({ settings: Object, providers: Array, methods: Array, httpsWarning: Boolean, history: Array });
+const props = defineProps({ settings: Object, providers: Array, methods: Array, httpsWarning: Boolean, history: Array, notifyUrls: Object, simulator: Boolean });
 
 const emptyKeys = Object.fromEntries(props.providers.map((p) => [p.value, Object.fromEntries(p.keys.map((k) => [k.name, '']))]));
 const form = useForm({ ...props.settings, keys: emptyKeys, current_password: '' });
@@ -66,7 +66,13 @@ const save = () => form.put('/admin/parametres/paiement', {
                             <p v-if="form.errors[`keys.${provider.value}.${k.name}`]" class="error">{{ form.errors[`keys.${provider.value}.${k.name}`] }}</p>
                         </div>
                         <p class="text-xs text-muted sm:col-span-2"><Icon name="shield" :size="13" class="mr-1 inline" />Les clés sont chiffrées et jamais réaffichées. Laissez un champ vide pour garder la clé enregistrée.</p>
+                        <div class="rounded-lg bg-navy-50 p-3 text-xs sm:col-span-2">
+                            <p class="font-semibold">Adresse de notification (IPN), à déclarer dans l'espace marchand si on vous la demande :</p>
+                            <p class="mt-1 break-all font-mono">{{ notifyUrls[provider.value] }}</p>
+                        </div>
                     </div>
+                    <p v-else-if="simulator && form.mode === 'test'" class="rounded-lg bg-gold-100 p-3 text-xs text-navy-950">Essais : sans agrégateur, une page de simulation remplace la page de paiement. Elle n'existe jamais sur le site en ligne.</p>
+                    <p v-else class="rounded-lg bg-navy-50 p-3 text-xs">Sans agrégateur, les commandes Wave, Orange Money, Free Money et carte sont enregistrées « en attente de paiement » et réglées à la main.</p>
 
                     <fieldset class="space-y-2">
                         <legend class="label">Mode</legend>

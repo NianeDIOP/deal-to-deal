@@ -18,6 +18,12 @@ return [
     // Délai dans lequel l'équipe s'engage à trancher une réclamation.
     'dispute_deadline_hours' => (int) env('MARKETPLACE_DISPUTE_DEADLINE_HOURS', 72),
 
+    // Une commande à payer en ligne et toujours impayée après ce délai est annulée (stock remis en vente).
+    'unpaid_cancel_hours' => (int) env('MARKETPLACE_UNPAID_CANCEL_HOURS', 24),
+
+    // Simulateur de paiement pour les essais (jamais actif en production).
+    'payment_simulator' => (bool) env('PAYMENT_SIMULATOR', true),
+
     // Essais : envoie tous les e-mails à cette seule adresse. À laisser vide en production.
     'mail_always_to' => env('MAIL_ALWAYS_TO'),
 ];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -41,6 +42,10 @@ Route::middleware('signed:relative')->group(function () {
 });
 
 // E-mails de test : sur ce PC, en développement seulement
+// Notification de l'agrégateur de paiement (de serveur à serveur, sans session).
+Route::post('/paiement/notification/{provider}', [PaymentController::class, 'notify'])
+    ->whereIn('provider', ['paydunya', 'paytech'])->middleware('throttle:60,1')->name('payments.notify');
+
 Route::get('/emails-test', [LocalMailboxController::class, 'index']);
 Route::get('/emails-test/{id}', [LocalMailboxController::class, 'show'])->where('id', '[0-9a-z-]+');
 
@@ -77,6 +82,10 @@ Route::middleware(['auth', 'role:acheteur'])->group(function () {
     Route::get('/reclamations/{dispute}', [DisputeController::class, 'show'])->name('disputes.show');
     Route::post('/reclamations/{dispute}/messages', [DisputeController::class, 'message'])->middleware('throttle:30,1')->name('disputes.message');
     Route::post('/reclamations/{dispute}/retirer', [DisputeController::class, 'withdraw'])->name('disputes.withdraw');
+    Route::post('/mes-commandes/{order}/payer', [PaymentController::class, 'pay'])->middleware('throttle:10,1')->name('orders.pay');
+    Route::get('/paiement/{payment}/retour', [PaymentController::class, 'back'])->name('payments.return');
+    Route::get('/paiement/{payment}/simulateur', [PaymentController::class, 'simulator'])->name('payments.simulator');
+    Route::post('/paiement/{payment}/simulateur', [PaymentController::class, 'simulate']);
     Route::post('/mes-commandes/{order}/avis', [Buyer\ReviewController::class, 'store'])->name('orders.review');
 });
 

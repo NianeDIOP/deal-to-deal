@@ -4,7 +4,7 @@ import ShopLayout from '@/Layouts/ShopLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa } from '@/utils';
 
-const props = defineProps({ cart: Object, paymentMethods: Array, defaults: Object, testMode: Boolean });
+const props = defineProps({ cart: Object, paymentMethods: Array, defaults: Object, testMode: Boolean, onlinePayment: Boolean });
 
 const form = useForm({
     delivery_name: props.defaults.delivery_name || '',
@@ -68,7 +68,8 @@ const colors = { wave: 'text-sky-600', orange_money: 'text-orange-600', free_mon
                         </label>
                     </div>
                     <p v-if="form.errors.payment_method" class="error">{{ form.errors.payment_method }}</p>
-                    <p v-if="testMode" class="rounded-lg bg-gold-100 p-3 text-xs text-navy-950">Mode test : aucun argent n'est prélevé. La commande est enregistrée « en attente de paiement ».</p>
+                    <p v-if="onlinePayment && form.payment_method !== 'livraison'" class="flex items-start gap-2 text-xs text-muted"><Icon name="shield" :size="14" class="mt-px shrink-0" />Après confirmation, vous passez sur la page de paiement sécurisée. Le fournisseur reçoit la commande dès que le paiement est validé.</p>
+                    <p v-if="testMode" class="rounded-lg bg-gold-100 p-3 text-xs text-navy-950">Mode test : aucun argent réel n'est prélevé.</p>
                 </section>
             </div>
 
@@ -83,7 +84,7 @@ const colors = { wave: 'text-sky-600', orange_money: 'text-orange-600', free_mon
                     <div class="flex justify-between text-xs"><span class="text-muted">Livraison</span><span>{{ g.delivery_fee ? fcfa(g.delivery_fee) : 'Offerte' }}</span></div>
                 </div>
                 <div class="flex justify-between text-base"><span class="font-bold">Total à payer</span><span class="font-extrabold text-navy-900">{{ fcfa(cart.total) }}</span></div>
-                <button type="submit" class="btn-gold w-full" :disabled="form.processing">Confirmer la commande</button>
+                <button type="submit" class="btn-gold w-full" :disabled="form.processing">{{ onlinePayment && form.payment_method !== 'livraison' ? 'Confirmer et payer' : 'Confirmer la commande' }}</button>
             </aside>
         </form>
     </ShopLayout>

@@ -9,6 +9,8 @@ use App\Enums\ProductStatus;
 use App\Enums\QuoteRequestStatus;
 use App\Enums\QuoteStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PaymentController;
+use App\Payments\Payments;
 use App\Http\Controllers\QuotePresenter;
 use App\Models\Category;
 use App\Models\Order;
@@ -139,7 +141,7 @@ class QuoteRequestController extends Controller
     }
 
     /** Accepter un devis : crée la commande chez ce fournisseur et clôt la demande. */
-    public function accept(Request $request, QuoteRequest $quoteRequest, Quote $quote): RedirectResponse
+    public function accept(Request $request, QuoteRequest $quoteRequest, Quote $quote): \Symfony\Component\HttpFoundation\Response
     {
         $this->authorizeRequest($request, $quoteRequest);
         abort_unless($quote->quote_request_id === $quoteRequest->id, 404);
@@ -208,6 +210,9 @@ class QuoteRequestController extends Controller
             return $order;
         });
 
+        if (Payments::isOnline($order->payment_method) && Payments::enabled()) {
+            return PaymentController::redirectToGateway(collect([$order]), $order);
+        }
         Notify::ordersPlaced(collect([$order]));
 
         return redirect()->route('orders.show', $order)

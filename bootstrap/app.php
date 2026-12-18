@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // L'agrégateur envoie ses notifications sans jeton CSRF : elles sont vérifiées par signature.
+        $middleware->validateCsrfTokens(except: ['paiement/notification/*']);
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'super-admin' => EnsureSuperAdmin::class,

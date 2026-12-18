@@ -19,7 +19,7 @@ class Order extends Model
         'payment_method', 'payment_status', 'subtotal', 'delivery_fee', 'total',
         'delivery_name', 'delivery_phone', 'delivery_city', 'delivery_address', 'note',
         'confirmed_at', 'shipped_at', 'delivered_at', 'cancelled_at',
-        'received_at', 'received_automatically',
+        'received_at', 'received_automatically', 'payment_id',
     ];
 
     protected function casts(): array
@@ -102,6 +102,20 @@ class Order extends Model
     }
 
     /** Applique un nouveau statut et date l'étape correspondante. */
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
+    /** Remet en vente le stock réservé par une commande annulée. */
+    public function releaseStock(): void
+    {
+        foreach ($this->items()->with('offer')->get() as $item) {
+            $item->offer?->increment('stock', $item->quantity);
+            $item->offer?->decrement('sold_count', min($item->quantity, $item->offer->sold_count));
+        }
+    }
+
     public function moveTo(OrderStatus $status): void
     {
         $this->status = $status;

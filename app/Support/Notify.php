@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\Dispute;
 use App\Models\Message;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Quote;
 use App\Models\QuoteRequest;
@@ -68,7 +69,7 @@ class Notify
     }
 
     /** @param Collection<int, Order> $orders une commande par fournisseur */
-    public static function ordersPlaced(Collection $orders): void
+    public static function ordersPlaced(Collection $orders, bool $paid = false): void
     {
         $orders->each(fn (Order $o) => $o->loadMissing(['items', 'shop.owner', 'buyer']));
         if ($orders->isEmpty()) {
@@ -77,8 +78,13 @@ class Notify
         $single = $orders->count() === 1 ? $orders->first() : null;
 
         self::send($orders->first()->buyer, fn () => new Notice(
-            $single ? "Commande {$single->reference} enregistrée" : "Vos {$orders->count()} commandes sont enregistrées",
-            [$single ? "Votre commande est transmise à {$single->shop->name}." : 'Votre panier contenait plusieurs fournisseurs : chacun prépare sa commande.', 'Nous vous écrirons à chaque étape.'],
+            $paid ? 'Paiement reçu : '.($single ? "commande {$single->reference}" : "{$orders->count()} commandes")
+                : ($single ? "Commande {$single->reference} enregistrée" : "Vos {$orders->count()} commandes sont enregistrées"),
+            [
+                ...($paid ? ['Nous avons bien reçu votre paiement.'] : []),
+                $single ? "Votre commande est transmise à {$single->shop->name}." : 'Votre panier contenait plusieurs fournisseurs : chacun prépare sa commande.',
+                'Nous vous écrirons à chaque étape.',
+            ],
             [
                 ...$orders->mapWithKeys(fn (Order $o) => ["{$o->reference} · {$o->shop->name}" => self::money($o->total)])->all(),
                 ...($single ? [] : ['Total' => self::money($orders->sum('total'))]),
@@ -89,7 +95,7 @@ class Notify
         foreach ($orders as $order) {
             self::send($order->shop->owner, fn () => new Notice(
                 "Nouvelle commande {$order->reference}",
-                ['Vous avez reçu une commande. Confirmez-la rapidement pour rassurer votre client.'],
+                [$paid ? 'Vous avez reçu une commande, déjà payée en ligne par le client. Confirmez-la rapidement.' : 'Vous avez reçu une commande. Confirmez-la rapidement pour rassurer votre client.'],
                 ['Client' => OrderPresenter::buyerCode($order->buyer_id), 'Articles' => self::items($order), 'Ville' => $order->delivery_city, 'Total' => self::money($order->total)],
                 'Confirmer la commande', self::url("/fournisseur/commandes/{$order->id}"),
             ));
@@ -319,6 +325,35 @@ class Notify
                 actionLabel: 'Voir les paramètres', actionUrl: self::url('/admin/parametres/paiement'),
                 note: 'Ce changement ne vient ni de vous ni d\'un collègue ? Changez votre mot de passe tout de suite et vérifiez les clés de paiement.',
             )));
+    }
+
+    /** Argent reçu qui ne règle pas normalement une commande : l'équipe doit vérifier, et rembourser si besoin. */
+    public static function paymentProblem(Payment $payment, string $problem): void
+    {
+        $payment->loadMissing('buyer', 'orders');
+        self::sendToAdmins(fn () => new Notice(
+            "Paiement {$payment->reference} à vérifier",
+            [$problem, 'Vérifiez ce paiement dans l\'espace de l\'agrégateur, puis remboursez le client ou réglez la commande à la main.'],
+            [
+                'Client' => trim("{$payment->buyer?->name} · ".OrderPresenter::buyerCode($payment->buyer_id)),
+                'Commandes' => $payment->orders->pluck('reference')->join(', ') ?: '—',
+                'Montant attendu' => self::money($payment->amount),
+                'Agrégateur' => "{$payment->provider} ({$payment->mode})",
+            ],
+            'Voir les commandes', self::url('/admin/commandes'),
+        ));
+    }
+
+    /** Commande annulée faute de paiement : le stock est remis en vente. */
+    public static function unpaidOrderCancelled(Order $order): void
+    {
+        $order->loadMissing('buyer');
+        self::send($order->buyer, fn () => new Notice(
+            "Commande {$order->reference} annulée",
+            ['Le paiement n\'a pas été reçu à temps : la commande est annulée et les articles sont remis en vente.', 'Vous pouvez commander à nouveau quand vous le souhaitez.'],
+            ['Total' => self::money($order->total)],
+            'Voir le catalogue', self::url('/catalogue'),
+        ));
     }
 
     /** Lien signé pour couper les alertes facultatives sans se connecter. */

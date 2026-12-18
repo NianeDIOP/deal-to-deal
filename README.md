@@ -187,6 +187,28 @@ super administrateurs. Les clés sont chiffrées avec `APP_KEY` et ne sont jamai
 Donner ou retirer le rôle (uniquement à un compte administrateur) :
 `php artisan admin:super adresse@exemple.sn` ou `php artisan admin:super adresse@exemple.sn --retirer`.
 
+## Paiement en ligne
+
+Quand l'acheteur choisit Wave, Orange Money, Free Money ou la carte, il passe sur la page de
+l'agrégateur choisi par le super administrateur. Le fournisseur n'est prévenu, et ne peut préparer
+la commande, qu'une fois le paiement reçu. Le paiement à la livraison ne change pas.
+
+- **Essais sur le PC :** sans agrégateur et en mode test, une page « Simulateur de paiement »
+  remplace PayDunya ou PayTech. Elle n'existe jamais en production (`PAYMENT_SIMULATOR=false`
+  pour la couper ailleurs).
+- **Vérification :** l'état du paiement est toujours demandé à l'agrégateur ou lu dans une
+  notification signée, jamais pris dans l'adresse de retour. Un montant différent, ou un paiement
+  reçu pour une commande annulée, est marqué « à vérifier » et envoyé par e-mail aux administrateurs.
+- **Notification (IPN) :** `https://votre-domaine/paiement/notification/paydunya` ou `/paytech`,
+  affichée dans les paramètres. Elle n'arrive que sur un site en ligne en https. PayTech confirme
+  uniquement par cette notification.
+- **Impayés :** une commande à payer en ligne et impayée après 24 h est annulée et son stock
+  remis en vente (`MARKETPLACE_UNPAID_CANCEL_HOURS`). Cela passe par le cron `schedule:run`.
+- **À faire avec le compte marchand :** les appels suivent la documentation PayDunya « HTTP/JSON »
+  et PayTech « request-payment ». Avant d'activer les vrais paiements, refaire un paiement test
+  complet avec les clés de test et vérifier les noms de champs dans la documentation officielle.
+- Les remboursements se font dans l'espace de l'agrégateur ; le site note ensuite « Remboursé ».
+
 ## E-mails
 
 Sur le PC, aucun e-mail ne part vraiment : une copie est lisible sur
@@ -235,8 +257,7 @@ MySQL.
 
 ## Prochaines étapes prévues
 
-- Paiement réel Wave, Orange Money, Free Money et carte (PayDunya ou PayTech),
-  reversement au fournisseur après réception.
+- Reversement au fournisseur après réception, moins la commission.
 - Messages vocaux et photos dans la messagerie.
 - Notifications SMS et WhatsApp, version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.

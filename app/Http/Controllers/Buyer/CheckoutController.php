@@ -6,6 +6,8 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PaymentController;
+use App\Payments\Payments;
 use App\Models\Order;
 use App\Models\Offer;
 use App\Support\Cart;
@@ -20,6 +22,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class CheckoutController extends Controller
 {
@@ -45,6 +48,7 @@ class CheckoutController extends Controller
                     ? 'Jusqu\'à '.number_format(PaymentSettings::cashOnDeliveryMax(), 0, ',', ' ').' FCFA par fournisseur' : null,
             ])->values(),
             'testMode' => PaymentSettings::mode() === 'test',
+            'onlinePayment' => Payments::enabled(),
             'defaults' => [
                 'delivery_name' => $user->company_name ?: $user->name,
                 'delivery_phone' => $user->phone,
@@ -53,7 +57,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): HttpResponse
     {
         $user = $request->user();
         $data = $request->validate([
@@ -143,9 +147,14 @@ class CheckoutController extends Controller
 
             return $orders;
         });
+        // Paiement en ligne : le fournisseur n'est prévenu qu'une fois l'argent reçu.
+        if (Payments::isOnline(PaymentMethod::from($data['payment_method'])) && Payments::enabled()) {
+            return PaymentController::redirectToGateway($orders);
+        }
         Notify::ordersPlaced($orders);
 
-        return redirect()->route('orders.index')
-            ->with('success', 'Commande enregistrée. Le paiement en ligne sera branché à l\'étape suivante du projet.');
+        return redirect()->route('orders.index')->with('success', Payments::isOnline(PaymentMethod::from($data['payment_method']))
+            ? 'Commande enregistrée. Le paiement en ligne n\'est pas encore ouvert : nous vous recontacterons pour le règlement.'
+            : 'Commande enregistrée. Vous paierez à la livraison.');
     }
 }

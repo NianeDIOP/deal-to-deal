@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\SettingChange;
+use App\Payments\Payments;
 use App\Support\Notify;
 use App\Support\PaymentSettings;
 use Illuminate\Http\RedirectResponse;
@@ -45,6 +46,8 @@ class PaymentSettingController extends Controller
                 ])->values(),
             ])->values(),
             'methods' => collect(PaymentMethod::cases())->map(fn (PaymentMethod $m) => ['value' => $m->value, 'label' => $m->label()]),
+            'notifyUrls' => ['paydunya' => Payments::notificationUrl('paydunya'), 'paytech' => Payments::notificationUrl('paytech')],
+            'simulator' => ! app()->isProduction() && config('marketplace.payment_simulator'),
             'httpsWarning' => ! str_starts_with((string) config('app.url'), 'https://'),
             'history' => SettingChange::with('user:id,name')->latest('id')->take(15)->get()->map(fn (SettingChange $c) => [
                 'id' => $c->id, 'summary' => $c->summary, 'by' => $c->user?->name ?? 'Compte supprimé', 'at' => $c->created_at->toIso8601String(),

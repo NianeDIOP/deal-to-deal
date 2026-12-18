@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Payments\Payments;
 
 /**
  * Forme commune des commandes envoyées aux pages Vue.
@@ -73,6 +74,8 @@ class OrderPresenter
             'can_confirm_reception' => $viewer === self::FOR_BUYER && ! $order->dispute?->isOpen()
                 && ($order->status === OrderStatus::Shipped || ($order->status === OrderStatus::Delivered && $order->received_at === null)),
             'can_dispute' => $viewer === self::FOR_BUYER && $order->canBeDisputed(),
+            'awaiting_payment' => Payments::awaitsPayment($order),
+            'pay_within_hours' => (int) config('marketplace.unpaid_cancel_hours'),
             'dispute' => $order->dispute ? [
                 'reference' => $order->dispute->reference,
                 'status' => $order->dispute->status->value,

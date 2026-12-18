@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Supplier;
 
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Payments\Payments;
 use App\Http\Controllers\OrderPresenter;
 use App\Models\Order;
 use App\Support\Notify;
@@ -42,7 +43,8 @@ class OrderController extends Controller
         return Inertia::render('Supplier/Orders/Show', [
             'order' => OrderPresenter::detail($order, OrderPresenter::FOR_SUPPLIER),
             'nextStatuses' => collect($order->dispute?->isOpen() ? [] : $order->status->nextForSupplier())
-                ->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
+                ->filter(fn ($s) => $s === OrderStatus::Cancelled || ! Payments::awaitsPayment($order))
+                ->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()])->values(),
         ]);
     }
 
@@ -57,12 +59,13 @@ class OrderController extends Controller
 
         $newStatus = OrderStatus::from($data['status']);
 
+        if ($newStatus !== OrderStatus::Cancelled && Payments::awaitsPayment($order)) {
+            return back()->with('error', 'Le client n\'a pas encore payé cette commande : attendez le paiement avant de la préparer.');
+        }
+
         // Une commande annulée remet le stock en vente.
         if ($newStatus === OrderStatus::Cancelled) {
-            foreach ($order->items()->with('offer')->get() as $item) {
-                $item->offer?->increment('stock', $item->quantity);
-                $item->offer?->decrement('sold_count', min($item->quantity, $item->offer->sold_count));
-            }
+            $order->releaseStock();
         }
 
         $order->moveTo($newStatus);
