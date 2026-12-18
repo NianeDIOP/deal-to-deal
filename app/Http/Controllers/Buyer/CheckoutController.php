@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Offer;
 use App\Support\Cart;
 use App\Support\ContactFilter;
+use App\Support\PaymentSettings;
 use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,11 +37,14 @@ class CheckoutController extends Controller
 
         return Inertia::render('Checkout/Create', [
             'cart' => $summary,
-            'paymentMethods' => collect(PaymentMethod::cases())->map(fn (PaymentMethod $m) => [
+            'paymentMethods' => collect(PaymentMethod::available())->map(fn (PaymentMethod $m) => [
                 'value' => $m->value,
                 'label' => $m->label(),
-                'available' => in_array($m, PaymentMethod::available(), true),
-            ]),
+                'available' => $m !== PaymentMethod::CashOnDelivery || PaymentSettings::allowsCashOnDelivery((int) collect($summary['groups'])->max('total')),
+                'note' => $m === PaymentMethod::CashOnDelivery && PaymentSettings::cashOnDeliveryMax()
+                    ? 'Jusqu\'à '.number_format(PaymentSettings::cashOnDeliveryMax(), 0, ',', ' ').' FCFA par fournisseur' : null,
+            ])->values(),
+            'testMode' => PaymentSettings::mode() === 'test',
             'defaults' => [
                 'delivery_name' => $user->company_name ?: $user->name,
                 'delivery_phone' => $user->phone,
@@ -59,7 +63,7 @@ class CheckoutController extends Controller
             'delivery_address' => ['required', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:1000'],
             'payment_method' => ['required', Rule::in(array_map(fn ($m) => $m->value, PaymentMethod::available()))],
-        ], [], [
+        ], ['payment_method.in' => 'Ce moyen de paiement n\'est pas proposé pour le moment.'], [
             'delivery_name' => 'nom du destinataire',
             'delivery_phone' => 'téléphone',
             'delivery_city' => 'ville',
@@ -115,6 +119,9 @@ class CheckoutController extends Controller
 
                 $subtotal = array_sum(array_column($lines, 'line_total'));
                 $deliveryFee = Cart::deliveryFeeFor($subtotal);
+                if ($data['payment_method'] === PaymentMethod::CashOnDelivery->value && ! PaymentSettings::allowsCashOnDelivery($subtotal + $deliveryFee)) {
+                    throw ValidationException::withMessages(['payment_method' => 'Le paiement à la livraison est limité à '.number_format(PaymentSettings::cashOnDeliveryMax(), 0, ',', ' ').' FCFA par fournisseur. Choisissez un autre moyen.']);
+                }
 
                 $order = Order::create([
                     ...$data,

@@ -17,7 +17,7 @@ class CartController extends Controller
     {
         return Inertia::render('Cart/Index', [
             'cart' => (new Cart($request->user()))->summary(),
-            'freeDeliveryThreshold' => config('marketplace.free_delivery_threshold'),
+            'freeDeliveryThreshold' => \App\Support\PaymentSettings::freeDeliveryThreshold(),
         ]);
     }
 

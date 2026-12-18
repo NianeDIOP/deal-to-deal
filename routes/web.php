@@ -124,4 +124,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/categories', [Admin\CategoryController::class, 'store'])->name('categories.store');
     Route::patch('/categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::middleware('super-admin')->group(function () {
+        Route::get('/parametres/paiement', [Admin\PaymentSettingController::class, 'edit'])->name('settings.payment');
+        Route::put('/parametres/paiement', [Admin\PaymentSettingController::class, 'update'])->middleware('throttle:10,1');
+    });
 });

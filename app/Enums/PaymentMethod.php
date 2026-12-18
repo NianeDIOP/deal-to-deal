@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Support\PaymentSettings;
+
 enum PaymentMethod: string
 {
     case Wave = 'wave';
@@ -21,9 +23,9 @@ enum PaymentMethod: string
         };
     }
 
-    /** Moyens proposés aux acheteurs. */
+    /** Moyens proposés aux acheteurs, réglés par le super administrateur. */
     public static function available(): array
     {
-        return [self::Wave, self::OrangeMoney, self::FreeMoney, self::Card, self::CashOnDelivery];
+        return PaymentSettings::enabledMethods();
     }
 }

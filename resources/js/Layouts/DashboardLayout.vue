@@ -32,7 +32,10 @@ const menus = {
         { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: 'users' },
     ],
 };
-const items = computed(() => menus[user.value?.role] || []);
+const items = computed(() => [
+    ...(menus[user.value?.role] || []),
+    ...(user.value?.is_super_admin ? [{ href: '/admin/parametres/paiement', label: 'Paramètres de paiement', icon: 'wallet' }] : []),
+]);
 const isActive = (item) => {
     const url = page.url.split('?')[0];
     return item.exact ? url === item.href : url.startsWith(item.href);

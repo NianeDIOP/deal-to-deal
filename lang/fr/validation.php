@@ -48,6 +48,8 @@ return [
         'string' => 'Le champ « :attribute » doit contenir entre :min et :max caractères.',
     ],
 
+    'current_password' => 'Mot de passe incorrect.',
+
     'custom' => [
         'email' => ['unique' => 'Un compte existe déjà avec cette adresse e-mail.'],
     ],

@@ -29,9 +29,9 @@ class Cart
 
     public static function deliveryFeeFor(int $subtotal): int
     {
-        return $subtotal >= config('marketplace.free_delivery_threshold')
-            ? 0
-            : (int) config('marketplace.delivery_fee');
+        $threshold = PaymentSettings::freeDeliveryThreshold();
+
+        return $threshold > 0 && $subtotal >= $threshold ? 0 : PaymentSettings::deliveryFee();
     }
 
     /** Données du panier prêtes pour l'affichage et la validation. */

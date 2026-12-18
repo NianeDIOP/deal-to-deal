@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Models\User;
+use App\Support\PaymentSettings;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,8 +34,8 @@ class DashboardController extends Controller
             'stats' => [
                 'volume' => $volume,
                 'delivered_volume' => $deliveredVolume,
-                'commission' => (int) round($deliveredVolume * config('marketplace.commission_rate')),
-                'commission_rate' => config('marketplace.commission_rate'),
+                'commission' => (int) round($deliveredVolume * PaymentSettings::commissionRate()),
+                'commission_rate' => PaymentSettings::commissionRate(),
                 'disputes_open' => Dispute::open()->count(),
                 'disputes_late' => Dispute::open()->where('deadline_at', '<', now())->count(),
                 'orders' => Order::count(),

@@ -41,6 +41,7 @@ class User extends Authenticatable
             'role' => Role::class,
             'is_active' => 'boolean',
             'email_alerts' => 'boolean',
+            'is_super_admin' => 'boolean',
         ];
     }
 
@@ -86,6 +87,12 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;
+    }
+
+    /** Règle les paiements. Jamais rempli par un formulaire : seulement par la commande admin:super. */
+    public function isSuperAdmin(): bool
+    {
+        return $this->isAdmin() && $this->is_super_admin && $this->is_active;
     }
 
     public function isSupplier(): bool

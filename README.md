@@ -171,6 +171,22 @@ nécessaire) ; les suivants prennent quelques secondes. Elle refuse de tourner e
 - Les photos marquées « démonstration seulement » montrent des marques et viennent de DummyJSON :
   **à remplacer par celles des fournisseurs avant la mise en ligne.**
 
+## Paramètres de paiement (super administrateur)
+
+Menu **Paramètres de paiement** de l'administration, visible seulement par le super administrateur
+(`admin@dealtodeal.test` dans les données de démonstration). On y règle :
+
+- les moyens proposés aux acheteurs et le plafond du paiement à la livraison ;
+- l'agrégateur (PayDunya ou PayTech), ses clés et le mode test ou vrais paiements ;
+- la commission, les frais de livraison et le seuil de livraison offerte.
+
+Chaque enregistrement demande le mot de passe, est noté dans l'historique et envoyé par e-mail aux
+super administrateurs. Les clés sont chiffrées avec `APP_KEY` et ne sont jamais réaffichées :
+**si `APP_KEY` change, il faut les saisir à nouveau.**
+
+Donner ou retirer le rôle (uniquement à un compte administrateur) :
+`php artisan admin:super adresse@exemple.sn` ou `php artisan admin:super adresse@exemple.sn --retirer`.
+
 ## E-mails
 
 Sur le PC, aucun e-mail ne part vraiment : une copie est lisible sur

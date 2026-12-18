@@ -42,6 +42,9 @@ class DemoSeeder extends Seeder
             'city' => 'Dakar',
         ]);
 
+        // Super administrateur : règle les paiements. Jamais par formulaire.
+        User::where('email', 'admin@dealtodeal.test')->update(['is_super_admin' => true]);
+
         $buyer = User::updateOrCreate(['email' => 'acheteur@dealtodeal.test'], [
             'name' => 'Awa Diop',
             'company_name' => 'Boutique Awa Mode',

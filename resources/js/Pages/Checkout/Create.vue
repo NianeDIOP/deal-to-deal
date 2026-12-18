@@ -4,7 +4,7 @@ import ShopLayout from '@/Layouts/ShopLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa } from '@/utils';
 
-const props = defineProps({ cart: Object, paymentMethods: Array, defaults: Object });
+const props = defineProps({ cart: Object, paymentMethods: Array, defaults: Object, testMode: Boolean });
 
 const form = useForm({
     delivery_name: props.defaults.delivery_name || '',
@@ -12,7 +12,7 @@ const form = useForm({
     delivery_city: props.defaults.delivery_city || '',
     delivery_address: '',
     note: '',
-    payment_method: 'wave',
+    payment_method: props.paymentMethods.find((m) => m.available)?.value || '',
 });
 
 const colors = { wave: 'text-sky-600', orange_money: 'text-orange-600', free_money: 'text-red-600', carte: 'text-navy-900', livraison: 'text-emerald-700' };
@@ -64,11 +64,11 @@ const colors = { wave: 'text-sky-600', orange_money: 'text-orange-600', free_mon
                             :class="[form.payment_method === m.value ? 'border-navy-600 bg-navy-50 ring-2 ring-navy-100' : 'border-line', !m.available && 'cursor-not-allowed opacity-50']">
                             <input v-model="form.payment_method" type="radio" :value="m.value" :disabled="!m.available" class="accent-navy-900" />
                             <span class="font-bold" :class="colors[m.value]">{{ m.label }}</span>
-                            <span v-if="!m.available" class="ml-auto text-[11px] font-semibold text-muted">Bientôt</span>
+                            <span v-if="m.note" class="ml-auto text-right text-[11px] font-semibold text-muted">{{ m.available ? m.note : `Indisponible : ${m.note.toLowerCase()}` }}</span>
                         </label>
                     </div>
                     <p v-if="form.errors.payment_method" class="error">{{ form.errors.payment_method }}</p>
-                    <p class="rounded-lg bg-gold-100 p-3 text-xs text-navy-950">Version de développement : le paiement en ligne n'est pas encore branché. La commande est enregistrée « en attente de paiement ».</p>
+                    <p v-if="testMode" class="rounded-lg bg-gold-100 p-3 text-xs text-navy-950">Mode test : aucun argent n'est prélevé. La commande est enregistrée « en attente de paiement ».</p>
                 </section>
             </div>
 

@@ -17,6 +17,7 @@ use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Support\Cart;
 use App\Support\ContactFilter;
+use App\Support\PaymentSettings;
 use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -128,7 +129,7 @@ class QuoteRequestController extends Controller
         return Inertia::render('Quotes/Show', [
             'request' => QuotePresenter::request($quoteRequest),
             'quotes' => $quotes,
-            'paymentMethods' => collect(PaymentMethod::available())->map(fn (PaymentMethod $m) => ['value' => $m->value, 'label' => $m->label()]),
+            'paymentMethods' => collect(PaymentSettings::methodsFor((int) $quoteRequest->quotes->max(fn (Quote $q) => $q->total())))->map(fn (PaymentMethod $m) => ['value' => $m->value, 'label' => $m->label()]),
             'defaults' => [
                 'delivery_name' => $user->company_name ?: $user->name,
                 'delivery_phone' => $user->phone,
@@ -173,6 +174,9 @@ class QuoteRequestController extends Controller
 
             $subtotal = $quote->total();
             $deliveryFee = Cart::deliveryFeeFor($subtotal);
+            if ($data['payment_method'] === PaymentMethod::CashOnDelivery->value && ! PaymentSettings::allowsCashOnDelivery($subtotal + $deliveryFee)) {
+                throw ValidationException::withMessages(['payment_method' => 'Le paiement à la livraison n\'est pas possible pour ce montant. Choisissez un autre moyen.']);
+            }
 
             $order = Order::create([
                 ...$data,

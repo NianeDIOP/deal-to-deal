@@ -1,0 +1,134 @@
+<script setup>
+import { Head, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import Icon from '@/Components/Icon.vue';
+import { fcfa, formatDate } from '@/utils';
+
+const props = defineProps({ settings: Object, providers: Array, methods: Array, httpsWarning: Boolean, history: Array });
+
+const emptyKeys = Object.fromEntries(props.providers.map((p) => [p.value, Object.fromEntries(p.keys.map((k) => [k.name, '']))]));
+const form = useForm({ ...props.settings, keys: emptyKeys, current_password: '' });
+const provider = computed(() => props.providers.find((p) => p.value === form.provider));
+const codEnabled = computed(() => form.methods.includes('livraison'));
+
+const save = () => form.put('/admin/parametres/paiement', {
+    preserveScroll: true,
+    onSuccess: () => form.reset('current_password', 'keys'),
+    onFinish: () => form.reset('current_password'),
+});
+</script>
+
+<template>
+    <Head title="Paramètres de paiement" />
+    <DashboardLayout title="Paramètres de paiement">
+        <form class="grid gap-6 xl:grid-cols-[1fr_340px]" @submit.prevent="save">
+            <div class="space-y-6">
+                <section class="card space-y-4 p-5">
+                    <div>
+                        <h2 class="text-base font-extrabold">Moyens proposés aux acheteurs</h2>
+                        <p class="text-xs text-muted">Un moyen décoché disparaît de la page de commande et des devis.</p>
+                    </div>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <label v-for="m in methods" :key="m.value" class="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
+                            :class="form.methods.includes(m.value) ? 'border-navy-600 bg-navy-50' : 'border-line'">
+                            <input v-model="form.methods" type="checkbox" :value="m.value" class="accent-navy-900" />
+                            <span class="font-semibold">{{ m.label }}</span>
+                        </label>
+                    </div>
+                    <p v-if="form.errors.methods" class="error">{{ form.errors.methods }}</p>
+                    <div v-if="codEnabled" class="max-w-xs">
+                        <label class="label" for="cod_max">Paiement à la livraison : plafond par commande (FCFA)</label>
+                        <input id="cod_max" v-model.number="form.cod_max" type="number" min="0" step="1000" class="field" />
+                        <p class="mt-1 text-xs text-muted">{{ form.cod_max ? `Au-delà de ${fcfa(form.cod_max)}, l'acheteur doit payer en ligne.` : '0 = sans plafond.' }}</p>
+                        <p v-if="form.errors.cod_max" class="error">{{ form.errors.cod_max }}</p>
+                    </div>
+                </section>
+
+                <section class="card space-y-4 p-5">
+                    <div>
+                        <h2 class="text-base font-extrabold">Agrégateur de paiement</h2>
+                        <p class="text-xs text-muted">Le service qui encaisse Wave, Orange Money, Free Money et la carte. Les clés se trouvent dans votre espace marchand.</p>
+                    </div>
+                    <div class="grid gap-2 sm:grid-cols-3">
+                        <label v-for="p in providers" :key="p.value" class="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
+                            :class="form.provider === p.value ? 'border-navy-600 bg-navy-50' : 'border-line'">
+                            <input v-model="form.provider" type="radio" :value="p.value" class="accent-navy-900" />
+                            <span class="text-sm font-semibold">{{ p.label }}</span>
+                        </label>
+                    </div>
+
+                    <div v-if="provider?.keys.length" class="grid gap-4 sm:grid-cols-2">
+                        <div v-for="k in provider.keys" :key="k.name">
+                            <label class="label" :for="`key-${k.name}`">{{ k.label }}</label>
+                            <input :id="`key-${k.name}`" v-model="form.keys[provider.value][k.name]" type="password" class="field font-mono" autocomplete="off" spellcheck="false"
+                                :placeholder="k.hint ? `Enregistrée (${k.hint})` : 'À saisir'" />
+                            <p v-if="form.errors[`keys.${provider.value}.${k.name}`]" class="error">{{ form.errors[`keys.${provider.value}.${k.name}`] }}</p>
+                        </div>
+                        <p class="text-xs text-muted sm:col-span-2"><Icon name="shield" :size="13" class="mr-1 inline" />Les clés sont chiffrées et jamais réaffichées. Laissez un champ vide pour garder la clé enregistrée.</p>
+                    </div>
+
+                    <fieldset class="space-y-2">
+                        <legend class="label">Mode</legend>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2" :class="form.mode === 'test' ? 'border-navy-600 bg-navy-50' : 'border-line'">
+                                <input v-model="form.mode" type="radio" value="test" class="accent-navy-900" /><span class="text-sm font-semibold">Test : aucun argent réel</span>
+                            </label>
+                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2" :class="form.mode === 'live' ? 'border-red-600 bg-red-50' : 'border-line'">
+                                <input v-model="form.mode" type="radio" value="live" class="accent-red-700" /><span class="text-sm font-semibold">Vrais paiements</span>
+                            </label>
+                        </div>
+                        <p v-if="form.errors.mode" class="error">{{ form.errors.mode }}</p>
+                        <p v-if="form.mode === 'live'" class="rounded-lg bg-red-50 p-3 text-xs text-red-800">Les acheteurs seront réellement débités. Utilisez les clés « production » de l'agrégateur.<template v-if="httpsWarning"> Le site n'est pas en https : l'agrégateur refusera de prévenir le site des paiements.</template></p>
+                    </fieldset>
+                </section>
+
+                <section class="card space-y-4 p-5">
+                    <h2 class="text-base font-extrabold">Frais et commission</h2>
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <label class="label" for="commission">Commission DEAL TO DEAL (%)</label>
+                            <input id="commission" v-model.number="form.commission_percent" type="number" min="0" max="50" step="0.1" class="field" />
+                            <p class="mt-1 text-xs text-muted">Sur les ventes livrées.</p>
+                            <p v-if="form.errors.commission_percent" class="error">{{ form.errors.commission_percent }}</p>
+                        </div>
+                        <div>
+                            <label class="label" for="delivery_fee">Frais de livraison (FCFA)</label>
+                            <input id="delivery_fee" v-model.number="form.delivery_fee" type="number" min="0" step="100" class="field" />
+                            <p class="mt-1 text-xs text-muted">Par commande.</p>
+                            <p v-if="form.errors.delivery_fee" class="error">{{ form.errors.delivery_fee }}</p>
+                        </div>
+                        <div>
+                            <label class="label" for="threshold">Livraison offerte dès (FCFA)</label>
+                            <input id="threshold" v-model.number="form.free_delivery_threshold" type="number" min="0" step="1000" class="field" />
+                            <p class="mt-1 text-xs text-muted">0 = jamais offerte.</p>
+                            <p v-if="form.errors.free_delivery_threshold" class="error">{{ form.errors.free_delivery_threshold }}</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted">Les nouveaux montants s'appliquent aux prochaines commandes, pas à celles déjà passées.</p>
+                </section>
+
+                <section class="card flex flex-wrap items-end gap-4 border-2 border-gold-500 p-5">
+                    <div class="min-w-56 flex-1">
+                        <label class="label" for="current_password">Votre mot de passe, pour confirmer</label>
+                        <input id="current_password" v-model="form.current_password" type="password" class="field" autocomplete="current-password" required />
+                        <p v-if="form.errors.current_password" class="error">{{ form.errors.current_password }}</p>
+                    </div>
+                    <button class="btn-primary" :disabled="form.processing"><Icon name="check" /> Enregistrer</button>
+                </section>
+            </div>
+
+            <aside class="card h-fit p-5">
+                <h2 class="font-extrabold">Historique</h2>
+                <p class="text-xs text-muted">Chaque changement est envoyé par e-mail aux super administrateurs.</p>
+                <ol class="mt-3 space-y-3">
+                    <li v-for="h in history" :key="h.id" class="border-t border-line pt-3 text-xs">
+                        <p class="font-semibold">{{ h.summary }}</p>
+                        <p class="text-muted">{{ h.by }} · {{ formatDate(h.at, true) }}</p>
+                    </li>
+                    <li v-if="!history.length" class="border-t border-line pt-3 text-xs text-muted">Aucun changement pour l'instant : les valeurs par défaut s'appliquent.</li>
+                </ol>
+            </aside>
+        </form>
+    </DashboardLayout>
+</template>

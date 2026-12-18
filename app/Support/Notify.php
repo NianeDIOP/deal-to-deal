@@ -309,6 +309,18 @@ class Notify
         ));
     }
 
+    /** Sécurité : tout changement des paiements est signalé à chaque super administrateur. */
+    public static function paymentSettingsChanged(User $author, array $changes): void
+    {
+        User::where('role', Role::Admin)->where('is_super_admin', true)->where('is_active', true)->get()
+            ->each(fn (User $admin) => self::send($admin, fn () => new Notice(
+                'Paramètres de paiement modifiés',
+                ["{$author->name} vient de modifier les paramètres de paiement :", ...$changes],
+                actionLabel: 'Voir les paramètres', actionUrl: self::url('/admin/parametres/paiement'),
+                note: 'Ce changement ne vient ni de vous ni d\'un collègue ? Changez votre mot de passe tout de suite et vérifiez les clés de paiement.',
+            )));
+    }
+
     /** Lien signé pour couper les alertes facultatives sans se connecter. */
     public static function preferencesUrl(User $user): string
     {

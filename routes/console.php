@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -21,3 +23,15 @@ Schedule::command('commandes:confirmer-receptions')->hourly()->withoutOverlappin
 // Envoie les e-mails en attente. Un seul cron suffit donc sur le serveur (schedule:run).
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(5)
     ->when(fn () => config('queue.default') !== 'sync');
+
+// Donne (ou retire avec --retirer) le rôle de super administrateur à un compte administrateur.
+Artisan::command('admin:super {email} {--retirer}', function (string $email) {
+    $user = User::where('email', $email)->where('role', Role::Admin)->first();
+    if (! $user) {
+        $this->error("Aucun compte administrateur avec l'adresse {$email}.");
+
+        return 1;
+    }
+    $user->forceFill(['is_super_admin' => ! $this->option('retirer')])->save();
+    $this->info($user->is_super_admin ? "{$user->name} est super administrateur." : "{$user->name} n'est plus super administrateur.");
+})->purpose('Donne ou retire le rôle de super administrateur');
