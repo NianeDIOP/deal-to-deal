@@ -49,9 +49,9 @@ couleurs des maquettes (marine et or, police Montserrat).
 - **Administration** : vue d'ensemble, validation des fournisseurs, modération
   du catalogue (publier, refuser, mettre à la une), commandes, catégories,
   utilisateurs (désactiver un compte).
-- **Paiement** : l'acheteur choisit Wave, Orange Money, Free Money ou carte,
-  mais **aucun paiement réel n'est encore branché** (étape suivante, via
-  PayDunya ou PayTech). Le paiement à la livraison est prévu plus tard.
+- **Paiement** : l'acheteur choisit Wave, Orange Money, Free Money, carte
+  (en ligne via PayDunya ou PayTech, voir « Paiement en ligne ») ou le
+  paiement à la livraison.
 - **E-mails** : commandes, devis, messages, réclamations, validation des
   boutiques et des produits, mot de passe oublié. Le fournisseur n'y voit qu'un
   code client.
