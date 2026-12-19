@@ -112,7 +112,7 @@ Ouvrir **deux terminaux** dans le dossier du projet :
 
 ```bash
 # Terminal 1 : le serveur Laravel
-php artisan serve
+php artisan serve --host=127.0.0.1 --port=8765
 ```
 
 ```bash
@@ -120,9 +120,14 @@ php artisan serve
 npm run dev
 ```
 
-Puis ouvrir **http://localhost:8000**.
+Puis ouvrir **http://127.0.0.1:8765**.
 
-Pour tout lancer dans un seul terminal : `composer run dev`.
+Pour tout lancer dans un seul terminal : `composer run dev` (même adresse).
+
+Le port 8765 est réservé à DEAL TO DEAL car, sur ce PC, Apache (XAMPP) occupe déjà le port 8000
+pour une autre application : `localhost:8000` afficherait cette autre application. Si vous changez
+de port, changez aussi `APP_URL` dans `.env` (liens des e-mails et retour après paiement).
+Si une page reste blanche alors que `npm run dev` est arrêté, supprimez le fichier `public/hot`.
 
 ### Comptes de démonstration
 
@@ -235,7 +240,7 @@ aucun argent ne part tout seul.
 ## E-mails
 
 Sur le PC, aucun e-mail ne part vraiment : une copie est lisible sur
-**http://localhost:8000/emails-test** (en développement et depuis ce PC seulement).
+**http://127.0.0.1:8765/emails-test** (en développement et depuis ce PC seulement).
 
 Pour essayer un vrai serveur d'envoi sans écrire aux clients, remplir
 `MAIL_ALWAYS_TO` dans `.env` : tout part vers cette seule adresse.

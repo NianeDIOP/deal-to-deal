@@ -50,7 +50,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#fdba74\" \"php artisan serve\" \"npm run dev\" --names=serveur,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#fdba74\" \"php artisan serve --host=127.0.0.1 --port=8765\" \"npm run dev\" --names=serveur,vite --kill-others"
         ],
         "test": [
             "@php artisan config:clear --ansi",
