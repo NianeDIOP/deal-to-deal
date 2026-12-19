@@ -47,6 +47,10 @@ class HandleInertiaRequests extends Middleware
                 $user?->isSupplier() && $user->shop => \App\Models\Dispute::where(['shop_id' => $user->shop->id, 'status' => \App\Enums\DisputeStatus::AwaitingSupplier])->count(),
                 default => 0,
             },
+            // Fournisseurs dont des ventes sont prêtes à être soldées (pastille du menu de l'administration).
+            'payoutsToMake' => fn () => $user?->isAdmin()
+                ? \App\Models\Order::readyForPayout()->distinct()->count('shop_id')
+                : 0,
             'unreadMessages' => fn () => $user && ($user->isBuyer() || $user->isSupplier()) ? \App\Models\Conversation::unreadFor($user) : 0,
             'menuCategories' => fn () => Category::roots()->active()
                 ->get(['id', 'name', 'slug', 'icon']),

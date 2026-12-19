@@ -16,6 +16,7 @@ const menus = {
         { href: '/fournisseur', label: 'Tableau de bord', icon: 'chart', exact: true },
         { href: '/fournisseur/produits', label: 'Produits et stock', icon: 'box' },
         { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
+        { href: '/fournisseur/reversements', label: 'Mes reversements', icon: 'wallet' },
         { href: '/fournisseur/demandes-de-devis', label: 'Demandes de devis', icon: 'quote', badge: 'quotesToAnswer' },
         { href: '/fournisseur/messages', label: 'Messages', icon: 'message', badge: 'unreadMessages' },
         { href: '/fournisseur/reclamations', label: 'Réclamations', icon: 'alert', badge: 'disputesToHandle' },
@@ -26,6 +27,7 @@ const menus = {
         { href: '/admin/fournisseurs', label: 'Fournisseurs', icon: 'store' },
         { href: '/admin/produits', label: 'Modération catalogue', icon: 'box' },
         { href: '/admin/commandes', label: 'Commandes', icon: 'truck' },
+        { href: '/admin/reversements', label: 'Reversements', icon: 'wallet', badge: 'payoutsToMake' },
         { href: '/admin/categories', label: 'Catégories', icon: 'folder' },
         { href: '/admin/reclamations', label: 'Réclamations', icon: 'alert', badge: 'disputesToHandle' },
         { href: '/admin/avis', label: 'Avis', icon: 'star' },
@@ -44,13 +46,13 @@ const isActive = (item) => {
 
 <template>
     <div class="min-h-screen lg:flex">
-        <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-navy-900 text-white transition lg:static lg:translate-x-0" :class="{ 'translate-x-0': open }">
-            <div class="flex items-center justify-between px-5 py-5">
+        <aside class="fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 -translate-x-full flex-col bg-navy-900 text-white transition lg:sticky lg:top-0 lg:translate-x-0" :class="{ 'translate-x-0': open }">
+            <div class="flex shrink-0 items-center justify-between px-5 py-5">
                 <Logo light href="/" />
                 <button class="text-white lg:hidden" aria-label="Fermer le menu" @click="open = false"><Icon name="x" /></button>
             </div>
-            <p class="px-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ user?.role === 'admin' ? 'Administration' : 'Espace fournisseur' }}</p>
-            <nav class="space-y-1 px-3">
+            <p class="shrink-0 px-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ user?.role === 'admin' ? 'Administration' : 'Espace fournisseur' }}</p>
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-3">
                 <Link v-for="item in items" :key="item.href" :href="item.href"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold"
                     :class="isActive(item) ? 'bg-white/10 text-gold-500 hover:text-gold-500' : 'text-white/80 hover:bg-white/5 hover:text-white'">
@@ -58,7 +60,7 @@ const isActive = (item) => {
                     <span v-if="item.badge && page.props[item.badge]" class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1.5 text-[11px] font-extrabold text-navy-950">{{ page.props[item.badge] }}</span>
                 </Link>
             </nav>
-            <div class="absolute inset-x-0 bottom-0 border-t border-white/10 p-4">
+            <div class="shrink-0 border-t border-white/10 p-4">
                 <p class="truncate text-sm font-bold">{{ user?.company_name || user?.name }}</p>
                 <p class="truncate text-xs text-white/60">{{ user?.email }}</p>
                 <div class="mt-3 flex gap-2">

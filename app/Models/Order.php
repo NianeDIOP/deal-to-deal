@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Support\PaymentSettings;
 use Illuminate\Support\Str;
 
 class Order extends Model
@@ -20,7 +21,16 @@ class Order extends Model
         'delivery_name', 'delivery_phone', 'delivery_city', 'delivery_address', 'note',
         'confirmed_at', 'shipped_at', 'delivered_at', 'cancelled_at',
         'received_at', 'received_automatically', 'payment_id',
+        'commission_rate', 'payout_id', 'commission_amount', 'payout_amount',
     ];
+
+    protected static function booted(): void
+    {
+        // Le taux est figé à la commande : un changement plus tard ne touche pas les ventes passées.
+        static::creating(function (Order $order) {
+            $order->commission_rate ??= PaymentSettings::commissionRate();
+        });
+    }
 
     protected function casts(): array
     {
@@ -37,6 +47,9 @@ class Order extends Model
             'received_at' => 'datetime',
             'received_automatically' => 'boolean',
             'cancelled_at' => 'datetime',
+            'commission_rate' => 'float',
+            'commission_amount' => 'integer',
+            'payout_amount' => 'integer',
         ];
     }
 
@@ -101,10 +114,38 @@ class Order extends Model
         }
     }
 
-    /** Applique un nouveau statut et date l'étape correspondante. */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    public function payout(): BelongsTo
+    {
+        return $this->belongsTo(Payout::class);
+    }
+
+    /**
+     * Ventes que l'équipe peut solder avec le fournisseur : réception confirmée, délai de
+     * réclamation passé, aucun litige ouvert, et l'argent encaissé (en ligne ou par le fournisseur).
+     */
+    public function scopeReadyForPayout(Builder $query): Builder
+    {
+        return $query->whereNull('payout_id')
+            ->where('status', OrderStatus::Delivered)->whereNotNull('received_at')
+            ->where('delivered_at', '<=', now()->subHours((int) config('marketplace.dispute_window_hours')))
+            ->whereDoesntHave('dispute', fn (Builder $q) => $q->open())
+            ->where(fn (Builder $q) => $q->where('payment_method', PaymentMethod::CashOnDelivery)
+                ->orWhereIn('payment_status', [PaymentStatus::Paid, PaymentStatus::Refunded]));
+    }
+
+    /** Ventes encore en cours dont l'argent reviendra au fournisseur plus tard. */
+    public function scopeAwaitingPayout(Builder $query): Builder
+    {
+        return $query->whereNull('payout_id')
+            ->whereIn('status', [OrderStatus::Confirmed, OrderStatus::Shipped, OrderStatus::Delivered])
+            ->where(fn (Builder $q) => $q->where('payment_method', PaymentMethod::CashOnDelivery)
+                ->orWhereIn('payment_status', [PaymentStatus::Paid, PaymentStatus::Refunded]))
+            ->whereNotIn('orders.id', static::query()->readyForPayout()->select('orders.id'));
     }
 
     /** Remet en vente le stock réservé par une commande annulée. */
@@ -116,6 +157,7 @@ class Order extends Model
         }
     }
 
+    /** Applique un nouveau statut et date l'étape correspondante. */
     public function moveTo(OrderStatus $status): void
     {
         $this->status = $status;

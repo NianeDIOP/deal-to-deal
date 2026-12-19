@@ -110,6 +110,8 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Supplier\OrderController::class, 'update'])->name('orders.update');
+    Route::get('/reversements', [Supplier\PayoutController::class, 'index'])->name('payouts.index');
+    Route::put('/reversements/compte', [Supplier\PayoutController::class, 'updateAccount'])->middleware('throttle:10,1')->name('payouts.account');
 });
 
 // Espace administration
@@ -120,6 +122,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/produits', [Admin\ProductController::class, 'index'])->name('products.index');
     Route::patch('/produits/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
     Route::get('/commandes', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/reversements', [Admin\PayoutController::class, 'index'])->name('payouts.index');
+    Route::post('/reversements', [Admin\PayoutController::class, 'store'])->middleware('throttle:30,1')->name('payouts.store');
     Route::get('/reclamations', [Admin\DisputeController::class, 'index'])->name('disputes.index');
     Route::get('/reclamations/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');
     Route::post('/reclamations/{dispute}/messages', [DisputeController::class, 'message'])->name('disputes.message');

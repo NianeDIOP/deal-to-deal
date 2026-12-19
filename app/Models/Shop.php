@@ -17,13 +17,18 @@ class Shop extends Model
     protected $fillable = [
         'user_id', 'name', 'slug', 'description', 'city', 'address',
         'phone', 'ninea', 'rccm', 'status', 'verified_at',
+        'payout_method', 'payout_number', 'payout_name', 'payout_updated_at',
     ];
+
+    /** Le compte de reversement ne part jamais vers une page par sérialisation complète. */
+    protected $hidden = ['payout_method', 'payout_number', 'payout_name', 'payout_updated_at'];
 
     protected function casts(): array
     {
         return [
             'status' => ShopStatus::class,
             'verified_at' => 'datetime',
+            'payout_updated_at' => 'datetime',
         ];
     }
 
@@ -51,6 +56,11 @@ class Shop extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(Payout::class);
     }
 
     public function scopeApproved(Builder $query): Builder

@@ -52,6 +52,7 @@ couleurs des maquettes (marine et or, police Montserrat).
 - **Paiement** : l'acheteur choisit Wave, Orange Money, Free Money, carte
   (en ligne via PayDunya ou PayTech, voir « Paiement en ligne ») ou le
   paiement à la livraison.
+- **Reversements aux fournisseurs** : voir la section « Reversements » plus bas.
 - **E-mails** : commandes, devis, messages, réclamations, validation des
   boutiques et des produits, mot de passe oublié. Le fournisseur n'y voit qu'un
   code client.
@@ -209,6 +210,28 @@ la commande, qu'une fois le paiement reçu. Le paiement à la livraison ne chang
   complet avec les clés de test et vérifier les noms de champs dans la documentation officielle.
 - Les remboursements se font dans l'espace de l'agrégateur ; le site note ensuite « Remboursé ».
 
+## Reversements
+
+Le fournisseur reçoit l'argent de ses ventes, moins la commission. **Le site calcule, l'équipe verse** :
+aucun argent ne part tout seul.
+
+- **Part du fournisseur** = total payé par l'acheteur (livraison comprise, il livre lui-même en phase 1)
+  − remboursement décidé après une réclamation − commission sur la marchandise.
+- **Taux figé** : chaque commande garde le taux de commission en vigueur quand elle a été passée.
+- **Quand l'argent est prêt** : réception confirmée, délai de réclamation (48 h) passé, aucune
+  réclamation ouverte, et paiement en ligne reçu. Avant, le fournisseur voit la vente « en attente »
+  avec la raison.
+- **Paiement à la livraison** : le fournisseur a déjà encaissé ; il doit la commission, retirée de son
+  prochain reversement. S'il ne vend qu'à la livraison, l'équipe enregistre le paiement reçu de lui.
+- **Côté fournisseur** (menu « Mes reversements ») : compte Wave, Orange Money ou Free Money, protégé
+  par le mot de passe ; chaque changement lui est signalé par e-mail.
+- **Côté administration** (menu « Reversements ») : une carte par fournisseur avec le détail des
+  ventes. L'équipe envoie l'argent depuis son compte, puis enregistre la référence de la transaction.
+  Le fournisseur reçoit un e-mail. Un compte modifié depuis moins de 72 h est signalé : appeler le
+  fournisseur avant d'envoyer.
+- Un montant qui a changé entre l'ouverture de la page et l'enregistrement est refusé, et une vente
+  ne peut pas être reversée deux fois.
+
 ## E-mails
 
 Sur le PC, aucun e-mail ne part vraiment : une copie est lisible sur
@@ -257,7 +280,8 @@ MySQL.
 
 ## Prochaines étapes prévues
 
-- Reversement au fournisseur après réception, moins la commission.
+- Reversement automatique par l'API de l'agrégateur, si le contrat le permet.
+- Commission différente selon la catégorie (prévue dans l'offre technique).
 - Messages vocaux et photos dans la messagerie.
 - Notifications SMS et WhatsApp, version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.

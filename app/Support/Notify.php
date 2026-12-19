@@ -13,6 +13,7 @@ use App\Models\Dispute;
 use App\Models\Message;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Payout;
 use App\Models\Product;
 use App\Models\Quote;
 use App\Models\QuoteRequest;
@@ -353,6 +354,61 @@ class Notify
             ['Le paiement n\'a pas été reçu à temps : la commande est annulée et les articles sont remis en vente.', 'Vous pouvez commander à nouveau quand vous le souhaitez.'],
             ['Total' => self::money($order->total)],
             'Voir le catalogue', self::url('/catalogue'),
+        ));
+    }
+
+    /** Reversement enregistré par l'équipe : le fournisseur voit le détail et peut vérifier son compte. */
+    public static function payoutRecorded(Payout $payout): void
+    {
+        $payout->loadMissing('shop.owner');
+        $rows = [
+            'Référence' => $payout->reference,
+            'Commandes' => (string) $payout->orders_count,
+            'Ventes' => self::money($payout->sales_total),
+        ];
+        if ($payout->refunds_total > 0) {
+            $rows['Remboursé aux clients'] = '− '.self::money($payout->refunds_total);
+        }
+        $rows['Commission DEAL TO DEAL'] = '− '.self::money($payout->commission_total);
+        if ($payout->collected_by_supplier > 0) {
+            $rows['Déjà encaissé à la livraison'] = '− '.self::money($payout->collected_by_supplier);
+        }
+
+        [$subject, $line] = match (true) {
+            $payout->amount > 0 => [
+                'Reversement de '.self::money($payout->amount).' envoyé',
+                'Nous avons envoyé '.self::money($payout->amount).' sur votre compte '.(Payouts::METHODS[$payout->method] ?? '')." {$payout->account_number}.",
+            ],
+            $payout->amount < 0 => [
+                'Commissions réglées : '.self::money(-$payout->amount),
+                'Nous avons bien reçu '.self::money(-$payout->amount).' pour les commissions de vos ventes payées à la livraison. Merci.',
+            ],
+            default => ['Ventes soldées', 'Ces ventes sont soldées : rien à verser ni à recevoir.'],
+        };
+        if ($payout->transaction_reference) {
+            $rows['Transaction'] = $payout->transaction_reference;
+        }
+
+        self::send($payout->shop->owner, fn () => new Notice(
+            $subject, [$line], $rows, 'Voir le détail', self::url('/fournisseur/reversements'),
+            note: 'Une somme ne correspond pas ? Répondez à cet e-mail en indiquant la référence du reversement.',
+        ));
+    }
+
+    /** Sécurité : un compte de reversement changé à l'insu du fournisseur détournerait ses ventes. */
+    public static function payoutAccountChanged(Shop $shop, bool $first): void
+    {
+        $shop->loadMissing('owner');
+        self::send($shop->owner, fn () => new Notice(
+            $first ? 'Compte de reversement enregistré' : 'Votre compte de reversement a changé',
+            [$first ? 'Vos ventes vous seront versées sur ce compte.' : 'Vos prochains reversements partiront sur ce nouveau compte.'],
+            [
+                'Moyen' => Payouts::METHODS[$shop->payout_method] ?? $shop->payout_method,
+                'Numéro' => '•• •• '.substr($shop->payout_number, -4),
+                'Titulaire' => (string) $shop->payout_name,
+            ],
+            'Vérifier mon compte', self::url('/fournisseur/reversements'),
+            note: 'Ce changement ne vient pas de vous ? Changez votre mot de passe tout de suite et répondez à cet e-mail : nous bloquerons les reversements.',
         ));
     }
 
