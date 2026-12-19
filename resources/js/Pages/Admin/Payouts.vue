@@ -38,12 +38,12 @@ const actionLabel = (net) => (net > 0 ? `J'ai envoyé ${fcfa(net)}` : net < 0 ? 
             <div class="card p-5"><p class="text-xs font-semibold text-muted">Commission encaissée ce mois-ci</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(summary.commission_this_month) }}</p><p class="text-xs text-muted">En attente de reversement : {{ fcfa(summary.commission_pending) }}</p></div>
         </div>
 
-        <div class="mb-4 rounded-lg border border-line bg-navy-50 p-4 text-sm text-navy-900">
-            <p class="font-bold">Comment ça marche</p>
+        <details class="mb-4 rounded-lg border border-line bg-navy-50 px-4 py-3 text-sm text-navy-900">
+            <summary class="cursor-pointer font-bold">Comment ça marche</summary>
             <p class="mt-1">Une vente apparaît ici quand le client a reçu sa commande, que le délai de réclamation est passé et qu'aucune réclamation n'est ouverte.
                 Envoyez l'argent depuis votre compte Wave, Orange Money ou Free Money, puis enregistrez la référence de la transaction : le fournisseur est prévenu par e-mail.
                 Le site ne fait aucun envoi lui-même.</p>
-        </div>
+        </details>
 
         <h2 class="mb-3 text-base font-extrabold">Ventes prêtes à solder</h2>
         <div v-if="!balances.length" class="card p-10 text-center text-muted">Rien à verser pour l'instant.</div>

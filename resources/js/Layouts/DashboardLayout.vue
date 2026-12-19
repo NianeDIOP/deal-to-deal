@@ -47,26 +47,26 @@ const isActive = (item) => {
 <template>
     <div class="min-h-screen lg:flex">
         <aside class="fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 -translate-x-full flex-col bg-navy-900 text-white transition lg:sticky lg:top-0 lg:translate-x-0" :class="{ 'translate-x-0': open }">
-            <div class="flex shrink-0 items-center justify-between px-5 py-5">
+            <div class="flex shrink-0 items-center justify-between px-5 pb-2 pt-4">
                 <Logo light href="/" />
                 <button class="text-white lg:hidden" aria-label="Fermer le menu" @click="open = false"><Icon name="x" /></button>
             </div>
-            <p class="shrink-0 px-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ user?.role === 'admin' ? 'Administration' : 'Espace fournisseur' }}</p>
-            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+            <p class="shrink-0 px-5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ user?.role === 'admin' ? 'Administration' : 'Espace fournisseur' }}</p>
+            <nav class="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
                 <Link v-for="item in items" :key="item.href" :href="item.href"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold"
                     :class="isActive(item) ? 'bg-white/10 text-gold-500 hover:text-gold-500' : 'text-white/80 hover:bg-white/5 hover:text-white'">
                     <Icon :name="item.icon" /> {{ item.label }}
                     <span v-if="item.badge && page.props[item.badge]" class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1.5 text-[11px] font-extrabold text-navy-950">{{ page.props[item.badge] }}</span>
                 </Link>
             </nav>
-            <div class="shrink-0 border-t border-white/10 p-4">
-                <p class="truncate text-sm font-bold">{{ user?.company_name || user?.name }}</p>
-                <p class="truncate text-xs text-white/60">{{ user?.email }}</p>
-                <div class="mt-3 flex gap-2">
-                    <Link href="/" class="btn-sm btn border border-white/20 text-white hover:bg-white/10 hover:text-white">Voir le site</Link>
-                    <Link href="/deconnexion" method="post" as="button" class="btn-sm btn border border-white/20 text-white hover:bg-white/10">Déconnexion</Link>
+            <div class="flex shrink-0 items-center gap-2 border-t border-white/10 px-4 py-3">
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-bold">{{ user?.company_name || user?.name }}</p>
+                    <p class="truncate text-xs text-white/60">{{ user?.email }}</p>
                 </div>
+                <Link href="/" class="grid h-8 w-8 place-items-center rounded-lg border border-white/20 text-white hover:bg-white/10 hover:text-white" title="Voir le site" aria-label="Voir le site"><Icon name="home" :size="16" /></Link>
+                <Link href="/deconnexion" method="post" as="button" class="grid h-8 w-8 place-items-center rounded-lg border border-white/20 text-white hover:bg-white/10" title="Déconnexion" aria-label="Déconnexion"><Icon name="logout" :size="16" /></Link>
             </div>
         </aside>
         <div v-if="open" class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="open = false" />

@@ -48,15 +48,15 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
             </div>
         </div>
 
-        <div class="mb-6 rounded-lg border border-line bg-navy-50 p-4 text-sm text-navy-900">
-            <p class="font-bold">Comment vous êtes payé</p>
+        <details class="mb-6 rounded-lg border border-line bg-navy-50 px-4 py-3 text-sm text-navy-900">
+            <summary class="cursor-pointer font-bold">Comment vous êtes payé</summary>
             <ul class="mt-1 list-disc space-y-1 pl-5">
                 <li>Le client paie en ligne : DEAL TO DEAL garde l'argent jusqu'à ce qu'il ait reçu sa commande, puis {{ dispute_window_hours }} h sans réclamation.</li>
                 <li>Chaque semaine, l'équipe vous envoie le total de ces ventes, moins la commission ({{ commission_percent }} % sur la marchandise, la livraison vous revient en entier).</li>
                 <li>Paiement à la livraison : vous avez déjà l'argent. La commission est retirée de votre prochain reversement.</li>
                 <li>En cas de réclamation, l'argent de la commande reste bloqué jusqu'à la décision.</li>
             </ul>
-        </div>
+        </details>
 
         <section class="card mb-6 p-5">
             <div class="flex flex-wrap items-center gap-3">
