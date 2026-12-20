@@ -1,0 +1,10 @@
+# Deal to Deal
+
+Projet Laravel.
+
+## Installation sur un autre PC (après `git pull origin main`)
+
+1. `composer install` : il régénère les commandes du projet.
+2. `php artisan migrate` : il crée la nouvelle table des reversements.
+3. Dans `.env`, mettre `APP_URL=http://127.0.0.1:8765` (le fichier `.env` n'est pas sur GitHub, il garde donc l'ancienne adresse).
+4. `composer run dev` lance le site sur le port 8765.
