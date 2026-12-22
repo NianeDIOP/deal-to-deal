@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
 import Icon from '@/Components/Icon.vue';
 
-const form = useForm({ email: '', password: '', remember: true });
+const form = useForm({ login: '', password: '', remember: true });
 </script>
 
 <template>
@@ -31,9 +31,9 @@ const form = useForm({ email: '', password: '', remember: true });
                 </div>
                 <p v-if="$page.props.flash?.success" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ $page.props.flash.success }}</p>
                 <div>
-                    <label class="label" for="email">Adresse e-mail</label>
-                    <input id="email" v-model="form.email" type="email" class="field" autocomplete="username" required autofocus />
-                    <p v-if="form.errors.email" class="error">{{ form.errors.email }}</p>
+                    <label class="label" for="login">Numéro de téléphone ou e-mail</label>
+                    <input id="login" v-model="form.login" type="text" class="field" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="77 123 45 67" required autofocus />
+                    <p v-if="form.errors.login" class="error">{{ form.errors.login }}</p>
                 </div>
                 <div>
                     <label class="label" for="password">Mot de passe</label>

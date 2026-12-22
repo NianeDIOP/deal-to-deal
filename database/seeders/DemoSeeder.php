@@ -377,6 +377,9 @@ class DemoSeeder extends Seeder
         return $offer;
     }
 
+    /** Fin du numéro du prochain fournisseur de démonstration (77 000 00 10, 11…). */
+    private int $supplierPhone = 10;
+
     private function supplier(string $email, string $name, string $shopName, string $city, string $description, ShopStatus $status): Shop
     {
         $user = User::updateOrCreate(['email' => $email], [
@@ -384,7 +387,7 @@ class DemoSeeder extends Seeder
             'company_name' => $shopName,
             'password' => 'password',
             'role' => Role::Supplier,
-            'phone' => '77 000 00 '.str_pad((string) random_int(10, 99), 2, '0'),
+            'phone' => '77 000 00 '.$this->supplierPhone++, // un numéro différent par fournisseur, pour se connecter
             'city' => $city,
         ]);
 

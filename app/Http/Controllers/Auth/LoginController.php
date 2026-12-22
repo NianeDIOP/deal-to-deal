@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,22 +22,34 @@ class LoginController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $data = $request->validate([
+            'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
-        ]);
+        ], ['login.required' => 'Indiquez votre numéro de téléphone ou votre e-mail.']);
 
-        $key = Str::lower($request->input('email')).'|'.$request->ip();
+        // Numéro de téléphone (77 123 45 67, +221…) ou adresse e-mail.
+        $login = trim($data['login']);
+        if (Phone::looksLikePhone($login)) {
+            $phone = Phone::normalize($login);
+            if ($phone === null) {
+                throw ValidationException::withMessages(['login' => 'Ce numéro n\'est pas valide. Écrivez vos 9 chiffres, par exemple 77 123 45 67.']);
+            }
+            $credentials = ['login_phone' => $phone];
+        } else {
+            $credentials = ['email' => Str::lower($login)];
+        }
+
+        $key = implode('|', [...array_values($credentials), $request->ip()]);
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages([
-                'email' => 'Trop de tentatives. Réessayez dans '.RateLimiter::availableIn($key).' secondes.',
+                'login' => 'Trop de tentatives. Réessayez dans '.RateLimiter::availableIn($key).' secondes.',
             ]);
         }
 
-        if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + ['password' => $data['password'], 'is_active' => true], $request->boolean('remember'))) {
             RateLimiter::hit($key);
             throw ValidationException::withMessages([
-                'email' => 'Adresse e-mail ou mot de passe incorrect.',
+                'login' => isset($credentials['login_phone']) ? 'Numéro ou mot de passe incorrect.' : 'Adresse e-mail ou mot de passe incorrect.',
             ]);
         }
 

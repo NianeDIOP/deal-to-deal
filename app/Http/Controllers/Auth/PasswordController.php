@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Mot de passe oublié : un lien valable une heure, envoyé par e-mail. */
+/** Mot de passe oublié : demandé avec son numéro ou son e-mail, un lien valable une heure part par e-mail. */
 class PasswordController extends Controller
 {
     public function request(): Response
@@ -24,14 +25,25 @@ class PasswordController extends Controller
 
     public function send(Request $request): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'email']], [
-            'email.required' => 'Indiquez votre adresse e-mail.',
-            'email.email' => 'Cette adresse e-mail n\'est pas valide.',
+        $data = $request->validate(['login' => ['required', 'string', 'max:255']], [
+            'login.required' => 'Indiquez votre numéro de téléphone ou votre adresse e-mail.',
         ]);
-        Password::sendResetLink($data);
+        // Numéro ou e-mail : le lien part toujours à l'adresse e-mail du compte.
+        $login = trim($data['login']);
+        if (Phone::looksLikePhone($login)) {
+            $phone = Phone::normalize($login);
+            if ($phone === null) {
+                throw ValidationException::withMessages(['login' => 'Ce numéro n\'est pas valide. Écrivez vos 9 chiffres, par exemple 77 123 45 67.']);
+            }
+            Password::sendResetLink(['login_phone' => $phone]);
+        } elseif (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            Password::sendResetLink(['email' => Str::lower($login)]);
+        } else {
+            throw ValidationException::withMessages(['login' => 'Cette adresse e-mail n\'est pas valide.']);
+        }
 
-        // Même réponse que l'adresse existe ou non : on ne révèle pas qui est inscrit.
-        return back()->with('success', 'Si un compte existe avec cette adresse, un e-mail vient de partir. Pensez à regarder dans les courriers indésirables.');
+        // Même réponse que le compte existe ou non : on ne révèle pas qui est inscrit.
+        return back()->with('success', 'Si un compte existe, un e-mail vient de partir à son adresse e-mail. Pensez à regarder dans les courriers indésirables.');
     }
 
     public function edit(Request $request, string $token): Response

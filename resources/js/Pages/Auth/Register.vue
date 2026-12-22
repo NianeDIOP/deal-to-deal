@@ -18,7 +18,7 @@ const form = useForm({
 const fields = [
     { key: 'name', label: 'Nom complet', type: 'text', auto: 'name' },
     { key: 'email', label: 'Adresse e-mail', type: 'email', auto: 'email' },
-    { key: 'phone', label: 'Téléphone', type: 'tel', auto: 'tel', placeholder: '77 000 00 00' },
+    { key: 'phone', label: 'Téléphone (pour vous connecter)', type: 'tel', auto: 'tel', placeholder: '77 123 45 67' },
     { key: 'city', label: 'Ville', type: 'text', auto: 'address-level2', placeholder: 'Dakar' },
 ];
 </script>

@@ -7,8 +7,13 @@ couleurs des maquettes (marine et or, police Montserrat).
 
 ## Ce que contient la phase 1
 
-- **Comptes et rôles** : acheteur, fournisseur, administrateur. Connexion,
-  inscription (acheteur ou fournisseur), chaque rôle arrive dans son espace.
+- **Comptes et rôles** : acheteur, fournisseur, administrateur. Inscription
+  (acheteur ou fournisseur), chaque rôle arrive dans son espace.
+- **Connexion par téléphone** : on se connecte avec son numéro (écrit comme on
+  veut : `77 123 45 67`, `771234567`, `+221…`) ou son e-mail. Un numéro
+  sénégalais valide est demandé à l'inscription, et un numéro n'a qu'un compte.
+  « Mot de passe oublié » accepte aussi le numéro ; le lien part par e-mail
+  (par SMS quand les SMS seront branchés).
 - **Plusieurs offres par produit** : une fiche produit commune, sur laquelle
   chaque fournisseur pose son offre (prix, paliers, minimum, stock, délai).
   L'acheteur compare les offres, la moins chère d'abord.
@@ -137,20 +142,20 @@ Si une page reste blanche alors que `npm run dev` est arrêté, supprimez le fic
 
 ### Comptes de démonstration
 
-Mot de passe pour tous : `password`
+Mot de passe pour tous : `password`. On se connecte avec le numéro **ou** l'e-mail.
 
-| Rôle | E-mail |
-| --- | --- |
-| Administrateur | admin@dealtodeal.test |
-| Acheteur (Boutique Awa Mode) | acheteur@dealtodeal.test |
-| Acheteur (Keur Serigne Shop) | acheteur2@dealtodeal.test |
-| Acheteur (Seck Boutique, a laissé des avis) | acheteur3@dealtodeal.test |
-| Fournisseur vérifié (Ets Ndiaye Textile) | fournisseur@dealtodeal.test |
-| Fournisseur vérifié (Touba Chaussures Gros) | chaussures@dealtodeal.test |
-| Fournisseur vérifié (Colobane Électro) | electro@dealtodeal.test |
-| Fournisseur vérifié (Médina Wax et Textile, concurrent du textile) | textile2@dealtodeal.test |
-| Fournisseur vérifié (Sandaga Phone Center, concurrent de l'électronique) | electro2@dealtodeal.test |
-| Fournisseur en attente de validation | nouveau@dealtodeal.test |
+| Rôle | Téléphone | E-mail |
+| --- | --- | --- |
+| Administrateur | 33 800 00 00 | admin@dealtodeal.test |
+| Acheteur (Boutique Awa Mode) | 77 000 00 01 | acheteur@dealtodeal.test |
+| Acheteur (Keur Serigne Shop) | 77 000 00 02 | acheteur2@dealtodeal.test |
+| Acheteur (Seck Boutique, a laissé des avis) | 77 000 00 03 | acheteur3@dealtodeal.test |
+| Fournisseur vérifié (Ets Ndiaye Textile) | 77 000 00 10 | fournisseur@dealtodeal.test |
+| Fournisseur vérifié (Touba Chaussures Gros) | 77 000 00 11 | chaussures@dealtodeal.test |
+| Fournisseur vérifié (Colobane Électro) | 77 000 00 12 | electro@dealtodeal.test |
+| Fournisseur vérifié (Médina Wax et Textile, concurrent du textile) | 77 000 00 14 | textile2@dealtodeal.test |
+| Fournisseur vérifié (Sandaga Phone Center, concurrent de l'électronique) | 77 000 00 15 | electro2@dealtodeal.test |
+| Fournisseur en attente de validation | 77 000 00 13 | nouveau@dealtodeal.test |
 
 Les noms, boutiques et prix sont fictifs. Ces comptes ne doivent jamais être
 créés en production.

@@ -60,11 +60,11 @@ class MarketplaceTest extends TestCase
 
     public function test_login_redirects_each_role_to_its_space(): void
     {
-        $this->post('/connexion', ['email' => 'admin@dealtodeal.test', 'password' => 'password'])->assertRedirect('/admin');
+        $this->post('/connexion', ['login' => 'admin@dealtodeal.test', 'password' => 'password'])->assertRedirect('/admin');
         $this->post('/deconnexion');
-        $this->post('/connexion', ['email' => 'fournisseur@dealtodeal.test', 'password' => 'password'])->assertRedirect('/fournisseur');
+        $this->post('/connexion', ['login' => 'fournisseur@dealtodeal.test', 'password' => 'password'])->assertRedirect('/fournisseur');
         $this->post('/deconnexion');
-        $this->post('/connexion', ['email' => 'acheteur@dealtodeal.test', 'password' => 'password'])->assertRedirect('/');
+        $this->post('/connexion', ['login' => 'acheteur@dealtodeal.test', 'password' => 'password'])->assertRedirect('/');
     }
 
     public function test_spaces_are_protected_by_role(): void

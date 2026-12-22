@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\Notify;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,7 +35,14 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'company_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
+                $phone = Phone::normalize($value);
+                if ($phone === null) {
+                    $fail('Indiquez un numéro sénégalais à 9 chiffres, par exemple 77 123 45 67.');
+                } elseif (User::where('login_phone', $phone)->exists()) {
+                    $fail('Ce numéro a déjà un compte. Connectez-vous, ou utilisez « Mot de passe oublié ».');
+                }
+            }],
             'city' => ['required', 'string', 'max:100'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [], [
@@ -44,6 +52,9 @@ class RegisterController extends Controller
             'city' => 'ville',
             'password' => 'mot de passe',
         ]);
+
+        // Numéro enregistré sous une forme lisible : 77 123 45 67.
+        $data['phone'] = Phone::format(Phone::normalize($data['phone']));
 
         $user = DB::transaction(function () use ($data) {
             $user = User::create($data);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Support\Notify;
+use App\Support\Phone;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,6 +44,16 @@ class User extends Authenticatable
             'email_alerts' => 'boolean',
             'is_super_admin' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Numéro de connexion : 9 chiffres, tenu à jour avec le téléphone saisi.
+        static::saving(function (User $user) {
+            if ($user->isDirty('phone')) {
+                $user->login_phone = Phone::normalize($user->phone);
+            }
+        });
     }
 
     /** Valeur par défaut aussi connue avant de relire la base. */

@@ -165,8 +165,8 @@ class EmailTest extends TestCase
     public function test_password_reset_works_once_and_does_not_reveal_accounts(): void
     {
         $user = $this->user('acheteur');
-        $known = $this->post('/mot-de-passe/oublie', ['email' => $user->email])->assertSessionHasNoErrors()->getSession()->get('success');
-        $unknown = $this->post('/mot-de-passe/oublie', ['email' => 'inconnu@example.test'])->assertSessionHasNoErrors()->getSession()->get('success');
+        $known = $this->post('/mot-de-passe/oublie', ['login' => $user->email])->assertSessionHasNoErrors()->getSession()->get('success');
+        $unknown = $this->post('/mot-de-passe/oublie', ['login' => 'inconnu@example.test'])->assertSessionHasNoErrors()->getSession()->get('success');
         $this->assertSame($known, $unknown);
 
         $this->assertMatchesRegularExpression('#/mot-de-passe/nouveau/[0-9a-f]{64}#', $html = $this->mailTo($user, 'mot de passe'));
@@ -182,7 +182,7 @@ class EmailTest extends TestCase
     public function test_reset_link_ignores_the_host_sent_by_the_browser(): void
     {
         $user = $this->user('acheteur');
-        $this->post('http://site-pirate.test/mot-de-passe/oublie', ['email' => $user->email]);
+        $this->post('http://site-pirate.test/mot-de-passe/oublie', ['login' => $user->email]);
         $this->assertStringNotContainsString('site-pirate', $this->mailTo($user, 'mot de passe'));
     }
 

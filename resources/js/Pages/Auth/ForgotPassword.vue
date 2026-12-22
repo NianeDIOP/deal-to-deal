@@ -2,7 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
 
-const form = useForm({ email: '' });
+const form = useForm({ login: '' });
 </script>
 
 <template>
@@ -12,13 +12,13 @@ const form = useForm({ email: '' });
             <Logo />
             <div>
                 <h1 class="text-2xl font-extrabold">Mot de passe oublié</h1>
-                <p class="text-sm text-muted">Indiquez votre adresse e-mail : nous vous envoyons un lien pour en choisir un nouveau.</p>
+                <p class="text-sm text-muted">Indiquez votre numéro de téléphone ou votre e-mail : nous envoyons un lien à l'adresse e-mail de votre compte pour en choisir un nouveau.</p>
             </div>
             <p v-if="$page.props.flash?.success" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ $page.props.flash.success }}</p>
             <div>
-                <label class="label" for="email">Adresse e-mail</label>
-                <input id="email" v-model="form.email" type="email" class="field" autocomplete="username" required autofocus />
-                <p v-if="form.errors.email" class="error">{{ form.errors.email }}</p>
+                <label class="label" for="login">Numéro de téléphone ou e-mail</label>
+                <input id="login" v-model="form.login" type="text" class="field" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="77 123 45 67" required autofocus />
+                <p v-if="form.errors.login" class="error">{{ form.errors.login }}</p>
             </div>
             <button class="btn-primary w-full" :disabled="form.processing">Recevoir le lien</button>
             <Link href="/connexion" class="block text-center text-xs font-semibold">Retour à la connexion</Link>
