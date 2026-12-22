@@ -49,6 +49,12 @@ couleurs des maquettes (marine et or, police Montserrat).
 - **Administration** : vue d'ensemble, validation des fournisseurs, modération
   du catalogue (publier, refuser, mettre à la une), commandes, catégories,
   utilisateurs (désactiver un compte).
+- **Supervision des commandes** : l'équipe ouvre chaque commande (acheteur et
+  fournisseur visibles), change son statut ou l'annule avec un motif (les deux
+  parties sont prévenues ; une commande payée annulée est notée « à
+  rembourser »). Bloqué pendant une réclamation ouverte. Notes internes et
+  historique des interventions, jamais montrés aux clients ni aux fournisseurs.
+  Filtre « À encaisser » pour l'argent des livraisons pas encore remis.
 - **Paiement** : l'acheteur choisit Wave, Orange Money, Free Money, carte
   (en ligne via PayDunya ou PayTech, voir « Paiement en ligne ») ou le
   paiement à la livraison.
@@ -226,8 +232,12 @@ aucun argent ne part tout seul.
 - **Quand l'argent est prêt** : réception confirmée, délai de réclamation (48 h) passé, aucune
   réclamation ouverte, et paiement en ligne reçu. Avant, le fournisseur voit la vente « en attente »
   avec la raison.
-- **Paiement à la livraison** : le fournisseur a déjà encaissé ; il doit la commission, retirée de son
-  prochain reversement. S'il ne vend qu'à la livraison, l'équipe enregistre le paiement reçu de lui.
+- **Paiement à la livraison** : l'argent encaissé revient à DEAL TO DEAL. Dès que la commande est en
+  route, l'équipe enregistre sa réception sur la fiche de la commande (montant égal au total, une seule
+  fois, référence du reçu facultative) ; la commande passe « payée », le fournisseur est prévenu, et la
+  vente est reversée comme un paiement en ligne. Tant que l'argent n'est pas remis, la vente reste en
+  attente. Pour une vente ancienne dont le fournisseur a gardé l'argent, il doit la commission, retirée
+  de son prochain reversement.
 - **Côté fournisseur** (menu « Mes reversements ») : compte Wave, Orange Money ou Free Money, protégé
   par le mot de passe ; chaque changement lui est signalé par e-mail.
 - **Côté administration** (menu « Reversements ») : une carte par fournisseur avec le détail des
