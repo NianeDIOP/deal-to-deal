@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
@@ -9,7 +9,7 @@ import { fcfa, formatDate } from '@/utils';
 
 const props = defineProps({
     account: Object, methods: Array, ready: Object, waiting: Object,
-    received_total: Number, history: Object, commission_percent: Number, dispute_window_hours: Number,
+    received_total: Number, history: Object, commission_rates: Array, dispute_window_hours: Number,
 });
 
 const editing = ref(!props.account);
@@ -25,6 +25,7 @@ const save = () => form.put('/fournisseur/reversements/compte', {
     onFinish: () => form.reset('current_password'),
 });
 const openPayout = ref(null);
+const sameRate = computed(() => props.commission_rates.length > 0 && props.commission_rates.every((r) => !r.children.length && r.percent === props.commission_rates[0].percent));
 const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)} à régler` : fcfa(o.net));
 </script>
 
@@ -52,7 +53,12 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
             <summary class="cursor-pointer font-bold">Comment vous êtes payé</summary>
             <ul class="mt-1 list-disc space-y-1 pl-5">
                 <li>Le client paie en ligne : DEAL TO DEAL garde l'argent jusqu'à ce qu'il ait reçu sa commande, puis {{ dispute_window_hours }} h sans réclamation.</li>
-                <li>Chaque semaine, l'équipe vous envoie le total de ces ventes, moins la commission ({{ commission_percent }} % sur la marchandise, la livraison vous revient en entier).</li>
+                <li>Chaque semaine, l'équipe vous envoie le total de ces ventes, moins la commission sur la marchandise (la livraison vous revient en entier).
+                    <template v-if="sameRate"> Commission : {{ commission_rates[0].percent }}.</template>
+                    <template v-else> La commission dépend de la catégorie du produit, au taux en vigueur le jour de la commande :
+                        <span v-for="(r, i) in commission_rates" :key="r.name"><span class="font-semibold">{{ r.name }} {{ r.percent }}</span><template v-if="r.children.length"> (sauf {{ r.children.map((c) => `${c.name} ${c.percent}`).join(', ') }})</template>{{ i < commission_rates.length - 1 ? ' · ' : '.' }}</span>
+                    </template>
+                </li>
                 <li>Paiement à la livraison : l'argent encaissé revient à DEAL TO DEAL. Dès que l'équipe l'a reçu, la vente vous est reversée comme un paiement en ligne.</li>
                 <li>En cas de réclamation, l'argent de la commande reste bloqué jusqu'à la décision.</li>
             </ul>

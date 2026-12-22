@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Setting;
 use App\Models\SettingChange;
 use App\Payments\Payments;
+use App\Support\Commissions;
 use App\Support\Notify;
 use App\Support\PaymentSettings;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +39,15 @@ class PaymentSettingController extends Controller
                 'commission_percent' => round(PaymentSettings::commissionRate() * 100, 2),
                 'delivery_fee' => PaymentSettings::deliveryFee(),
                 'free_delivery_threshold' => PaymentSettings::freeDeliveryThreshold(),
+                // Taux propre à chaque catégorie, en %. Vide : elle prend celui de sa catégorie parente, puis le taux général.
+                'category_commissions' => Category::pluck('commission_rate', 'id')
+                    ->map(fn ($rate) => $rate === null ? null : round($rate * 100, 2)),
             ],
+            'categories' => Category::roots()->with('children:id,parent_id,name,position')->get(['id', 'name', 'position'])
+                ->map(fn (Category $c) => [
+                    'id' => $c->id, 'name' => $c->name,
+                    'children' => $c->children->map(fn (Category $child) => ['id' => $child->id, 'name' => $child->name])->values(),
+                ]),
             'providers' => collect(PaymentSettings::PROVIDERS)->map(fn ($label, $value) => [
                 'value' => $value,
                 'label' => $label,
@@ -73,6 +83,8 @@ class PaymentSettingController extends Controller
             'commission_percent' => ['required', 'numeric', 'min:0', 'max:50'],
             'delivery_fee' => ['required', 'integer', 'min:0', 'max:1000000'],
             'free_delivery_threshold' => ['required', 'integer', 'min:0', 'max:1000000000'],
+            'category_commissions' => ['nullable', 'array'],
+            'category_commissions.*' => ['nullable', 'numeric', 'min:0', 'max:50'],
             ...$keyRules,
         ], [
             'methods.required' => 'Gardez au moins un moyen de paiement.',
@@ -80,7 +92,7 @@ class PaymentSettingController extends Controller
         ], [
             'current_password' => 'mot de passe', 'provider' => 'agrégateur', 'mode' => 'mode', 'methods' => 'moyens de paiement',
             'cod_max' => 'plafond du paiement à la livraison', 'commission_percent' => 'commission', 'delivery_fee' => 'frais de livraison',
-            'free_delivery_threshold' => 'seuil de livraison offerte',
+            'free_delivery_threshold' => 'seuil de livraison offerte', 'category_commissions.*' => 'commission de la catégorie',
         ]);
 
         // Clés saisies. Un champ laissé vide garde la clé déjà enregistrée.
@@ -117,13 +129,17 @@ class PaymentSettingController extends Controller
             'fees.delivery_fee' => (int) $data['delivery_fee'],
             'fees.free_delivery_threshold' => (int) $data['free_delivery_threshold'],
         ];
-        $changes = $this->describe($values, array_column($newKeys, 1));
+        $categoryRates = $this->categoryRates($data['category_commissions'] ?? null);
+        $changes = [...$this->describe($values, array_column($newKeys, 1)), ...$this->describeCategoryRates($categoryRates)];
         if (! $changes) {
             return back()->with('success', 'Aucun changement.');
         }
 
-        DB::transaction(function () use ($request, $values, $newKeys, $changes) {
+        DB::transaction(function () use ($request, $values, $newKeys, $changes, $categoryRates) {
             Setting::put([...$values, ...array_map(fn (array $k) => Crypt::encryptString($k[0]), $newKeys)]);
+            foreach ($categoryRates as $id => $rate) {
+                Category::whereKey($id)->update(['commission_rate' => $rate]);
+            }
             foreach ($changes as $summary) {
                 SettingChange::create(['user_id' => $request->user()->id, 'summary' => $summary, 'ip' => $request->ip()]);
             }
@@ -131,6 +147,52 @@ class PaymentSettingController extends Controller
         Notify::paymentSettingsChanged($request->user(), $changes);
 
         return back()->with('success', 'Paramètres enregistrés.');
+    }
+
+    /**
+     * Taux par catégorie envoyés par la page, en fraction (0.075), seulement ceux qui changent.
+     * Absents de la requête : rien ne change. Vide : la catégorie reprend le taux hérité.
+     *
+     * @return array<int, float|null>
+     */
+    private function categoryRates(?array $percents): array
+    {
+        if ($percents === null) {
+            return [];
+        }
+        $current = Category::pluck('commission_rate', 'id');
+        $changed = [];
+        foreach ($percents as $id => $percent) {
+            if (! $current->has($id)) {
+                throw ValidationException::withMessages(['category_commissions' => 'Une des catégories n\'existe plus. Rechargez la page.']);
+            }
+            $rate = ($percent === null || $percent === '') ? null : round($percent / 100, 4);
+            $old = $current[$id] === null ? null : round((float) $current[$id], 4);
+            if ($rate !== $old) {
+                $changed[(int) $id] = $rate;
+            }
+        }
+
+        return $changed;
+    }
+
+    /** « Commission Chaussures : taux général → 7 % ». */
+    private function describeCategoryRates(array $changed): array
+    {
+        if (! $changed) {
+            return [];
+        }
+        $categories = Category::with('parent:id,name')->findMany(array_keys($changed))->keyBy('id');
+        // Sans taux propre, la catégorie suit sa parente ou le taux général, même s'ils changent plus tard.
+        $inherited = fn (Category $c) => $c->parent ? "taux de {$c->parent->name}" : 'taux général';
+
+        return collect($changed)->map(function (?float $rate, int $id) use ($categories, $inherited) {
+            $category = $categories[$id];
+            $old = $category->commission_rate !== null ? Commissions::percent($category->commission_rate) : $inherited($category);
+            $new = $rate !== null ? Commissions::percent($rate) : $inherited($category);
+
+            return "Commission {$category->name} : {$old} → {$new}";
+        })->values()->all();
     }
 
     /** Phrases lisibles pour l'historique : avant → après. */

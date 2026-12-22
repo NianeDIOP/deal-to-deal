@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payout;
+use App\Support\Commissions;
 use App\Support\Payouts;
 
 /** Données des reversements envoyées aux écrans. Aucune coordonnée d'acheteur. */
@@ -26,7 +27,7 @@ class PayoutPresenter
             'payment_method_label' => $order->payment_method->label(),
             'cash_on_delivery' => $line['collected'] > 0,
             'received_at' => $order->received_at?->toIso8601String(),
-            'commission_percent' => round(($order->commission_rate ?? 0) * 100, 2),
+            'commission_percent' => round(Commissions::effectiveRate($order) * 100, 2),
             ...$line,
             'reason' => $withReason ? Payouts::waitingReason($order) : null,
         ];

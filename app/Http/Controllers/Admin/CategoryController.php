@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\Commissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,6 +21,8 @@ class CategoryController extends Controller
                 ->withCount('products')
                 ->with(['children' => fn ($q) => $q->withCount('products')])
                 ->get(),
+            // Commission appliquée à chaque catégorie (propre ou héritée), modifiable dans les paramètres de paiement.
+            'commissions' => collect(Commissions::rates())->map(fn (float $rate) => Commissions::percent($rate)),
         ]);
     }
 

@@ -7,7 +7,7 @@ use App\Http\Controllers\PayoutPresenter;
 use App\Models\Order;
 use App\Models\Payout;
 use App\Support\Notify;
-use App\Support\PaymentSettings;
+use App\Support\Commissions;
 use App\Support\Payouts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,8 +22,8 @@ class PayoutController extends Controller
     public function index(Request $request): Response
     {
         $shop = $request->user()->shop;
-        $ready = $shop->orders()->readyForPayout()->with('dispute')->orderBy('received_at')->get();
-        $waiting = $shop->orders()->awaitingPayout()->with('dispute')->latest()->take(100)->get();
+        $ready = $shop->orders()->readyForPayout()->with(['dispute', 'items:id,order_id,line_total,commission_rate'])->orderBy('received_at')->get();
+        $waiting = $shop->orders()->awaitingPayout()->with(['dispute', 'items:id,order_id,line_total,commission_rate'])->latest()->take(100)->get();
 
         return Inertia::render('Supplier/Payouts', [
             'account' => Payouts::account($shop),
@@ -37,10 +37,10 @@ class PayoutController extends Controller
                 'orders' => $waiting->map(fn (Order $o) => PayoutPresenter::line($o, withReason: true))->values(),
             ],
             'received_total' => (int) $shop->payouts()->where('amount', '>', 0)->sum('amount'),
-            'history' => $shop->payouts()->with(['orders' => fn ($q) => $q->with('dispute')->orderBy('received_at')])
+            'history' => $shop->payouts()->with(['orders' => fn ($q) => $q->with(['dispute', 'items:id,order_id,line_total,commission_rate'])->orderBy('received_at')])
                 ->latest('paid_at')->latest('id')->paginate(10)
                 ->through(fn (Payout $p) => PayoutPresenter::payout($p, withOrders: true)),
-            'commission_percent' => round(PaymentSettings::commissionRate() * 100, 2),
+            'commission_rates' => Commissions::summary(),
             'dispute_window_hours' => (int) config('marketplace.dispute_window_hours'),
         ]);
     }

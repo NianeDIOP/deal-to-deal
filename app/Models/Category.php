@@ -12,11 +12,11 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['parent_id', 'name', 'slug', 'icon', 'position', 'is_active'];
+    protected $fillable = ['parent_id', 'name', 'slug', 'icon', 'position', 'is_active', 'commission_rate'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'commission_rate' => 'float'];
     }
 
     public function parent(): BelongsTo

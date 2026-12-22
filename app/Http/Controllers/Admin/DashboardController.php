@@ -29,13 +29,19 @@ class DashboardController extends Controller
             ->join('orders', 'orders.id', '=', 'disputes.order_id')
             ->sum(DB::raw('CASE WHEN disputes.refund_amount > orders.subtotal THEN orders.subtotal ELSE disputes.refund_amount END'));
         $deliveredVolume = (int) Order::where('status', OrderStatus::Delivered)->sum('subtotal') - $refunds;
+        // Chaque commande garde son taux (selon la catégorie de ses articles), figé quand elle a été passée.
+        $refund = 'CASE WHEN COALESCE(disputes.refund_amount, 0) > orders.subtotal THEN orders.subtotal ELSE COALESCE(disputes.refund_amount, 0) END';
+        $commission = (int) round((float) Order::where('orders.status', OrderStatus::Delivered)
+            ->leftJoin('disputes', 'disputes.order_id', '=', 'orders.id')
+            ->sum(DB::raw("(orders.subtotal - {$refund}) * COALESCE(orders.commission_rate, ".PaymentSettings::commissionRate().')')));
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'volume' => $volume,
                 'delivered_volume' => $deliveredVolume,
-                'commission' => (int) round($deliveredVolume * PaymentSettings::commissionRate()),
-                'commission_rate' => PaymentSettings::commissionRate(),
+                'commission' => $commission,
+                // Taux moyen réellement appliqué aux ventes livrées.
+                'commission_rate' => $deliveredVolume > 0 ? round($commission / $deliveredVolume, 4) : PaymentSettings::commissionRate(),
                 'disputes_open' => Dispute::open()->count(),
                 'disputes_late' => Dispute::open()->where('deadline_at', '<', now())->count(),
                 'orders' => Order::count(),

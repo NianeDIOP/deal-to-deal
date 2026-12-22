@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\Offer;
 use App\Support\Cart;
 use App\Support\ContactFilter;
+use App\Support\Commissions;
 use App\Support\PaymentSettings;
 use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
@@ -81,6 +82,7 @@ class CheckoutController extends Controller
 
         $orders = DB::transaction(function () use ($user, $data, $checkoutReference) {
             $orders = collect();
+            $commissionRates = Commissions::rates();
             $items = $user->cartItems()->with('offer.priceTiers', 'offer.shop', 'offer.product')->lockForUpdate()->get();
 
             if ($items->isEmpty()) {
@@ -115,6 +117,7 @@ class CheckoutController extends Controller
                         'unit_price' => $unitPrice,
                         'quantity' => $item->quantity,
                         'line_total' => $unitPrice * $item->quantity,
+                        'commission_rate' => Commissions::rateForCategory($product->category_id, $commissionRates),
                     ];
 
                     $offer->decrement('stock', $item->quantity);
@@ -140,6 +143,7 @@ class CheckoutController extends Controller
                     'total' => $subtotal + $deliveryFee,
                 ]);
                 $order->items()->createMany($lines);
+                Commissions::freeze($order);
                 $orders->push($order);
             }
 

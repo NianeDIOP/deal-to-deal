@@ -228,7 +228,14 @@ aucun argent ne part tout seul.
 
 - **Part du fournisseur** = total payé par l'acheteur (livraison comprise, il livre lui-même en phase 1)
   − remboursement décidé après une réclamation − commission sur la marchandise.
-- **Taux figé** : chaque commande garde le taux de commission en vigueur quand elle a été passée.
+- **Commission selon la catégorie** : dans « Paramètres de paiement », le super administrateur peut donner
+  un taux à une catégorie ou à une sous-catégorie. Vide, une sous-catégorie suit sa catégorie, et une
+  catégorie suit le taux général. Chaque changement est noté dans l'historique et envoyé par e-mail aux
+  super administrateurs. La page Catégories montre le taux de chacune, le fournisseur les voit dans
+  « Mes reversements ».
+- **Taux figé** : chaque article commandé garde le taux de sa catégorie en vigueur quand la commande a été
+  passée. Une commande de plusieurs catégories a donc plusieurs taux ; un remboursement baisse la
+  commission en proportion.
 - **Quand l'argent est prêt** : réception confirmée, délai de réclamation (48 h) passé, aucune
   réclamation ouverte, et paiement en ligne reçu. Avant, le fournisseur voit la vente « en attente »
   avec la raison.
@@ -296,12 +303,11 @@ MySQL.
 ## Prochaines étapes prévues
 
 - Reversement automatique par l'API de l'agrégateur, si le contrat le permet.
-- Commission différente selon la catégorie (prévue dans l'offre technique).
 - Messages vocaux et photos dans la messagerie.
 - Notifications SMS et WhatsApp, version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.
 
-Le taux de commission (5 %) et les frais de livraison sont des exemples à
+Le taux général de commission (5 %) et les frais de livraison sont des exemples à
 confirmer avec le client ; ils se règlent dans `config/marketplace.php` ou le
 fichier `.env`.
 

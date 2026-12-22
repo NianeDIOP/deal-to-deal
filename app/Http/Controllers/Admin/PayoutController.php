@@ -24,7 +24,7 @@ class PayoutController extends Controller
 {
     public function index(): Response
     {
-        $ready = Order::readyForPayout()->with(['dispute', 'shop'])->orderBy('received_at')->get()->groupBy('shop_id');
+        $ready = Order::readyForPayout()->with(['dispute', 'shop', 'items:id,order_id,line_total,commission_rate'])->orderBy('received_at')->get()->groupBy('shop_id');
 
         $balances = $ready->map(function ($orders) {
             $shop = $orders->first()->shop;
@@ -75,7 +75,7 @@ class PayoutController extends Controller
         $payout = DB::transaction(function () use ($request, $data) {
             $shop = Shop::lockForUpdate()->findOrFail($data['shop_id']);
             $orders = Order::readyForPayout()->where('shop_id', $shop->id)->whereIn('id', $data['order_ids'])
-                ->with('dispute')->lockForUpdate()->get();
+                ->with(['dispute', 'items:id,order_id,line_total,commission_rate'])->lockForUpdate()->get();
             $totals = Payouts::totals($orders);
 
             if ($orders->count() !== count($data['order_ids']) || $totals['net'] !== $data['amount']) {

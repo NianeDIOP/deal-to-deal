@@ -14,7 +14,8 @@ use Illuminate\Support\Collection;
  *
  * Part du fournisseur = total payé par l'acheteur (livraison comprise : en phase 1 il livre lui-même)
  *                     − remboursement décidé après une réclamation
- *                     − commission DEAL TO DEAL sur la marchandise, remboursement déduit.
+ *                     − commission DEAL TO DEAL sur la marchandise, remboursement déduit
+ *                       (taux selon la catégorie de chaque article, voir Commissions).
  *
  * DEAL TO DEAL est au centre des transactions : l'argent de l'acheteur arrive chez lui, puis il verse cette part.
  * Paiement en ligne : l'argent est sur le compte marchand.
@@ -45,8 +46,8 @@ class Payouts
         $refund = $dispute?->status === DisputeStatus::Resolved ? min((int) $dispute->refund_amount, $order->total) : 0;
         // Le remboursement porte d'abord sur la marchandise : la commission n'est due que sur ce qui reste vendu.
         $base = max(0, $order->subtotal - $refund);
-        $rate = $order->commission_rate ?? PaymentSettings::commissionRate();
-        $commission = (int) round($base * $rate);
+        // Taux selon la catégorie de chaque article, figé à la commande.
+        $commission = (int) round($base * Commissions::effectiveRate($order));
         // Argent de la livraison resté chez le fournisseur (jamais remis à DEAL TO DEAL).
         $collected = $order->payment_method === PaymentMethod::CashOnDelivery && $order->cash_collected_at === null ? $order->total : 0;
 

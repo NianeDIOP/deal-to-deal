@@ -5,14 +5,24 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate } from '@/utils';
 
-const props = defineProps({ settings: Object, providers: Array, methods: Array, httpsWarning: Boolean, history: Array, notifyUrls: Object, simulator: Boolean });
+const props = defineProps({ settings: Object, categories: Array, providers: Array, methods: Array, httpsWarning: Boolean, history: Array, notifyUrls: Object, simulator: Boolean });
 
 const emptyKeys = Object.fromEntries(props.providers.map((p) => [p.value, Object.fromEntries(p.keys.map((k) => [k.name, '']))]));
 const form = useForm({ ...props.settings, keys: emptyKeys, current_password: '' });
 const provider = computed(() => props.providers.find((p) => p.value === form.provider));
 const codEnabled = computed(() => form.methods.includes('livraison'));
 
-const save = () => form.put('/admin/parametres/paiement', {
+// Taux par catégorie : un champ vide suit la catégorie parente, puis le taux général.
+const filled = (v) => v !== null && v !== '' && v !== undefined;
+const pct = (v) => `${String(Math.round(Number(v) * 100) / 100).replace('.', ',')} %`;
+const rootRate = (c) => (filled(form.category_commissions[c.id]) ? form.category_commissions[c.id] : form.commission_percent);
+const inheritedLabel = (c, parent = null) => (parent ? `${pct(rootRate(parent))} comme ${parent.name}` : `${pct(form.commission_percent)}, taux général`);
+const customCount = computed(() => Object.values(form.category_commissions).filter(filled).length);
+
+const save = () => form.transform((data) => ({
+    ...data,
+    category_commissions: Object.fromEntries(Object.entries(data.category_commissions).map(([id, v]) => [id, filled(v) ? v : null])),
+})).put('/admin/parametres/paiement', {
     preserveScroll: true,
     onSuccess: () => form.reset('current_password', 'keys'),
     onFinish: () => form.reset('current_password'),
@@ -93,9 +103,9 @@ const save = () => form.put('/admin/parametres/paiement', {
                     <h2 class="text-base font-extrabold">Frais et commission</h2>
                     <div class="grid gap-4 sm:grid-cols-3">
                         <div>
-                            <label class="label" for="commission">Commission DEAL TO DEAL (%)</label>
+                            <label class="label" for="commission">Commission générale (%)</label>
                             <input id="commission" v-model.number="form.commission_percent" type="number" min="0" max="50" step="0.1" class="field" />
-                            <p class="mt-1 text-xs text-muted">Sur les ventes livrées.</p>
+                            <p class="mt-1 text-xs text-muted">Sur la marchandise livrée, sauf catégorie avec son propre taux.</p>
                             <p v-if="form.errors.commission_percent" class="error">{{ form.errors.commission_percent }}</p>
                         </div>
                         <div>
@@ -111,6 +121,36 @@ const save = () => form.put('/admin/parametres/paiement', {
                             <p v-if="form.errors.free_delivery_threshold" class="error">{{ form.errors.free_delivery_threshold }}</p>
                         </div>
                     </div>
+                    <details class="rounded-lg border border-line" :open="customCount > 0">
+                        <summary class="cursor-pointer px-4 py-3 text-sm font-semibold">
+                            Commission selon la catégorie
+                            <span class="font-normal text-muted">· {{ customCount ? `${customCount} taux particulier${customCount > 1 ? 's' : ''}` : 'toutes au taux général' }}</span>
+                        </summary>
+                        <div class="space-y-4 border-t border-line p-4">
+                            <p class="text-xs text-muted">Laissez vide pour garder le taux hérité : une sous-catégorie suit sa catégorie, une catégorie suit le taux général. Le taux de chaque article est figé quand la commande est passée.</p>
+                            <div v-for="c in categories" :key="c.id" class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <label class="min-w-36 flex-1 text-sm font-extrabold" :for="`cat-rate-${c.id}`">{{ c.name }}</label>
+                                    <div class="flex items-center gap-2">
+                                        <input :id="`cat-rate-${c.id}`" v-model="form.category_commissions[c.id]" type="number" min="0" max="50" step="0.1" class="field w-28" :placeholder="pct(form.commission_percent)" />
+                                        <span class="text-sm text-muted">%</span>
+                                    </div>
+                                    <p class="w-full text-xs text-muted sm:w-48">{{ filled(form.category_commissions[c.id]) ? 'Taux particulier' : inheritedLabel(c) }}</p>
+                                </div>
+                                <p v-if="form.errors[`category_commissions.${c.id}`]" class="error">{{ form.errors[`category_commissions.${c.id}`] }}</p>
+                                <div v-for="child in c.children" :key="child.id" class="flex flex-wrap items-center gap-3 pl-5">
+                                    <label class="min-w-36 flex-1 text-sm" :for="`cat-rate-${child.id}`">{{ child.name }}</label>
+                                    <div class="flex items-center gap-2">
+                                        <input :id="`cat-rate-${child.id}`" v-model="form.category_commissions[child.id]" type="number" min="0" max="50" step="0.1" class="field w-28" :placeholder="pct(rootRate(c))" />
+                                        <span class="text-sm text-muted">%</span>
+                                    </div>
+                                    <p class="w-full text-xs text-muted sm:w-48">{{ filled(form.category_commissions[child.id]) ? 'Taux particulier' : inheritedLabel(child, c) }}</p>
+                                    <p v-if="form.errors[`category_commissions.${child.id}`]" class="error w-full">{{ form.errors[`category_commissions.${child.id}`] }}</p>
+                                </div>
+                            </div>
+                            <p v-if="form.errors.category_commissions" class="error">{{ form.errors.category_commissions }}</p>
+                        </div>
+                    </details>
                     <p class="text-xs text-muted">Les nouveaux montants s'appliquent aux prochaines commandes, pas à celles déjà passées.</p>
                 </section>
 

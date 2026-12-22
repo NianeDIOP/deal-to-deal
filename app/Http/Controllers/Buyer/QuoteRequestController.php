@@ -19,6 +19,7 @@ use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Support\Cart;
 use App\Support\ContactFilter;
+use App\Support\Commissions;
 use App\Support\PaymentSettings;
 use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
@@ -201,7 +202,10 @@ class QuoteRequestController extends Controller
                 'unit_price' => $quote->unit_price,
                 'quantity' => $quote->quantity,
                 'line_total' => $subtotal,
+                // Commission de la catégorie du produit demandé, sinon de la catégorie de la demande.
+                'commission_rate' => Commissions::rateForProduct($quoteRequest->product_id) ?? Commissions::rateForCategory($quoteRequest->category_id),
             ]);
+            Commissions::freeze($order);
 
             $quote->update(['status' => QuoteStatus::Accepted, 'order_id' => $order->id]);
             $quoteRequest->quotes()->whereKeyNot($quote->id)->update(['status' => QuoteStatus::Declined]);

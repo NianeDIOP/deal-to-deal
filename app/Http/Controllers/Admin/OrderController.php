@@ -11,6 +11,7 @@ use App\Http\Controllers\PayoutPresenter;
 use App\Models\Order;
 use App\Models\OrderNote;
 use App\Payments\Payments;
+use App\Support\Commissions;
 use App\Support\Notify;
 use App\Support\Payouts;
 use Illuminate\Http\RedirectResponse;
@@ -76,7 +77,7 @@ class OrderController extends Controller
             ],
             'money' => [
                 'line' => Payouts::line($order),
-                'commission_percent' => round(($order->commission_rate ?? 0) * 100, 2),
+                'commission_percent' => round(Commissions::effectiveRate($order) * 100, 2),
                 'online_reference' => $order->payment?->reference,
                 'cash' => $order->payment_method === PaymentMethod::CashOnDelivery ? [
                     'collected_at' => $order->cash_collected_at?->toIso8601String(),
