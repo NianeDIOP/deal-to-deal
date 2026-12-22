@@ -22,6 +22,7 @@ class Order extends Model
         'confirmed_at', 'shipped_at', 'delivered_at', 'cancelled_at',
         'received_at', 'received_automatically', 'payment_id',
         'commission_rate', 'payout_id', 'commission_amount', 'payout_amount',
+        'cash_collected_at', 'cash_collected_by', 'cash_reference',
     ];
 
     protected static function booted(): void
@@ -47,6 +48,7 @@ class Order extends Model
             'received_at' => 'datetime',
             'received_automatically' => 'boolean',
             'cancelled_at' => 'datetime',
+            'cash_collected_at' => 'datetime',
             'commission_rate' => 'float',
             'commission_amount' => 'integer',
             'payout_amount' => 'integer',
@@ -114,6 +116,33 @@ class Order extends Model
         }
     }
 
+    /** Notes internes et interventions de l'équipe, les plus récentes d'abord. */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(OrderNote::class)->latest()->latest('id');
+    }
+
+    public function cashCollector(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cash_collected_by');
+    }
+
+    /** Paiement à la livraison dont l'argent n'a pas encore été remis à DEAL TO DEAL. */
+    public function awaitsCashCollection(): bool
+    {
+        return $this->payment_method === PaymentMethod::CashOnDelivery
+            && $this->cash_collected_at === null
+            && $this->payment_status === PaymentStatus::Pending
+            && $this->status !== OrderStatus::Cancelled;
+    }
+
+    /** L'argent payé à la livraison peut être enregistré dès que la commande est en route. */
+    public function canRecordCash(): bool
+    {
+        return $this->awaitsCashCollection()
+            && in_array($this->status, [OrderStatus::Shipped, OrderStatus::Delivered], true);
+    }
+
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
@@ -126,7 +155,8 @@ class Order extends Model
 
     /**
      * Ventes que l'équipe peut solder avec le fournisseur : réception confirmée, délai de
-     * réclamation passé, aucun litige ouvert, et l'argent encaissé (en ligne ou par le fournisseur).
+     * réclamation passé, aucun litige ouvert, et l'argent reçu par DEAL TO DEAL : paiement en ligne,
+     * ou argent de la livraison remis à l'équipe (la commande passe alors « payée »).
      */
     public function scopeReadyForPayout(Builder $query): Builder
     {
@@ -134,8 +164,7 @@ class Order extends Model
             ->where('status', OrderStatus::Delivered)->whereNotNull('received_at')
             ->where('delivered_at', '<=', now()->subHours((int) config('marketplace.dispute_window_hours')))
             ->whereDoesntHave('dispute', fn (Builder $q) => $q->open())
-            ->where(fn (Builder $q) => $q->where('payment_method', PaymentMethod::CashOnDelivery)
-                ->orWhereIn('payment_status', [PaymentStatus::Paid, PaymentStatus::Refunded]));
+            ->whereIn('payment_status', [PaymentStatus::Paid, PaymentStatus::Refunded]);
     }
 
     /** Ventes encore en cours dont l'argent reviendra au fournisseur plus tard. */

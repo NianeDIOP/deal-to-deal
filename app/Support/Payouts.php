@@ -16,9 +16,12 @@ use Illuminate\Support\Collection;
  *                     − remboursement décidé après une réclamation
  *                     − commission DEAL TO DEAL sur la marchandise, remboursement déduit.
  *
- * Paiement en ligne : DEAL TO DEAL a l'argent et verse cette part.
- * Paiement à la livraison : le fournisseur a déjà encaissé le total ; il doit donc la commission
- * (et le remboursement avancé par l'équipe), retirés de son prochain reversement.
+ * DEAL TO DEAL est au centre des transactions : l'argent de l'acheteur arrive chez lui, puis il verse cette part.
+ * Paiement en ligne : l'argent est sur le compte marchand.
+ * Paiement à la livraison : l'argent est encaissé pour DEAL TO DEAL et l'équipe enregistre sa réception ;
+ * la vente est ensuite reversée comme un paiement en ligne.
+ * Cas ancien ou remboursement d'une vente jamais remise : si le fournisseur a gardé l'argent de la livraison,
+ * il doit la commission (et le remboursement avancé par l'équipe), retirés de son prochain reversement.
  */
 class Payouts
 {
@@ -44,7 +47,8 @@ class Payouts
         $base = max(0, $order->subtotal - $refund);
         $rate = $order->commission_rate ?? PaymentSettings::commissionRate();
         $commission = (int) round($base * $rate);
-        $collected = $order->payment_method === PaymentMethod::CashOnDelivery ? $order->total : 0;
+        // Argent de la livraison resté chez le fournisseur (jamais remis à DEAL TO DEAL).
+        $collected = $order->payment_method === PaymentMethod::CashOnDelivery && $order->cash_collected_at === null ? $order->total : 0;
 
         return [
             'sales' => $order->total,
@@ -80,6 +84,7 @@ class Payouts
             (bool) $order->dispute?->isOpen() => 'Réclamation en cours',
             $order->status === OrderStatus::Confirmed => 'À expédier',
             $order->status === OrderStatus::Shipped => 'En route',
+            $order->awaitsCashCollection() => 'Argent de la livraison à remettre à DEAL TO DEAL',
             $order->received_at === null => 'Réception à confirmer par le client',
             $order->delivered_at?->gt(now()->subHours($window)) => 'Délai de réclamation jusqu\'au '.$order->delivered_at->addHours($window)->locale('fr')->isoFormat('D MMM à HH:mm'),
             default => 'En attente',

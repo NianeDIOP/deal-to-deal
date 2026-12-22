@@ -104,15 +104,18 @@ class Notify
     }
 
     /** Le fournisseur a fait avancer ou annulé la commande : l'acheteur est prévenu. */
-    public static function orderMoved(Order $order): void
+    /** Nouveau statut d'une commande. $byTeam : changé par l'équipe DEAL TO DEAL, avec son motif. */
+    public static function orderMoved(Order $order, ?string $byTeam = null): void
     {
-        $order->loadMissing(['items', 'shop', 'buyer']);
+        $order->loadMissing(['items', 'shop.owner', 'buyer']);
         $hours = (int) config('marketplace.dispute_window_hours');
         [$subject, $line, $action] = match ($order->status) {
             OrderStatus::Confirmed => ["Commande {$order->reference} confirmée", "{$order->shop->name} a confirmé votre commande et la prépare.", 'Suivre ma commande'],
             OrderStatus::Shipped => ["Commande {$order->reference} expédiée", "{$order->shop->name} a expédié votre commande. Elle est en route.", 'Suivre ma commande'],
             OrderStatus::Delivered => ["Commande {$order->reference} livrée", "Vérifiez les articles, puis confirmez la réception. Un problème ? Signalez-le dans les {$hours} h : passé ce délai, la réception est confirmée automatiquement.", 'Vérifier et confirmer'],
-            OrderStatus::Cancelled => ["Commande {$order->reference} annulée", "{$order->shop->name} n'a pas pu honorer votre commande. D'autres fournisseurs proposent peut-être les mêmes produits.", 'Voir la commande'],
+            OrderStatus::Cancelled => ["Commande {$order->reference} annulée", $byTeam !== null
+                ? "L'équipe DEAL TO DEAL a annulé votre commande. Motif : {$byTeam}"
+                : "{$order->shop->name} n'a pas pu honorer votre commande. D'autres fournisseurs proposent peut-être les mêmes produits.", 'Voir la commande'],
             default => [null, null, null],
         };
         if ($subject) {
@@ -120,6 +123,28 @@ class Notify
                 ['Articles' => self::items($order), 'Total' => self::money($order->total)],
                 $action, self::url("/mes-commandes/{$order->id}")));
         }
+
+        // Le fournisseur apprend que l'équipe est intervenue sur sa commande. Le client reste anonyme.
+        if ($byTeam !== null) {
+            self::send($order->shop->owner, fn () => new Notice(
+                "Commande {$order->reference} : {$order->status->label()} par l'équipe DEAL TO DEAL",
+                ["L'équipe DEAL TO DEAL a passé votre commande au statut « {$order->status->label()} ».", "Motif : {$byTeam}"],
+                ['Client' => OrderPresenter::buyerCode($order->buyer_id), 'Articles' => self::items($order), 'Total' => self::money($order->total)],
+                'Voir la commande', self::url("/fournisseur/commandes/{$order->id}"),
+            ));
+        }
+    }
+
+    /** L'argent payé à la livraison est arrivé chez DEAL TO DEAL : il sera reversé au fournisseur avec ses ventes. */
+    public static function cashCollected(Order $order): void
+    {
+        $order->loadMissing(['items', 'shop.owner']);
+        self::send($order->shop->owner, fn () => new Notice(
+            "Commande {$order->reference} : paiement à la livraison reçu",
+            ["DEAL TO DEAL a bien reçu les ".self::money($order->total)." payés à la livraison.", 'Ce montant, moins la commission, vous sera reversé avec vos autres ventes une fois le délai de réclamation passé.'],
+            ['Articles' => self::items($order), 'Total' => self::money($order->total)],
+            'Mes reversements', self::url('/fournisseur/reversements'),
+        ));
     }
 
     /** Fournisseurs qui vendent déjà dans ce rayon. Alerte facultative. */

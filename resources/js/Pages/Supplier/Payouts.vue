@@ -53,7 +53,7 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
             <ul class="mt-1 list-disc space-y-1 pl-5">
                 <li>Le client paie en ligne : DEAL TO DEAL garde l'argent jusqu'à ce qu'il ait reçu sa commande, puis {{ dispute_window_hours }} h sans réclamation.</li>
                 <li>Chaque semaine, l'équipe vous envoie le total de ces ventes, moins la commission ({{ commission_percent }} % sur la marchandise, la livraison vous revient en entier).</li>
-                <li>Paiement à la livraison : vous avez déjà l'argent. La commission est retirée de votre prochain reversement.</li>
+                <li>Paiement à la livraison : l'argent encaissé revient à DEAL TO DEAL. Dès que l'équipe l'a reçu, la vente vous est reversée comme un paiement en ligne.</li>
                 <li>En cas de réclamation, l'argent de la commande reste bloqué jusqu'à la décision.</li>
             </ul>
         </details>

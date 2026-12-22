@@ -31,4 +31,17 @@ enum OrderStatus: string
             default => [],
         };
     }
+
+    /**
+     * Statuts que l'équipe DEAL TO DEAL peut donner. Comme le fournisseur, plus l'annulation
+     * d'une commande en route (colis perdu, fournisseur injoignable). Une commande livrée se règle
+     * par une réclamation, jamais par une annulation.
+     */
+    public function nextForAdmin(): array
+    {
+        return match ($this) {
+            self::Shipped => [self::Delivered, self::Cancelled],
+            default => $this->nextForSupplier(),
+        };
+    }
 }

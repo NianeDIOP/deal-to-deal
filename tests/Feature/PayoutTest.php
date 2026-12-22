@@ -136,12 +136,18 @@ class PayoutTest extends TestCase
         $this->assertSame(97000, Payouts::line($rejected)['net']);
     }
 
-    public function test_cash_on_delivery_leaves_the_commission_to_collect(): void
+    public function test_cash_on_delivery_waits_until_the_money_reaches_deal_to_deal(): void
     {
         $order = $this->order(['payment_method' => PaymentMethod::CashOnDelivery, 'payment_status' => PaymentStatus::Pending]);
 
+        $this->assertFalse($this->isReady($order));
+        $this->assertTrue(Order::awaitingPayout()->whereKey($order->id)->exists());
+        $this->assertSame('Argent de la livraison à remettre à DEAL TO DEAL', Payouts::waitingReason($order));
+
+        $order->update(['cash_collected_at' => now(), 'payment_status' => PaymentStatus::Paid]);
+
         $this->assertTrue($this->isReady($order));
-        $this->assertSame(-5000, Payouts::line($order)['net']);
+        $this->assertSame(['sales' => 102000, 'refund' => 0, 'commission' => 5000, 'collected' => 0, 'net' => 97000], Payouts::line($order->fresh()));
     }
 
     public function test_commission_rate_is_frozen_when_the_order_is_placed(): void
@@ -159,7 +165,7 @@ class PayoutTest extends TestCase
         $shop = $this->shop();
         $this->giveAccount($shop);
         $a = $this->order();
-        $b = $this->order(['payment_method' => PaymentMethod::CashOnDelivery, 'payment_status' => PaymentStatus::Pending]);
+        $b = $this->order(['payment_method' => PaymentMethod::CashOnDelivery, 'payment_status' => PaymentStatus::Paid, 'cash_collected_at' => now()]);
         $admin = $this->user('admin');
 
         $this->actingAs($admin)->get('/admin/reversements')->assertOk()
@@ -171,18 +177,18 @@ class PayoutTest extends TestCase
             ->assertSessionHasErrors('amount');
         $this->assertSame(0, Payout::count());
 
-        $this->actingAs($admin)->post('/admin/reversements', ['shop_id' => $shop->id, 'order_ids' => [$a->id, $b->id], 'amount' => 92000, 'transaction_reference' => 'WAVE-1'])
+        $this->actingAs($admin)->post('/admin/reversements', ['shop_id' => $shop->id, 'order_ids' => [$a->id, $b->id], 'amount' => 194000, 'transaction_reference' => 'WAVE-1'])
             ->assertSessionHasNoErrors();
 
         $payout = Payout::sole();
-        $this->assertSame(92000, $payout->amount);
+        $this->assertSame(194000, $payout->amount);
         $this->assertSame(10000, $payout->commission_total);
         $this->assertSame('771234567', $payout->account_number);
         $this->assertSame($payout->id, $a->fresh()->payout_id);
         $this->assertSame(97000, $a->fresh()->payout_amount);
-        $this->assertSame(-5000, $b->fresh()->payout_amount);
+        $this->assertSame(97000, $b->fresh()->payout_amount);
         $this->assertFalse($this->isReady($a));
-        Notification::assertSentTo($shop->owner, Notice::class, fn (Notice $n) => str_contains($n->subject, "92\u{00A0}000"));
+        Notification::assertSentTo($shop->owner, Notice::class, fn (Notice $n) => str_contains($n->subject, "194\u{00A0}000"));
 
         // Jamais deux fois.
         $this->actingAs($admin)->post('/admin/reversements', ['shop_id' => $shop->id, 'order_ids' => [$a->id], 'amount' => 97000, 'transaction_reference' => 'WAVE-2'])

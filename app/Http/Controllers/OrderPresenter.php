@@ -75,13 +75,19 @@ class OrderPresenter
                 && ($order->status === OrderStatus::Shipped || ($order->status === OrderStatus::Delivered && $order->received_at === null)),
             'can_dispute' => $viewer === self::FOR_BUYER && $order->canBeDisputed(),
             'awaiting_payment' => Payments::awaitsPayment($order),
+            // Paiement à la livraison : l'argent encaissé doit être remis à DEAL TO DEAL.
+            'cash_to_remit' => $order->awaitsCashCollection(),
             'pay_within_hours' => (int) config('marketplace.unpaid_cancel_hours'),
             'dispute' => $order->dispute ? [
                 'reference' => $order->dispute->reference,
                 'status' => $order->dispute->status->value,
                 'status_label' => $order->dispute->status->label(),
                 'is_open' => $order->dispute->isOpen(),
-                'url' => ($viewer === self::FOR_SUPPLIER ? '/fournisseur' : '')."/reclamations/{$order->dispute->id}",
+                'url' => match ($viewer) {
+                    self::FOR_SUPPLIER => '/fournisseur',
+                    self::FOR_ADMIN => '/admin',
+                    default => '',
+                }."/reclamations/{$order->dispute->id}",
             ] : null,
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
