@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Shop extends Model
 {
     use HasFactory, HasReviews;
 
     protected $fillable = [
-        'user_id', 'name', 'slug', 'description', 'city', 'address',
+        'user_id', 'name', 'slug', 'description', 'logo_path', 'city', 'area', 'address',
         'phone', 'ninea', 'rccm', 'status', 'verified_at',
         'payout_method', 'payout_number', 'payout_name', 'payout_updated_at',
     ];
@@ -30,6 +31,20 @@ class Shop extends Model
             'verified_at' => 'datetime',
             'payout_updated_at' => 'datetime',
         ];
+    }
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+    }
+
+    /**
+     * Le nom et les numéros officiels (NINEA, RCCM) sont vérifiés par l'équipe à la validation :
+     * ensuite, seule l'équipe peut les changer.
+     */
+    public function identityLocked(): bool
+    {
+        return $this->verified_at !== null || $this->status === ShopStatus::Approved;
     }
 
     public function owner(): BelongsTo

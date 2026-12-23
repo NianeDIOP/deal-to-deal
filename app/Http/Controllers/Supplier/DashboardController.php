@@ -25,6 +25,13 @@ class DashboardController extends Controller
                 ...$shop->only(['id', 'name', 'slug', 'city', 'description']),
                 'status' => $shop->status->value,
                 'status_label' => $shop->status->label(),
+                // Ce qui manque à la présentation de la boutique.
+                'missing' => array_keys(array_filter([
+                    'présentation' => blank($shop->description),
+                    'logo' => blank($shop->logo_path),
+                    'quartier ou marché' => blank($shop->area),
+                    'NINEA' => ! $shop->identityLocked() && blank($shop->ninea),
+                ])),
             ],
             'stats' => [
                 'revenue' => (int) $revenue,

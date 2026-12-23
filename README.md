@@ -51,6 +51,12 @@ couleurs des maquettes (marine et or, police Montserrat).
   Suivi : en attente, confirmée, expédiée, livrée (ou annulée).
 - **Espace fournisseur** : tableau de bord, produits et stock (ajout avec photo
   et paliers de prix), commandes reçues et mise à jour de leur statut.
+- **Ma boutique** : le fournisseur présente son commerce (texte, logo, ville,
+  quartier ou marché), vu par les acheteurs sur la liste des fournisseurs et sa
+  vitrine ; les coordonnées y sont masquées. Adresse, téléphone, NINEA et RCCM
+  ne sont vus que par l'équipe. Une fois la boutique validée, le nom et les
+  numéros officiels ne changent plus que par l'équipe. Le tableau de bord
+  rappelle ce qui manque.
 - **Administration** : vue d'ensemble, validation des fournisseurs, modération
   du catalogue (publier, refuser, mettre à la une), commandes, catégories,
   utilisateurs (désactiver un compte).

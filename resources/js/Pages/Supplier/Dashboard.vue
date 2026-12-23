@@ -18,6 +18,12 @@ defineProps({ shop: Object, stats: Object, recentOrders: Array });
             <p><span class="font-bold">{{ shop.status_label }}.</span> Vous pouvez déjà ajouter vos produits : ils seront visibles par les acheteurs dès que votre boutique sera validée.</p>
         </div>
 
+        <Link v-if="shop.missing.length" href="/fournisseur/boutique" class="card mb-6 flex items-center gap-3 p-4 text-sm text-ink hover:border-navy-600 hover:text-ink">
+            <Icon name="store" class="shrink-0 text-navy-600" />
+            <p class="flex-1"><span class="font-bold">Complétez votre boutique</span> : il manque {{ shop.missing.join(', ') }}. Une boutique bien présentée inspire confiance aux acheteurs.</p>
+            <Icon name="chevron" :size="16" class="shrink-0" />
+        </Link>
+
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="card p-5"><p class="text-xs font-semibold text-muted">Ventes (hors annulations)</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(stats.revenue) }}</p></div>
             <div class="card p-5"><p class="text-xs font-semibold text-muted">Commandes à confirmer</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ stats.orders_pending }}</p><p class="text-xs text-muted">sur {{ stats.orders_total }} au total</p></div>

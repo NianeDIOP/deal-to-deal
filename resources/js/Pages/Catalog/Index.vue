@@ -69,7 +69,13 @@ function apply(extra = {}) {
                         </select>
                     </label>
                 </div>
-                <p v-if="currentShop" class="card mb-4 p-4 text-sm text-muted">{{ currentShop.description }}</p>
+                <div v-if="currentShop" class="card mb-4 flex items-start gap-4 p-4">
+                    <img v-if="currentShop.logo_url" :src="currentShop.logo_url" :alt="`Logo de ${currentShop.name}`" class="h-16 w-16 shrink-0 rounded-xl border border-line object-cover" />
+                    <div class="min-w-0 text-sm">
+                        <p v-if="currentShop.city" class="flex items-center gap-1 text-xs font-semibold text-navy-900"><Icon name="pin" :size="13" /> {{ [currentShop.area, currentShop.city].filter(Boolean).join(', ') }}</p>
+                        <p class="mt-1 whitespace-pre-line text-muted">{{ currentShop.description || 'Fournisseur vérifié par DEAL TO DEAL.' }}</p>
+                    </div>
+                </div>
 
                 <div v-if="products.data.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                     <ProductCard v-for="p in products.data" :key="p.id" :product="p" />

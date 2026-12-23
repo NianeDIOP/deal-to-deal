@@ -14,6 +14,7 @@ const open = ref(false);
 const menus = {
     fournisseur: [
         { href: '/fournisseur', label: 'Tableau de bord', icon: 'chart', exact: true },
+        { href: '/fournisseur/boutique', label: 'Ma boutique', icon: 'store' },
         { href: '/fournisseur/produits', label: 'Produits et stock', icon: 'box' },
         { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
         { href: '/fournisseur/reversements', label: 'Mes reversements', icon: 'wallet' },

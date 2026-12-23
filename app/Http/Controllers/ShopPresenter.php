@@ -14,7 +14,8 @@ class ShopPresenter
             ->orderByDesc('sold_count')->take(3)->get();
 
         return [
-            ...$shop->only(['id', 'name', 'slug', 'city', 'description']),
+            ...$shop->only(['id', 'name', 'slug', 'city', 'area', 'description']),
+            'logo_url' => $shop->logo_url,
             'products_count' => $shop->products_count ?? $shop->offers()->visible()->count(),
             'verified_year' => $shop->verified_at?->year,
             ...Shop::whereKey($shop->id)->withRating()->first()->ratingSummary(),

@@ -110,6 +110,8 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Supplier\OrderController::class, 'update'])->name('orders.update');
+    Route::get('/boutique', [Supplier\ShopController::class, 'edit'])->name('shop.edit');
+    Route::post('/boutique', [Supplier\ShopController::class, 'update'])->middleware('throttle:20,1')->name('shop.update');
     Route::get('/reversements', [Supplier\PayoutController::class, 'index'])->name('payouts.index');
     Route::put('/reversements/compte', [Supplier\PayoutController::class, 'updateAccount'])->middleware('throttle:10,1')->name('payouts.account');
 });

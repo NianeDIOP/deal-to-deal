@@ -69,7 +69,7 @@ class CatalogController extends Controller
             'products' => $products,
             'filters' => $filters,
             'currentCategory' => $category?->only(['id', 'name', 'slug', 'parent_id']),
-            'currentShop' => $shop?->only(['id', 'name', 'slug', 'city', 'description']),
+            'currentShop' => $shop ? [...$shop->only(['id', 'name', 'slug', 'city', 'area', 'description']), 'logo_url' => $shop->logo_url] : null,
             'categories' => Category::roots()->active()->with(['children' => fn ($q) => $q->active()])->get(['id', 'name', 'slug', 'icon']),
         ]);
     }

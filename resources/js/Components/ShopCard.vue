@@ -14,10 +14,12 @@ const initials = props.shop.name.split(/\s+/).filter((w) => w.length > 2).slice(
 <template>
     <div class="card flex flex-col gap-4 p-4">
         <div class="flex items-center gap-3">
-            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-lg font-extrabold text-white" :class="tone">{{ initials }}</span>
+            <img v-if="shop.logo_url" :src="shop.logo_url" :alt="`Logo de ${shop.name}`" class="h-12 w-12 shrink-0 rounded-lg border border-line object-cover" loading="lazy" />
+            <span v-else class="grid h-12 w-12 shrink-0 place-items-center rounded-lg font-extrabold text-white" :class="tone">{{ initials }}</span>
             <div class="min-w-0">
                 <p class="flex flex-wrap items-center gap-x-2 font-extrabold">{{ shop.name }} <span class="flex items-center gap-1 rounded bg-emerald-50 px-1.5 text-[11px] font-bold text-emerald-700"><Icon name="shield" :size="12" /> Vérifié</span></p>
-                <p class="line-clamp-2 text-xs text-muted">{{ shop.description || shop.city }}</p>
+                <p v-if="shop.city" class="flex items-center gap-1 text-xs text-muted"><Icon name="pin" :size="12" class="shrink-0" /> {{ [shop.area, shop.city].filter(Boolean).join(', ') }}</p>
+                <p v-if="shop.description" class="line-clamp-2 text-xs text-muted">{{ shop.description }}</p>
             </div>
         </div>
         <div class="grid grid-cols-3 gap-2 rounded-lg bg-[#F7F8FA] p-3 text-[11px] text-muted">
