@@ -45,6 +45,8 @@ class RegisterController extends Controller
             }],
             'city' => ['required', 'string', 'max:100'],
             'password' => ['required', 'confirmed', Password::min(8)],
+            // Accord pour le suivi par WhatsApp ou SMS (demandé par WhatsApp avant tout envoi).
+            'mobile_alerts' => ['boolean'],
         ], [], [
             'name' => 'nom complet',
             'company_name' => $request->input('role') === 'fournisseur' ? 'nom de l\'entreprise' : 'nom de la boutique',
@@ -55,6 +57,7 @@ class RegisterController extends Controller
 
         // Numéro enregistré sous une forme lisible : 77 123 45 67.
         $data['phone'] = Phone::format(Phone::normalize($data['phone']));
+        $data['mobile_alerts'] = $request->boolean('mobile_alerts', true);
 
         $user = DB::transaction(function () use ($data) {
             $user = User::create($data);

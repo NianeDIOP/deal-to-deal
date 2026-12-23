@@ -59,7 +59,7 @@ class PaymentSettingController extends Controller
             'notifyUrls' => ['paydunya' => Payments::notificationUrl('paydunya'), 'paytech' => Payments::notificationUrl('paytech')],
             'simulator' => ! app()->isProduction() && config('marketplace.payment_simulator'),
             'httpsWarning' => ! str_starts_with((string) config('app.url'), 'https://'),
-            'history' => SettingChange::with('user:id,name')->latest('id')->take(15)->get()->map(fn (SettingChange $c) => [
+            'history' => SettingChange::with('user:id,name')->where('summary', 'not like', 'Messages%')->latest('id')->take(15)->get()->map(fn (SettingChange $c) => [
                 'id' => $c->id, 'summary' => $c->summary, 'by' => $c->user?->name ?? 'Compte supprimé', 'at' => $c->created_at->toIso8601String(),
             ]),
         ]);

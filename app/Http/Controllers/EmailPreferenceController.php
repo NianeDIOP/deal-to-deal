@@ -16,12 +16,18 @@ class EmailPreferenceController extends Controller
 {
     public function edit(Request $request, User $user): Response
     {
-        return Inertia::render('EmailPreferences', ['enabled' => $user->email_alerts, 'supplier' => $user->isSupplier(), 'url' => $request->getRequestUri()]);
+        return Inertia::render('EmailPreferences', [
+            'enabled' => $user->email_alerts, 'mobile' => $user->mobile_alerts, 'hasPhone' => $user->login_phone !== null,
+            'supplier' => $user->isSupplier(), 'url' => $request->getRequestUri(),
+        ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        $user->update($request->validate(['email_alerts' => ['required', 'boolean']]));
+        $user->update($request->validate([
+            'email_alerts' => ['sometimes', 'boolean'],
+            'mobile_alerts' => ['sometimes', 'boolean'],
+        ]));
 
         return back();
     }

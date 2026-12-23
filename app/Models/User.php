@@ -27,6 +27,7 @@ class User extends Authenticatable
         'city',
         'is_active',
         'email_alerts',
+        'mobile_alerts',
     ];
 
     protected $hidden = [
@@ -42,6 +43,7 @@ class User extends Authenticatable
             'role' => Role::class,
             'is_active' => 'boolean',
             'email_alerts' => 'boolean',
+            'mobile_alerts' => 'boolean',
             'is_super_admin' => 'boolean',
         ];
     }
@@ -57,7 +59,7 @@ class User extends Authenticatable
     }
 
     /** Valeur par défaut aussi connue avant de relire la base. */
-    protected $attributes = ['is_active' => true, 'email_alerts' => true];
+    protected $attributes = ['is_active' => true, 'email_alerts' => true, 'mobile_alerts' => true];
 
     public function sendPasswordResetNotification($token): void
     {

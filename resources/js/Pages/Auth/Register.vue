@@ -13,6 +13,7 @@ const form = useForm({
     city: '',
     password: '',
     password_confirmation: '',
+    mobile_alerts: true,
 });
 
 const fields = [
@@ -60,6 +61,10 @@ const fields = [
                     <input id="password_confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password" class="field" required />
                 </div>
             </div>
+            <label class="flex items-start gap-2 text-sm">
+                <input v-model="form.mobile_alerts" type="checkbox" class="mt-0.5 accent-navy-900" />
+                <span>Recevoir le suivi de mes commandes par WhatsApp ou SMS sur ce numéro. <span class="text-muted">Vous pourrez l'arrêter à tout moment.</span></span>
+            </label>
             <button class="btn-primary w-full" :disabled="form.processing">Créer mon compte</button>
         </form>
     </div>

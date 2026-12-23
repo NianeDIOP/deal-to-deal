@@ -8,6 +8,7 @@ use App\Enums\ProductStatus;
 use App\Enums\Role;
 use App\Enums\ShopStatus;
 use App\Http\Controllers\OrderPresenter;
+use App\Messaging\Messenger;
 use App\Models\Category;
 use App\Models\Dispute;
 use App\Models\Message;
@@ -25,7 +26,8 @@ use Illuminate\Support\Facades\URL;
 use Throwable;
 
 /**
- * Tous les e-mails du site, un par événement.
+ * Tous les e-mails du site, un par événement, et les messages WhatsApp ou SMS qui les accompagnent
+ * (App\Messaging\Messenger : seulement pour les étapes qui comptent).
  *
  * - À appeler après la transaction : un e-mail ne part que si l'action est enregistrée.
  * - Un e-mail qui échoue est noté dans le journal et ne bloque jamais l'action.
@@ -67,6 +69,11 @@ class Notify
             actionUrl: self::url("/mot-de-passe/nouveau/{$token}?email=".urlencode($user->email)),
             note: 'Ce lien est valable '.config('auth.passwords.users.expire').' minutes. Si vous n\'avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
         ));
+        // Aussi sur le téléphone : un commerçant y lit ses messages plus que ses e-mails.
+        self::mobile($user, 'mot_de_passe', [
+            self::url("/mot-de-passe/nouveau/{$token}?email=".urlencode($user->email)),
+            (string) config('auth.passwords.users.expire'),
+        ], always: true);
     }
 
     /** @param Collection<int, Order> $orders une commande par fournisseur */
@@ -92,6 +99,11 @@ class Notify
             ],
             'Suivre ma commande', self::url($single ? "/mes-commandes/{$single->id}" : '/mes-commandes'),
         ));
+        self::mobile($orders->first()->buyer, 'commande_suivi', [
+            $orders->pluck('reference')->join(', '),
+            $paid ? 'payée et transmise au fournisseur' : 'enregistrée et transmise au fournisseur',
+            self::url($single ? "/mes-commandes/{$single->id}" : '/mes-commandes'),
+        ]);
 
         foreach ($orders as $order) {
             self::send($order->shop->owner, fn () => new Notice(
@@ -100,6 +112,7 @@ class Notify
                 ['Client' => OrderPresenter::buyerCode($order->buyer_id), 'Articles' => self::items($order), 'Ville' => $order->delivery_city, 'Total' => self::money($order->total)],
                 'Confirmer la commande', self::url("/fournisseur/commandes/{$order->id}"),
             ));
+            self::mobile($order->shop->owner, 'commande_recue', [$order->reference, self::money($order->total), self::url("/fournisseur/commandes/{$order->id}")]);
         }
     }
 
@@ -122,6 +135,13 @@ class Notify
             self::send($order->buyer, fn () => new Notice($subject, [$line],
                 ['Articles' => self::items($order), 'Total' => self::money($order->total)],
                 $action, self::url("/mes-commandes/{$order->id}")));
+            $step = match ($order->status) {
+                OrderStatus::Confirmed => 'confirmée par le fournisseur',
+                OrderStatus::Shipped => 'expédiée et en route',
+                OrderStatus::Delivered => "livrée : vérifiez-la et confirmez la réception sous {$hours} h",
+                default => 'annulée',
+            };
+            self::mobile($order->buyer, 'commande_suivi', [$order->reference, $step, self::url("/mes-commandes/{$order->id}")]);
         }
 
         // Le fournisseur apprend que l'équipe est intervenue sur sa commande. Le client reste anonyme.
@@ -183,6 +203,7 @@ class Notify
             ['Prix unitaire' => self::money($quote->unit_price), 'Quantité' => self::number($quote->quantity), 'Total' => self::money($quote->total()), 'Valable jusqu\'au' => $quote->valid_until->format('d/m/Y')],
             'Comparer les devis', self::url("/demandes-de-devis/{$quote->request->id}"),
         ));
+        self::mobile($quote->request->buyer, 'devis_recu', [$quote->shop->name, str($quote->request->title)->limit(40)->toString(), self::url("/demandes-de-devis/{$quote->request->id}")]);
     }
 
     public static function disputeOpened(Dispute $dispute): void
@@ -200,6 +221,7 @@ class Notify
             ['Un client signale un problème. Répondez vite, avec des photos si possible : sans réponse, notre équipe décidera avec les seuls éléments du client.'],
             $rows, 'Répondre', self::url("/fournisseur/reclamations/{$dispute->id}"),
         ));
+        self::mobile($dispute->shop->owner, 'reclamation', [$dispute->reference, "un client signale un problème sur la commande {$dispute->order->reference}, répondez vite", self::url("/fournisseur/reclamations/{$dispute->id}")]);
         self::sendToAdmins(fn () => new Notice(
             "Nouvelle réclamation {$dispute->reference}",
             ['À trancher avant le '.$dispute->deadline_at->format('d/m/Y à H:i').'.'],
@@ -269,6 +291,9 @@ class Notify
             ['Notre équipe a étudié les éléments des deux parties.'],
             $rows, 'Lire l\'explication', self::url("/fournisseur/reclamations/{$dispute->id}"),
         ));
+        $decision = 'décision rendue ('.mb_strtolower($dispute->decision->label()).')';
+        self::mobile($dispute->buyer, 'reclamation', [$dispute->reference, $decision, self::url("/reclamations/{$dispute->id}")]);
+        self::mobile($dispute->shop->owner, 'reclamation', [$dispute->reference, $decision, self::url("/fournisseur/reclamations/{$dispute->id}")]);
     }
 
     public static function disputeRefunded(Dispute $dispute): void
@@ -285,6 +310,9 @@ class Notify
     public static function shopReviewed(Shop $shop): void
     {
         $shop->loadMissing('owner');
+        if ($shop->status === ShopStatus::Approved) {
+            self::mobile($shop->owner, 'boutique_validee', [$shop->name, self::url('/fournisseur')]);
+        }
         match ($shop->status) {
             ShopStatus::Approved => self::send($shop->owner, fn () => new Notice(
                 'Votre boutique est validée',
@@ -332,6 +360,8 @@ class Notify
         $toSupplier = $message->sender_id === $conversation->buyer_id;
         $from = $toSupplier ? 'Client '.OrderPresenter::buyerCode($conversation->buyer_id) : $conversation->shop->name;
 
+        $url = self::url($toSupplier ? "/fournisseur/messages/{$conversation->buyer_id}" : "/messages/{$conversation->shop->slug}");
+        self::mobile($toSupplier ? $conversation->shop->owner : $conversation->buyer, 'nouveau_message', [$from, $url]);
         self::sendAlert($toSupplier ? $conversation->shop->owner : $conversation->buyer, fn (string $optOut) => new Notice(
             "Nouveau message de {$from}",
             ['« '.str($message->body)->squish()->limit(160).' »'],
@@ -350,6 +380,18 @@ class Notify
                 ["{$author->name} vient de modifier les paramètres de paiement :", ...$changes],
                 actionLabel: 'Voir les paramètres', actionUrl: self::url('/admin/parametres/paiement'),
                 note: 'Ce changement ne vient ni de vous ni d\'un collègue ? Changez votre mot de passe tout de suite et vérifiez les clés de paiement.',
+            )));
+    }
+
+    /** Sécurité : les clés WhatsApp et SMS permettent d'écrire aux clients au nom de DEAL TO DEAL. */
+    public static function messagingSettingsChanged(User $author, array $changes): void
+    {
+        User::where('role', Role::Admin)->where('is_super_admin', true)->where('is_active', true)->get()
+            ->each(fn (User $admin) => self::send($admin, fn () => new Notice(
+                'Paramètres des messages WhatsApp et SMS modifiés',
+                ["{$author->name} vient de modifier les paramètres des messages :", ...$changes],
+                actionLabel: 'Voir les paramètres', actionUrl: self::url('/admin/parametres/messages'),
+                note: 'Ce changement ne vient ni de vous ni d\'un collègue ? Changez votre mot de passe tout de suite et vérifiez les clés.',
             )));
     }
 
@@ -414,6 +456,13 @@ class Notify
             $rows['Transaction'] = $payout->transaction_reference;
         }
 
+        if ($payout->amount > 0) {
+            self::mobile($payout->shop->owner, 'reversement_envoye', [
+                self::money($payout->amount),
+                trim((Payouts::METHODS[$payout->method] ?? '').' •• '.substr((string) $payout->account_number, -4)),
+                $payout->reference,
+            ]);
+        }
         self::send($payout->shop->owner, fn () => new Notice(
             $subject, [$line], $rows, 'Voir le détail', self::url('/fournisseur/reversements'),
             note: 'Une somme ne correspond pas ? Répondez à cet e-mail en indiquant la référence du reversement.',
@@ -441,6 +490,16 @@ class Notify
     public static function preferencesUrl(User $user): string
     {
         return self::url(URL::signedRoute('emails.preferences', ['user' => $user->id], absolute: false));
+    }
+
+    /** Message WhatsApp ou SMS, en plus de l'e-mail. Ne bloque jamais l'action. */
+    private static function mobile(?User $user, string $template, array $values, bool $always = false): void
+    {
+        try {
+            Messenger::toUser($user, $template, $values, $always);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     private static function sendAlert(?User $user, callable $notice): void

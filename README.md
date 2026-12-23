@@ -265,6 +265,44 @@ aucun argent ne part tout seul.
 - Un montant qui a changé entre l'ouverture de la page et l'enregistrement est refusé, et une vente
   ne peut pas être reversée deux fois.
 
+## WhatsApp et SMS
+
+Le site prévient acheteurs et fournisseurs sur leur téléphone aux étapes qui comptent :
+nouvelle commande, suivi (enregistrée, confirmée, expédiée, livrée, annulée), devis reçu,
+nouveau message, réclamation, reversement envoyé, boutique validée, mot de passe oublié.
+
+- **WhatsApp d'abord** (API officielle de Meta, environ 2,5 FCFA le message). Si WhatsApp
+  est coupé ou échoue, les messages importants partent par **SMS** (Orange Developer,
+  environ 20 FCFA). Devis et messages ne partent jamais par SMS, trop cher.
+- **Réglages** : menu « WhatsApp et SMS », réservé au super administrateur. Mode test
+  (rien ne part, tout est noté dans le journal) ou vrais envois, clés chiffrées, message
+  d'essai, journal des 40 derniers envois et coût estimé du mois. Chaque changement est
+  noté et envoyé par e-mail aux super administrateurs.
+- **Consentement** : case cochée à l'inscription, et lien au bas des e-mails d'alerte pour
+  tout couper. Seul le lien « Mot de passe oublié » part toujours, puisqu'on le demande.
+- **SMS moins chers** : les caractères hors de l'alphabet GSM (ê, ç, « »…) sont remplacés,
+  sinon un SMS passe de 160 à 70 caractères.
+- Seulement vers un mobile sénégalais (70 à 78). Le fournisseur ne reçoit jamais le nom ni le
+  numéro du client. Un envoi qui échoue est noté et ne bloque jamais l'action.
+
+**Pour passer aux vrais envois**
+
+1. WhatsApp : sur Meta for Developers, créer une application « Business » au nom de la société,
+   ajouter WhatsApp, enregistrer le numéro de DEAL TO DEAL (pas déjà utilisé dans l'application
+   WhatsApp), faire vérifier l'entreprise (RCCM, NINEA), créer un utilisateur système avec un
+   jeton permanent. Copier le *Phone number ID* et le jeton dans « WhatsApp et SMS ».
+2. Créer les modèles dans le Gestionnaire WhatsApp : catégorie « Utilitaire », langue
+   « Français », avec exactement les noms et textes listés sur la page « WhatsApp et SMS »
+   (`app/Messaging/Templates.php`). Un modèle non validé est refusé et le SMS prend le relais.
+3. SMS : sur developer.orange.com, créer une application abonnée à « SMS Sénégal », acheter un
+   forfait, copier le Client ID, le Client secret et le numéro du compte. Le nom d'expéditeur
+   « DEALTODEAL » se demande à Orange.
+4. Envoyer un message d'essai, puis passer en « Vrais envois ».
+
+Les coûts estimés du journal se règlent avec `MESSAGING_COST_WHATSAPP` et `MESSAGING_COST_SMS`
+dans `.env`. En production, mettre les envois dans une file d'attente (`QUEUE_CONNECTION`)
+évitera d'attendre les services pendant une action.
+
 ## E-mails
 
 Sur le PC, aucun e-mail ne part vraiment : une copie est lisible sur
@@ -315,7 +353,7 @@ MySQL.
 
 - Reversement automatique par l'API de l'agrégateur, si le contrat le permet.
 - Messages vocaux et photos dans la messagerie.
-- Notifications SMS et WhatsApp, version mobile installable (PWA).
+- Version mobile installable (PWA).
 - Mise en ligne sur OVHcloud avec Cloudflare.
 
 Le taux général de commission (5 %) et les frais de livraison sont des exemples à
