@@ -9,6 +9,7 @@ use App\Models\Shop;
 use App\Models\User;
 use App\Support\Notify;
 use App\Support\Phone;
+use App\Support\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,14 @@ class RegisterController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'role' => ['required', Rule::in([Role::Buyer->value, Role::Supplier->value])],
+            'role' => ['required', Rule::in([Role::Buyer->value, Role::Supplier->value]), function (string $attribute, mixed $value, \Closure $fail) {
+                // Inscriptions fermées par le super administrateur pour ce profil.
+                if (! SiteSettings::signupOpen((string) $value)) {
+                    $fail($value === Role::Supplier->value
+                        ? 'Les inscriptions des fournisseurs sont fermées pour le moment.'
+                        : 'Les inscriptions des acheteurs sont fermées pour le moment.');
+                }
+            }],
             'name' => ['required', 'string', 'max:255'],
             'company_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],

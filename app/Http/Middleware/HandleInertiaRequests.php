@@ -17,6 +17,15 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
+            // Coordonnées et ouverture des inscriptions, réglées par le super administrateur.
+            'site' => fn () => [
+                ...\App\Support\SiteSettings::contact(),
+                'signup' => [
+                    'acheteur' => \App\Support\SiteSettings::signupOpen('acheteur'),
+                    'fournisseur' => \App\Support\SiteSettings::signupOpen('fournisseur'),
+                ],
+                'maintenance' => \App\Support\SiteSettings::maintenance(),
+            ],
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

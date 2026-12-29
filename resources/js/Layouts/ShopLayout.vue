@@ -142,6 +142,12 @@ const spaceLink = computed(() => {
                 <div>
                     <Logo light />
                     <p class="mt-3 text-xs leading-5">La place de marché B2B qui relie les fournisseurs et les commerçants du Sénégal.</p>
+                    <ul v-if="page.props.site" class="mt-3 space-y-1 text-xs">
+                        <li v-if="page.props.site.phone">Téléphone : <a :href="'tel:' + page.props.site.phone.replace(/\s/g, '')" class="text-white/70 hover:text-gold-500">{{ page.props.site.phone }}</a></li>
+                        <li v-if="page.props.site.whatsapp">WhatsApp : <a :href="'https://wa.me/221' + page.props.site.whatsapp.replace(/\D/g, '').slice(-9)" target="_blank" rel="noopener" class="text-white/70 hover:text-gold-500">{{ page.props.site.whatsapp }}</a></li>
+                        <li v-if="page.props.site.email"><a :href="'mailto:' + page.props.site.email" class="text-white/70 hover:text-gold-500">{{ page.props.site.email }}</a></li>
+                        <li v-if="page.props.site.hours">{{ page.props.site.hours }}</li>
+                    </ul>
                 </div>
                 <div>
                     <p class="mb-3 font-bold text-white">Acheter</p>
@@ -174,7 +180,7 @@ const spaceLink = computed(() => {
                     </div>
                 </div>
             </div>
-            <div class="border-t border-white/10 py-4 text-center text-[11px]">© {{ new Date().getFullYear() }} DEAL TO DEAL · Dakar, Sénégal</div>
+            <div class="border-t border-white/10 py-4 text-center text-[11px]">© {{ new Date().getFullYear() }} {{ page.props.appName }} · {{ page.props.site?.address || 'Dakar, Sénégal' }}</div>
         </footer>
 
         <nav v-if="showTabs" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Menu principal">

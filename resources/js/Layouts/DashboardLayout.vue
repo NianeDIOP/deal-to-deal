@@ -38,8 +38,10 @@ const menus = {
 const items = computed(() => [
     ...(menus[user.value?.role] || []),
     ...(user.value?.is_super_admin ? [
+        { href: '/admin/parametres/site', label: 'Paramètres du site', icon: 'sliders' },
         { href: '/admin/parametres/paiement', label: 'Paramètres de paiement', icon: 'wallet' },
         { href: '/admin/parametres/messages', label: 'WhatsApp et SMS', icon: 'message' },
+        { href: '/admin/parametres/serveur', label: 'État du serveur', icon: 'server' },
     ] : []),
 ]);
 const isActive = (item) => {

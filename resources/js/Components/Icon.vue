@@ -37,6 +37,8 @@ const paths = {
     camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+    server: 'M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01',
 };
 </script>
 

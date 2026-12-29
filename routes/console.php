@@ -11,6 +11,12 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use App\Support\Phone;
+use App\Http\Controllers\Admin\ServerController;
+use function Laravel\Prompts\password;
+use function Laravel\Prompts\text;
 
 // Confirme d'office la réception 48 h après la livraison, s'il n'y a pas de réclamation ouverte.
 Artisan::command('commandes:confirmer-receptions', function () {
@@ -67,3 +73,34 @@ Artisan::command('admin:super {email} {--retirer}', function (string $email) {
     $user->forceFill(['is_super_admin' => ! $this->option('retirer')])->save();
     $this->info($user->is_super_admin ? "{$user->name} est super administrateur." : "{$user->name} n'est plus super administrateur.");
 })->purpose('Donne ou retire le rôle de super administrateur');
+
+// Preuve que la planification tourne : la page « État du serveur » l'affiche.
+Schedule::call(fn () => Cache::forever(ServerController::HEARTBEAT, now()->toIso8601String()))
+    ->everyMinute()->name('battement')->withoutOverlapping();
+
+// Premier compte de l'équipe, sur le serveur : php artisan admin:creer
+// Le mot de passe est tapé dans le terminal, sans s'afficher, et n'est écrit nulle part ailleurs.
+Artisan::command('admin:creer', function () {
+    $name = text('Nom complet', required: true);
+    $email = Str::lower(text('Adresse e-mail', required: true, validate: fn ($v) => match (true) {
+        ! filter_var($v, FILTER_VALIDATE_EMAIL) => 'Adresse e-mail invalide.',
+        User::where('email', Str::lower($v))->exists() => 'Cette adresse a déjà un compte.',
+        default => null,
+    }));
+    $phone = text('Numéro de téléphone (facultatif, pour se connecter avec)', validate: fn ($v) => match (true) {
+        $v === '' => null,
+        Phone::normalize($v) === null => 'Numéro sénégalais à 9 chiffres, par exemple 77 123 45 67.',
+        User::where('login_phone', Phone::normalize($v))->exists() => 'Ce numéro a déjà un compte.',
+        default => null,
+    });
+    $secret = password('Mot de passe (12 caractères au moins)', required: true, validate: fn ($v) => mb_strlen($v) < 12 ? '12 caractères au moins.' : null);
+    password('Confirmer le mot de passe', required: true, validate: fn ($v) => $v !== $secret ? 'Les deux mots de passe sont différents.' : null);
+
+    $user = User::create([
+        'role' => Role::Admin, 'name' => $name, 'email' => $email, 'city' => 'Dakar',
+        'phone' => $phone ? Phone::format(Phone::normalize($phone)) : null,
+        'password' => $secret,
+    ]);
+    $user->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
+    $this->info("{$user->name} est super administrateur. Connexion : {$email}".($phone ? ' ou '.Phone::format(Phone::normalize($phone)) : '').'.');
+})->purpose('Crée un compte super administrateur (première mise en ligne)');

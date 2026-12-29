@@ -12,6 +12,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // En ligne : seulement les catégories, jamais les comptes de démonstration (mot de passe « password »).
+        if (app()->isProduction()) {
+            $this->call(CategorySeeder::class);
+
+            return;
+        }
+
         $this->call([
             CategorySeeder::class,
             DemoSeeder::class,

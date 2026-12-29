@@ -1,5 +1,6 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
 
 const props = defineProps({ defaultRole: String });
@@ -15,6 +16,10 @@ const form = useForm({
     password_confirmation: '',
     mobile_alerts: true,
 });
+
+// Inscriptions ouvertes ou fermées par le super administrateur, profil par profil.
+const page = usePage();
+const closed = computed(() => page.props.site?.signup?.[form.role] === false);
 
 const fields = [
     { key: 'name', label: 'Nom complet', type: 'text', auto: 'name' },
@@ -38,6 +43,11 @@ const fields = [
                 <button v-for="r in [{ v: 'acheteur', l: 'J\'achète en gros' }, { v: 'fournisseur', l: 'Je vends en gros' }]" :key="r.v" type="button"
                     class="rounded-md py-2 text-sm font-bold" :class="form.role === r.v ? 'bg-navy-900 text-white' : 'text-navy-900'" @click="form.role = r.v">{{ r.l }}</button>
             </div>
+            <p v-if="closed" class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                {{ form.role === 'fournisseur' ? 'Les inscriptions des fournisseurs sont fermées pour le moment.' : 'Les inscriptions des acheteurs sont fermées pour le moment.' }}
+                <span v-if="page.props.site?.phone || page.props.site?.email" class="block font-normal">Contactez-nous : {{ [page.props.site.phone, page.props.site.email].filter(Boolean).join(' · ') }}</span>
+            </p>
+            <p v-if="form.errors.role" class="error">{{ form.errors.role }}</p>
             <p v-if="form.role === 'fournisseur'" class="text-xs text-muted">Votre boutique sera visible après vérification de votre entreprise par l'équipe DEAL TO DEAL.</p>
 
             <div>
@@ -65,7 +75,7 @@ const fields = [
                 <input v-model="form.mobile_alerts" type="checkbox" class="mt-0.5 accent-navy-900" />
                 <span>Recevoir le suivi de mes commandes par WhatsApp ou SMS sur ce numéro. <span class="text-muted">Vous pourrez l'arrêter à tout moment.</span></span>
             </label>
-            <button class="btn-primary w-full" :disabled="form.processing">Créer mon compte</button>
+            <button class="btn-primary w-full" :disabled="form.processing || closed">Créer mon compte</button>
         </form>
     </div>
 </template>

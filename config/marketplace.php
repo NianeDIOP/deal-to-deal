@@ -26,4 +26,7 @@ return [
 
     // Essais : envoie tous les e-mails à cette seule adresse. À laisser vide en production.
     'mail_always_to' => env('MAIL_ALWAYS_TO'),
+
+    // Dossier des sauvegardes de la base (deploy/sauvegarder.sh), suivi par « État du serveur ».
+    'backup_dir' => env('BACKUP_DIR'),
 ];

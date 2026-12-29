@@ -8,7 +8,7 @@ use App\Enums\ProductStatus;
 use App\Enums\Role;
 use App\Enums\ShopStatus;
 use App\Http\Controllers\OrderPresenter;
-use App\Messaging\Messenger;
+use App\Jobs\SendMobileMessage;
 use App\Models\Category;
 use App\Models\Dispute;
 use App\Models\Message;
@@ -395,6 +395,33 @@ class Notify
             )));
     }
 
+    /** Paramètres du site, des e-mails ou de l'équipe modifiés : tous les super administrateurs sont prévenus. */
+    public static function siteSettingsChanged(User $author, string $title, array $changes, string $path): void
+    {
+        User::where('role', Role::Admin)->where('is_super_admin', true)->where('is_active', true)->get()
+            ->each(fn (User $admin) => self::send($admin, fn () => new Notice(
+                $title,
+                ["{$author->name} vient de faire ces changements :", ...$changes],
+                actionLabel: 'Voir les paramètres', actionUrl: self::url($path),
+                note: 'Ce changement ne vient ni de vous ni d\'un collègue ? Changez votre mot de passe tout de suite.',
+            )));
+    }
+
+    /** Nouveau membre de l'équipe d'administration : il choisit lui-même son mot de passe. */
+    public static function adminInvited(User $user, User $by, string $token): void
+    {
+        self::send($user, fn () => new Notice(
+            'Votre accès à l\'administration de '.config('app.name'),
+            [
+                "{$by->name} vous a ouvert un compte dans l'équipe d'administration.",
+                'Cliquez sur le bouton pour choisir votre mot de passe. Vous vous connecterez ensuite avec cette adresse e-mail'.($user->login_phone ? ' ou votre numéro de téléphone.' : '.'),
+            ],
+            actionLabel: 'Choisir mon mot de passe',
+            actionUrl: self::url("/mot-de-passe/nouveau/{$token}?email=".urlencode($user->email)),
+            note: 'Ce lien est valable '.config('auth.passwords.users.expire').' minutes. Passé ce délai, utilisez « Mot de passe oublié » sur la page de connexion.',
+        ));
+    }
+
     /** Argent reçu qui ne règle pas normalement une commande : l'équipe doit vérifier, et rembourser si besoin. */
     public static function paymentProblem(Payment $payment, string $problem): void
     {
@@ -495,8 +522,12 @@ class Notify
     /** Message WhatsApp ou SMS, en plus de l'e-mail. Ne bloque jamais l'action. */
     private static function mobile(?User $user, string $template, array $values, bool $always = false): void
     {
+        if (! $user) {
+            return;
+        }
         try {
-            Messenger::toUser($user, $template, $values, $always);
+            // En ligne, le message part en arrière-plan : la personne n'attend pas Meta ou Orange.
+            SendMobileMessage::dispatch($user->id, $template, $values, $always)->afterCommit();
         } catch (Throwable $e) {
             report($e);
         }

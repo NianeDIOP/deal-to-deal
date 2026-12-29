@@ -149,5 +149,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::get('/parametres/messages', [Admin\MessagingSettingController::class, 'edit'])->name('settings.messages');
         Route::put('/parametres/messages', [Admin\MessagingSettingController::class, 'update'])->middleware('throttle:10,1');
         Route::post('/parametres/messages/essai', [Admin\MessagingSettingController::class, 'test'])->middleware('throttle:5,1')->name('settings.messages.test');
+        Route::get('/parametres/site', [Admin\SiteSettingController::class, 'edit'])->name('settings.site');
+        Route::put('/parametres/site', [Admin\SiteSettingController::class, 'update'])->middleware('throttle:10,1');
+        Route::put('/parametres/site/e-mails', [Admin\SiteSettingController::class, 'mail'])->middleware('throttle:10,1')->name('settings.mail');
+        Route::post('/parametres/site/e-mails/essai', [Admin\SiteSettingController::class, 'testMail'])->middleware('throttle:5,1')->name('settings.mail.test');
+        Route::post('/parametres/equipe', [Admin\TeamController::class, 'store'])->middleware('throttle:10,1')->name('team.store');
+        Route::patch('/parametres/equipe/{member}', [Admin\TeamController::class, 'update'])->middleware('throttle:10,1')->name('team.update');
+        Route::get('/parametres/serveur', [Admin\ServerController::class, 'show'])->name('settings.server');
+        Route::post('/parametres/serveur/relancer', [Admin\ServerController::class, 'restartWorkers'])->middleware('throttle:5,1')->name('settings.server.restart');
+        Route::post('/parametres/serveur/renvoyer', [Admin\ServerController::class, 'retryFailed'])->middleware('throttle:5,1')->name('settings.server.retry');
     });
 });

@@ -1,0 +1,6 @@
+# Tâches automatiques de 2deal.sn. Copié dans /etc/cron.d/2deal par installer-serveur.sh.
+# Chaque minute : envois en attente (e-mails, WhatsApp, SMS), réceptions automatiques après 48 h,
+# annulation des commandes impayées.
+* * * * * deal cd /var/www/2deal && php artisan schedule:run >> /dev/null 2>&1
+# Chaque nuit à 3 h 30 : sauvegarde de la base (et des photos le dimanche).
+30 3 * * * deal /var/www/2deal/deploy/sauvegarder.sh >> /var/www/2deal/storage/logs/sauvegarde.log 2>&1
