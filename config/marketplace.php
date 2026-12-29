@@ -29,4 +29,11 @@ return [
 
     // Dossier des sauvegardes de la base (deploy/sauvegarder.sh), suivi par « État du serveur ».
     'backup_dir' => env('BACKUP_DIR'),
+
+    // Fréquence de la tâche cron, en minutes : 1 sur un VPS, 60 sur un hébergement Web OVHcloud.
+    'scheduler_every_minutes' => (int) env('SCHEDULER_EVERY_MINUTES', 1),
+
+    // Hébergement sans accès SSH : page /installation/{jeton} qui lance les migrations
+    // et crée le premier super administrateur. Vide = page désactivée.
+    'install_token' => env('INSTALL_TOKEN'),
 ];

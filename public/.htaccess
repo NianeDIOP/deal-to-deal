@@ -5,6 +5,14 @@
 
     RewriteEngine On
 
+    # En ligne (2deal.sn) : toujours en https, et sans « www ».
+    RewriteCond %{HTTP_HOST} ^www\.2deal\.sn$ [NC]
+    RewriteRule ^ https://2deal.sn%{REQUEST_URI} [L,R=301]
+    RewriteCond %{HTTP_HOST} ^2deal\.sn$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://2deal.sn%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

@@ -60,20 +60,23 @@ class ServerController extends Controller
         $queue = config('queue.default');
         $pending = $this->count('jobs');
         $failed = $this->count('failed_jobs');
-        $add('Tâches d\'arrière-plan', $queue === 'sync' ? ($production ? 'warn' : 'ok') : ($pending > 50 ? 'warn' : 'ok'),
+        // Hébergement Web (cron toutes les heures) : les envois partent tout de suite, c'est voulu.
+        $hourly = (int) config('marketplace.scheduler_every_minutes') > 1;
+        $add('Tâches d\'arrière-plan', $queue === 'sync' ? ($production && ! $hourly ? 'warn' : 'ok') : ($pending > 50 ? 'warn' : 'ok'),
             $queue === 'sync' ? 'traitées tout de suite (sync)' : "{$pending} en attente",
-            $queue === 'sync' && $production ? 'Mettre QUEUE_CONNECTION=database : les e-mails et messages partiront en arrière-plan (chaque minute, par la ligne cron), sans faire attendre les visiteurs.'
+            $queue === 'sync' && $production && ! $hourly ? 'Mettre QUEUE_CONNECTION=database : les e-mails et messages partiront en arrière-plan (chaque minute, par la ligne cron), sans faire attendre les visiteurs.'
                 : ($pending > 50 ? 'Beaucoup de tâches en attente : vérifier que la ligne cron « schedule:run » tourne.' : null));
         $add('Envois échoués', $failed ? 'warn' : 'ok', (string) $failed, $failed ? 'Utiliser « Renvoyer les envois échoués » après avoir corrigé la cause (serveur d\'e-mails, clés).' : null);
 
         $beat = Cache::get(self::HEARTBEAT);
-        $late = ! $beat || Carbon::parse($beat)->lt(now()->subMinutes(5));
+        $every = max(1, (int) config('marketplace.scheduler_every_minutes'));
+        $late = ! $beat || Carbon::parse($beat)->lt(now()->subMinutes(max(5, (int) ceil($every * 1.5))));
         $add('Tâches planifiées', $late ? ($production ? 'error' : 'warn') : 'ok',
             $beat ? 'dernier passage '.Carbon::parse($beat)->locale('fr')->diffForHumans() : 'jamais',
-            $late ? 'La ligne cron « schedule:run » manque ou ne tourne pas : réceptions automatiques et annulations des impayées bloquées.' : null);
+            $late ? ($every > 1 ? 'La tâche planifiée de l\'espace client OVHcloud (deploy/ovh/cron.php) ne tourne pas' : 'La ligne cron « schedule:run » manque ou ne tourne pas').' : réceptions automatiques et annulations des impayées bloquées.' : null);
 
         $link = is_link(public_path('storage')) || is_dir(public_path('storage'));
-        $add('Photos publiques', $link ? 'ok' : 'error', $link ? 'dossier relié' : 'dossier non relié', $link ? null : 'Lancer php artisan storage:link');
+        $add('Photos publiques', $link ? 'ok' : 'error', $link ? 'dossier prêt' : 'dossier absent', $link ? null : 'Lancer php artisan storage:link, ou la page d\'installation.');
 
         $free = @disk_free_space(base_path());
         $total = @disk_total_space(base_path());

@@ -1,0 +1,10 @@
+# Copié à la racine du dossier « deal » sous le nom .htaccess.
+# Sert seulement si le domaine pointe vers « deal » au lieu de « deal/public » :
+# tout est renvoyé vers public/, et aucun autre fichier (.env, code) n'est servi.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
