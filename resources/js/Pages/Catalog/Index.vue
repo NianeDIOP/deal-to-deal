@@ -10,6 +10,7 @@ import { formatNumber } from '@/utils';
 
 const props = defineProps({ products: Object, filters: Object, categories: Array, currentCategory: Object, currentShop: Object });
 const user = computed(() => usePage().props.auth.user);
+const on = (key) => usePage().props.features?.[key] !== false;
 
 // Vitrine : initiales et couleur du fournisseur sans logo (comme sur sa carte).
 const tones = ['bg-navy-800', 'bg-emerald-700', 'bg-navy-600', 'bg-slate-700', 'bg-amber-800'];
@@ -74,12 +75,12 @@ function apply(extra = {}) {
                             <img v-if="currentShop.logo_url" :src="currentShop.logo_url" :alt="`Logo de ${currentShop.name}`" class="h-[72px] w-[72px] shrink-0 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:h-20 sm:w-20" />
                             <span v-else class="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-2xl border-4 border-white text-xl font-extrabold text-white shadow-md sm:h-20 sm:w-20" :class="shopTone">{{ shopInitials }}</span>
                             <div class="min-w-0 flex-1 pb-1 pt-10 sm:pt-11">
-                                <h1 class="flex flex-wrap items-center gap-x-2 text-lg font-extrabold sm:text-xl">{{ currentShop.name }} <span class="flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700"><Icon name="shield" :size="12" /> Fournisseur vérifié</span></h1>
+                                <h1 class="flex flex-wrap items-center gap-x-2 text-lg font-extrabold sm:text-xl">{{ currentShop.name }} <span v-if="currentShop.is_official" class="rounded bg-gold-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-navy-950">Officiel</span> <span class="flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700"><Icon name="shield" :size="12" /> Fournisseur vérifié</span></h1>
                                 <p v-if="currentShop.city" class="flex items-center gap-1 text-xs text-muted"><Icon name="pin" :size="12" class="shrink-0" /> {{ [currentShop.area, currentShop.city].filter(Boolean).join(', ') }}</p>
                             </div>
                             <div v-if="!user || user.role === 'acheteur'" class="flex w-full gap-2 sm:w-auto">
-                                <Link :href="`/messages/${currentShop.slug}`" class="btn-primary btn-sm flex-1 sm:flex-none"><Icon name="message" :size="14" /> Contacter</Link>
-                                <Link href="/demandes-de-devis/nouvelle" class="btn-outline btn-sm flex-1 sm:flex-none"><Icon name="quote" :size="14" /> <span class="sm:hidden">Devis</span><span class="hidden sm:inline">Demander un devis</span></Link>
+                                <Link v-if="on('messaging')" :href="`/messages/${currentShop.slug}`" class="btn-primary btn-sm flex-1 sm:flex-none"><Icon name="message" :size="14" /> Contacter</Link>
+                                <Link v-if="on('quotes')" href="/demandes-de-devis/nouvelle" class="btn-outline btn-sm flex-1 sm:flex-none"><Icon name="quote" :size="14" /> <span class="sm:hidden">Devis</span><span class="hidden sm:inline">Demander un devis</span></Link>
                             </div>
                         </div>
                         <p v-if="currentShop.description" class="mt-3 max-w-3xl whitespace-pre-line text-sm text-ink/80">{{ currentShop.description }}</p>

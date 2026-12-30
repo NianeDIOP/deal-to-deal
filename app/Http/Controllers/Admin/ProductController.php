@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Activity;
 use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
@@ -51,6 +52,7 @@ class ProductController extends Controller
         $product->update($data);
         if ($product->wasChanged('status')) {
             Notify::productReviewed($product);
+            Activity::log('catalogue', "Produit « {$product->name} » : {$product->status->label()}");
         }
 
         return back()->with('success', "« {$product->name} » mis à jour.");

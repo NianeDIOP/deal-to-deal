@@ -13,7 +13,21 @@
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="DEAL TO DEAL">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <title inertia>{{ config('app.name', 'DEAL TO DEAL') }}</title>
+        @php($seo = \App\Support\Seo::head($page['props'] ?? [], '/'.ltrim(request()->path(), '/')))
+        <title inertia>{{ $seo['title'] }}</title>
+        {{-- Référencement : réglé par le super administrateur (Centre de contrôle → Référencement). --}}
+        <meta name="description" content="{{ $seo['description'] }}">
+        <meta name="robots" content="{{ $seo['index'] ? 'index, follow' : 'noindex, nofollow' }}">
+        <link rel="canonical" href="{{ $seo['url'] }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ \App\Support\SiteSettings::name() }}">
+        <meta property="og:title" content="{{ $seo['title'] }}">
+        <meta property="og:description" content="{{ $seo['description'] }}">
+        <meta property="og:image" content="{{ $seo['image'] }}">
+        <meta property="og:url" content="{{ $seo['url'] }}">
+        <meta name="twitter:card" content="summary_large_image">
+        @if ($seo['google'])<meta name="google-site-verification" content="{{ $seo['google'] }}">@endif
+        @if ($seo['bing'])<meta name="msvalidate.01" content="{{ $seo['bing'] }}">@endif
         {{-- Écran d'ouverture : affiché dès les premiers octets, avant le chargement du site. --}}
         <style>
             #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1450C8 0%, #0B2A66 55%, #071C45 100%); transition: opacity .45s ease, visibility .45s ease; }

@@ -4,10 +4,10 @@ import { Head, useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import { formatDate } from '@/utils';
 
-const props = defineProps({ site: Object, rules: Array, mail: Object, team: Array, myEmail: String, history: Array });
+const props = defineProps({ site: Object, rules: Array, mail: Object, team: Array, myEmail: String, history: Array, companyFields: Object, socialFields: Object });
 
 // 1. Identité, contact, ouverture et règles
-const form = useForm({ ...props.site, rules: { ...props.site.rules }, current_password: '' });
+const form = useForm({ ...props.site, rules: { ...props.site.rules }, company: { ...props.site.company }, social: { ...props.site.social }, current_password: '' });
 const save = () => form.put('/admin/parametres/site', { preserveScroll: true, onFinish: () => form.reset('current_password') });
 
 // 2. Serveur d'e-mails
@@ -100,6 +100,27 @@ const describe = (p) => p.change.is_super_admin !== undefined
                             <div class="sm:col-span-2">
                                 <label class="label" for="address">Adresse</label>
                                 <input id="address" v-model="form.address" class="field" maxlength="160" placeholder="Dakar, Sénégal" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card space-y-4 p-5">
+                        <div>
+                            <h2 class="text-base font-extrabold">Société et réseaux sociaux</h2>
+                            <p class="text-xs text-muted">La société qui exploite le site et ses pages sur les réseaux. Tout s'affiche en bas de chaque page ; un champ vide n'apparaît pas.</p>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <div v-for="(label, key) in companyFields" :key="key">
+                                <label class="label" :for="`company_${key}`">{{ label }}</label>
+                                <input :id="`company_${key}`" v-model="form.company[key]" class="field" maxlength="80" :placeholder="key === 'legal_name' ? 'DEAL TO DEAL SARL' : ''" />
+                                <p v-if="form.errors[`company.${key}`]" class="error">{{ form.errors[`company.${key}`] }}</p>
+                            </div>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div v-for="(label, key) in socialFields" :key="key">
+                                <label class="label" :for="`social_${key}`">{{ label }}</label>
+                                <input :id="`social_${key}`" v-model="form.social[key]" type="url" class="field" maxlength="255" placeholder="https://" />
+                                <p v-if="form.errors[`social.${key}`]" class="error">{{ form.errors[`social.${key}`] }}</p>
                             </div>
                         </div>
                     </section>

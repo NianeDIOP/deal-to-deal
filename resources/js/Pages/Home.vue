@@ -20,8 +20,9 @@ const props = defineProps({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const on = (key) => page.props.features?.[key] !== false;
 const isSupplier = computed(() => user.value?.role === 'fournisseur');
-const canRequestQuote = computed(() => !user.value || user.value.role === 'acheteur');
+const canRequestQuote = computed(() => on('quotes') && (!user.value || user.value.role === 'acheteur'));
 const firstName = computed(() => user.value?.name.split(' ')[0]);
 const initials = computed(() => user.value?.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase());
 
@@ -38,12 +39,12 @@ const tiles = computed(() => [
 ].filter(Boolean));
 
 // Raccourcis du téléphone (maquette A02).
-const shortcuts = [
-    { label: 'Offres', href: '/catalogue?selection=offres', icon: 'percent', tone: 'bg-red-50 text-red-700' },
+const shortcuts = computed(() => [
+    { label: 'Offres', href: '/catalogue?selection=offres', icon: 'percent', tone: 'bg-red-50 text-red-700', feature: 'deals' },
     { label: 'Prêt à expédier', href: '/catalogue?selection=expedition', icon: 'truck', tone: 'bg-emerald-50 text-emerald-700' },
-    { label: 'Devis', href: '/demandes-de-devis', icon: 'quote', tone: 'bg-blue-50 text-navy-800' },
-    { label: 'Vérifiés', href: '/fournisseurs', icon: 'shield', tone: 'bg-emerald-50 text-emerald-700' },
-];
+    { label: 'Devis', href: '/demandes-de-devis', icon: 'quote', tone: 'bg-blue-50 text-navy-800', feature: 'quotes' },
+    { label: 'Vérifiés', href: '/fournisseurs', icon: 'shield', tone: 'bg-emerald-50 text-emerald-700', feature: 'shops_directory' },
+].filter((s) => !s.feature || on(s.feature)));
 const shortcutCategories = computed(() => props.popular.slice(0, 4));
 // Sans offre du jour, la bannière montre quatre catégories populaires.
 const heroCategories = computed(() => props.popular.slice(0, 4));
@@ -129,7 +130,7 @@ function startQuote() {
                             </div>
                             <div v-if="account" class="mt-3 grid grid-cols-2 gap-2">
                                 <Link href="/mes-commandes" class="btn-primary btn-sm whitespace-nowrap px-1">Mes commandes</Link>
-                                <Link href="/demandes-de-devis" class="btn btn-sm border border-line bg-white px-1 text-ink hover:bg-navy-50 hover:text-ink">Mes devis</Link>
+                                <Link v-if="on('quotes')" href="/demandes-de-devis" class="btn btn-sm border border-line bg-white px-1 text-ink hover:bg-navy-50 hover:text-ink">Mes devis</Link>
                             </div>
                             <Link v-else :href="isSupplier ? '/fournisseur' : '/admin'" class="btn-primary btn-sm mt-3 w-full">Ouvrir mon espace</Link>
                             <Link v-if="account?.to_review" :href="`/mes-commandes/${account.to_review.id}#avis`" class="mt-3 flex items-center gap-2 rounded-lg bg-gold-100 p-2.5 text-xs font-bold text-ink hover:text-ink"><Icon name="star" :size="16" class="shrink-0 text-amber-700" /> <span class="flex-1">Votre commande est arrivée : notez-la</span> ›</Link>
@@ -181,7 +182,7 @@ function startQuote() {
             </section>
 
             <!-- Prix de gros et demandes de devis -->
-            <section class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
+            <section class="grid grid-cols-1 items-start gap-4" :class="on('quotes') && 'lg:grid-cols-[1.25fr_1fr]'">
                 <div class="card overflow-hidden">
                     <div class="flex items-center justify-between gap-3 p-4"><h2 class="font-extrabold">Prix de gros du jour</h2><span class="text-xs text-muted">Produits les plus comparés</span></div>
                     <table class="w-full text-left text-[13px]">
@@ -196,7 +197,7 @@ function startQuote() {
                         </tbody>
                     </table>
                 </div>
-                <div class="card p-4">
+                <div v-if="on('quotes')" class="card p-4">
                     <div class="flex items-center justify-between gap-3"><h2 class="font-extrabold">Demandes de devis en cours au Sénégal</h2><Link v-if="canRequestQuote" href="/demandes-de-devis/nouvelle" class="shrink-0 text-[13px] font-bold">Publier la mienne ›</Link></div>
                     <p class="mt-2"><span class="rounded bg-gold-100 px-2 py-1 text-[11px] font-bold text-amber-800">{{ requests.month_count }} demande{{ requests.month_count > 1 ? 's' : '' }} publiée{{ requests.month_count > 1 ? 's' : '' }} ce mois</span></p>
                     <ul class="mt-2">
@@ -224,7 +225,7 @@ function startQuote() {
             </section>
 
             <!-- Fournisseurs -->
-            <section v-if="shops.length">
+            <section v-if="shops.length && on('shops_directory')">
                 <div class="mb-3 flex items-center justify-between gap-3"><h2 class="section-title">Fournisseurs vérifiés à la une</h2><Link href="/fournisseurs" class="shrink-0 text-[13px] font-bold">Tous les fournisseurs ›</Link></div>
                 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"><ShopCard v-for="s in shops" :key="s.id" :shop="s" /></div>
             </section>

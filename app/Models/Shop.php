@@ -17,7 +17,7 @@ class Shop extends Model
 
     protected $fillable = [
         'user_id', 'name', 'slug', 'description', 'logo_path', 'city', 'area', 'address',
-        'phone', 'ninea', 'rccm', 'status', 'verified_at',
+        'phone', 'ninea', 'rccm', 'status', 'is_official', 'verified_at',
         'payout_method', 'payout_number', 'payout_name', 'payout_updated_at',
     ];
 
@@ -28,6 +28,7 @@ class Shop extends Model
     {
         return [
             'status' => ShopStatus::class,
+            'is_official' => 'boolean',
             'verified_at' => 'datetime',
             'payout_updated_at' => 'datetime',
         ];

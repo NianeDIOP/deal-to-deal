@@ -48,6 +48,22 @@ class SiteSettings
         ];
     }
 
+    /** Société qui exploite le site, affichée en bas de page (mentions légales). */
+    public const COMPANY = ['legal_name' => 'Raison sociale', 'ninea' => 'NINEA', 'rccm' => 'RCCM'];
+
+    /** Réseaux sociaux de la marque, en icônes en bas de page. */
+    public const SOCIAL = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube', 'x' => 'X (Twitter)'];
+
+    public static function company(): array
+    {
+        return collect(self::COMPANY)->mapWithKeys(fn ($l, $key) => [$key => Setting::value("site.company.{$key}")])->all();
+    }
+
+    public static function social(): array
+    {
+        return collect(self::SOCIAL)->mapWithKeys(fn ($l, $key) => [$key => Setting::value("site.social.{$key}")])->all();
+    }
+
     public static function signupOpen(string $role): bool
     {
         return Setting::value("site.signup.{$role}", '1') === '1';

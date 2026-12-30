@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Activity;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Support\Commissions;
@@ -31,6 +32,7 @@ class CategoryController extends Controller
         $data = $this->validated($request);
         $data['slug'] = $this->uniqueSlug($data['name']);
         Category::create($data);
+        Activity::log('catalogue', "Catégorie « {$data['name']} » ajoutée");
 
         return back()->with('success', 'Catégorie ajoutée.');
     }
@@ -38,6 +40,11 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $category->update($this->validated($request, $category));
+        if ($category->wasChanged('is_active')) {
+            Activity::log('catalogue', "Catégorie « {$category->name} » ".($category->is_active ? 'activée' : 'masquée'));
+        } elseif ($category->wasChanged()) {
+            Activity::log('catalogue', "Catégorie « {$category->name} » modifiée");
+        }
 
         return back()->with('success', 'Catégorie mise à jour.');
     }
@@ -48,6 +55,7 @@ class CategoryController extends Controller
             return back()->with('error', 'Cette catégorie contient des produits ou des sous-catégories.');
         }
         $category->delete();
+        Activity::log('catalogue', "Catégorie « {$category->name} » supprimée");
 
         return back()->with('success', 'Catégorie supprimée.');
     }

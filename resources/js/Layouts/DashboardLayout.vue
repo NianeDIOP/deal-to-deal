@@ -18,10 +18,10 @@ const menus = {
         { href: '/fournisseur/produits', label: 'Produits et stock', icon: 'box' },
         { href: '/fournisseur/commandes', label: 'Commandes', icon: 'truck' },
         { href: '/fournisseur/reversements', label: 'Mes reversements', icon: 'wallet' },
-        { href: '/fournisseur/demandes-de-devis', label: 'Demandes de devis', icon: 'quote', badge: 'quotesToAnswer' },
-        { href: '/fournisseur/messages', label: 'Messages', icon: 'message', badge: 'unreadMessages' },
+        { href: '/fournisseur/demandes-de-devis', label: 'Demandes de devis', icon: 'quote', badge: 'quotesToAnswer', feature: 'quotes' },
+        { href: '/fournisseur/messages', label: 'Messages', icon: 'message', badge: 'unreadMessages', feature: 'messaging' },
         { href: '/fournisseur/reclamations', label: 'Réclamations', icon: 'alert', badge: 'disputesToHandle' },
-        { href: '/fournisseur/avis', label: 'Avis clients', icon: 'star', badge: 'reviewsToAnswer' },
+        { href: '/fournisseur/avis', label: 'Avis clients', icon: 'star', badge: 'reviewsToAnswer', feature: 'reviews' },
     ],
     admin: [
         { href: '/admin', label: 'Vue d\'ensemble', icon: 'chart', exact: true },
@@ -36,8 +36,13 @@ const menus = {
     ],
 };
 const items = computed(() => [
-    ...(menus[user.value?.role] || []),
+    ...(menus[user.value?.role] || []).filter((i) => !i.feature || page.props.features?.[i.feature] !== false),
     ...(user.value?.is_super_admin ? [
+        { section: 'Super administrateur' },
+        { href: '/admin/controle', label: 'Centre de contrôle', icon: 'toggle' },
+        { href: '/admin/statistiques', label: 'Statistiques et visites', icon: 'eye' },
+        { href: '/admin/referencement', label: 'Référencement (SEO)', icon: 'globe' },
+        { href: '/admin/journal', label: 'Journal d\'activité', icon: 'list' },
         { href: '/admin/parametres/site', label: 'Paramètres du site', icon: 'sliders' },
         { href: '/admin/parametres/paiement', label: 'Paramètres de paiement', icon: 'wallet' },
         { href: '/admin/parametres/messages', label: 'WhatsApp et SMS', icon: 'message' },
@@ -59,12 +64,15 @@ const isActive = (item) => {
             </div>
             <p class="shrink-0 px-5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ user?.role === 'admin' ? 'Administration' : 'Espace fournisseur' }}</p>
             <nav class="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
-                <Link v-for="item in items" :key="item.href" :href="item.href"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold"
-                    :class="isActive(item) ? 'bg-white/10 text-gold-500 hover:text-gold-500' : 'text-white/80 hover:bg-white/5 hover:text-white'">
-                    <Icon :name="item.icon" /> {{ item.label }}
-                    <span v-if="item.badge && page.props[item.badge]" class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1.5 text-[11px] font-extrabold text-navy-950">{{ page.props[item.badge] }}</span>
-                </Link>
+                <template v-for="item in items" :key="item.href || item.section">
+                    <p v-if="item.section" class="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-wider text-gold-500">{{ item.section }}</p>
+                    <Link v-else :href="item.href"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold"
+                        :class="isActive(item) ? 'bg-white/10 text-gold-500 hover:text-gold-500' : 'text-white/80 hover:bg-white/5 hover:text-white'">
+                        <Icon :name="item.icon" /> {{ item.label }}
+                        <span v-if="item.badge && page.props[item.badge]" class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1.5 text-[11px] font-extrabold text-navy-950">{{ page.props[item.badge] }}</span>
+                    </Link>
+                </template>
             </nav>
             <div class="flex shrink-0 items-center gap-2 border-t border-white/10 px-4 py-3">
                 <div class="min-w-0 flex-1">

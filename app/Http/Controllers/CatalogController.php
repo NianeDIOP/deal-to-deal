@@ -36,6 +36,9 @@ class CatalogController extends Controller
         $min = $filters['prix_min'] ?? null;
         $max = $filters['prix_max'] ?? null;
         $selection = $filters['selection'] ?? null;
+        if ($selection === 'offres' && ! \App\Support\Features::on('deals')) {
+            $selection = null;
+        }
 
         $products = Product::visible()
             ->withCardData()
@@ -70,7 +73,7 @@ class CatalogController extends Controller
             'filters' => $filters,
             'currentCategory' => $category?->only(['id', 'name', 'slug', 'parent_id']),
             // Vitrine d'un fournisseur : mêmes informations que sa carte (note, délai, année de vérification).
-            'currentShop' => $shop ? ShopPresenter::card($shop) : null,
+            'currentShop' => $shop && \App\Support\Features::on('shops_directory') ? ShopPresenter::card($shop) : null,
             'categories' => Category::roots()->active()->with(['children' => fn ($q) => $q->active()])->get(['id', 'name', 'slug', 'icon']),
         ]);
     }
@@ -100,6 +103,12 @@ class CatalogController extends Controller
             : null;
 
         return Inertia::render('Catalog/Show', [
+            // Texte et image vus par Google et dans les partages WhatsApp ou Facebook.
+            'meta' => [
+                'title' => $product->name.' · '.\App\Support\SiteSettings::name(),
+                'description' => $product->description ?: $product->name.' en gros, auprès de fournisseurs vérifiés du Sénégal.',
+                'image' => $product->image_url ? url($product->image_url) : null,
+            ],
             'product' => [
                 ...ProductPresenter::card($product),
                 'description' => $product->description,

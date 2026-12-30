@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\EnsureFeature;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSiteOpen;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\TrackPageView;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             EnsureSiteOpen::class,
+            TrackPageView::class,
         ]);
 
         // L'agrégateur envoie ses notifications sans jeton CSRF : elles sont vérifiées par signature.
@@ -31,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'super-admin' => EnsureSuperAdmin::class,
+            'feature' => EnsureFeature::class,
         ]);
 
         // Un utilisateur déjà connecté qui ouvre /connexion est renvoyé vers son espace.

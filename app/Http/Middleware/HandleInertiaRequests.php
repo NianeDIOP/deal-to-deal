@@ -25,7 +25,11 @@ class HandleInertiaRequests extends Middleware
                     'fournisseur' => \App\Support\SiteSettings::signupOpen('fournisseur'),
                 ],
                 'maintenance' => \App\Support\SiteSettings::maintenance(),
+                'company' => \App\Support\SiteSettings::company(),
+                'social' => array_filter(\App\Support\SiteSettings::social()),
             ],
+            // Fonctionnalités ouvertes ou coupées depuis le centre de contrôle.
+            'features' => fn () => \App\Support\Features::states(),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

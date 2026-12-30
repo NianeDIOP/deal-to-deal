@@ -40,7 +40,7 @@ class ProductPresenter
             'offers_count' => $offers->count(),
             ...$product->ratingSummary(),
             'category' => $product->category?->only(['id', 'name', 'icon']),
-            'shop' => $single?->shop?->only(['id', 'name', 'slug', 'city']),
+            'shop' => $single?->shop ? [...$single->shop->only(['id', 'name', 'slug', 'city']), 'is_official' => (bool) $single->shop->is_official] : null,
         ];
     }
 
@@ -67,6 +67,7 @@ class ProductPresenter
             'shop' => [
                 ...$offer->shop->only(['id', 'name', 'slug', 'city']),
                 'verified_at' => $offer->shop->verified_at?->toDateString(),
+                'is_official' => (bool) $offer->shop->is_official,
                 ...$offer->shop->ratingSummary(),
             ],
         ];

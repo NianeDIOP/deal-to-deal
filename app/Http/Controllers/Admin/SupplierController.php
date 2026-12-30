@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ShopStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
+use App\Support\Activity;
 use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class SupplierController extends Controller
             ->through(fn (Shop $s) => [
                 ...$s->only(['id', 'name', 'slug', 'city', 'phone', 'ninea', 'rccm', 'products_count']),
                 'status' => $s->status->value,
+                'is_official' => (bool) $s->is_official,
                 'status_label' => $s->status->label(),
                 'owner' => $s->owner?->only(['name', 'email', 'phone']),
                 'created_at' => $s->created_at?->toIso8601String(),
@@ -54,8 +56,19 @@ class SupplierController extends Controller
 
         if ($shop->wasChanged('status')) {
             Notify::shopReviewed($shop);
+            Activity::log('boutiques', "{$shop->name} : {$status->label()}");
         }
 
         return back()->with('success', "{$shop->name} : {$status->label()}.");
+    }
+
+    /** Boutique officielle de DEAL TO DEAL : badge, et première de la liste des fournisseurs. Super administrateur seulement. */
+    public function official(Request $request, Shop $shop): RedirectResponse
+    {
+        $data = $request->validate(['is_official' => ['required', 'boolean']]);
+        $shop->update(['is_official' => $data['is_official']]);
+        Activity::log('boutiques', $shop->name.($shop->is_official ? ' devient boutique officielle' : ' n\'est plus boutique officielle'));
+
+        return back()->with('success', $shop->is_official ? "{$shop->name} est la boutique officielle." : "{$shop->name} n'est plus boutique officielle.");
     }
 }

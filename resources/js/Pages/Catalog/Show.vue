@@ -13,6 +13,7 @@ import { fcfa, formatDate, formatNumber, plural, unitPriceFor } from '@/utils';
 const props = defineProps({ product: Object, offers: Array, similar: Array, reviews: Object, supplierOffer: Object });
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const on = (key) => page.props.features?.[key] !== false;
 
 const shownReviews = ref(5);
 
@@ -71,7 +72,7 @@ function addToCart() {
                     <div class="rounded-xl border border-navy-100 bg-navy-50 p-3 text-sm">
                         <p class="text-xs font-semibold uppercase tracking-wide text-muted">Offre choisie</p>
                         <p class="mt-0.5 flex flex-wrap items-center gap-2 font-extrabold">
-                            <Link :href="`/catalogue?fournisseur=${selected.shop.slug}`" class="text-ink hover:text-navy-600">{{ selected.shop.name }}</Link>
+                            <Link :href="`/catalogue?fournisseur=${selected.shop.slug}`" class="text-ink hover:text-navy-600">{{ selected.shop.name }}</Link> <span v-if="selected.shop.is_official" class="rounded bg-gold-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-navy-950">Officiel</span>
                             <span class="flex items-center gap-1 text-xs font-semibold text-emerald-700"><Icon name="shield" :size="13" /> Vérifié</span>
                         </p>
                         <p class="text-xs text-muted">{{ delay(selected.delivery_days) }} · Stock : {{ formatNumber(selected.stock) }} {{ plural(product.unit) }}</p>
@@ -97,10 +98,10 @@ function addToCart() {
                         <p class="text-xs text-muted">Commande minimum chez ce fournisseur : {{ formatNumber(selected.min_quantity) }} {{ plural(product.unit) }}. Grosse quantité ou personnalisation ? Demandez un devis gratuit à tous les fournisseurs.</p>
                         <p v-if="form.errors.quantity" class="error">{{ form.errors.quantity }}</p>
                         <div class="flex flex-wrap gap-3">
-                            <button v-if="user" type="button" class="btn-gold" :disabled="form.processing || selected.stock < selected.min_quantity" @click="addToCart"><Icon name="cart" /> Ajouter au panier</button>
-                            <Link v-else href="/connexion" class="btn-gold"><Icon name="cart" /> Se connecter pour commander</Link>
-                            <Link :href="`/demandes-de-devis/nouvelle?produit=${product.slug}&quantite=${form.quantity}`" class="btn-outline"><Icon name="quote" /> Demander un devis</Link>
-                            <Link :href="`/messages/${selected.shop.slug}?produit=${product.id}`" class="btn border border-line bg-white text-ink hover:bg-navy-50 hover:text-ink"><Icon name="message" /> Poser une question</Link>
+                            <button v-if="user && on('orders')" type="button" class="btn-gold" :disabled="form.processing || selected.stock < selected.min_quantity" @click="addToCart"><Icon name="cart" /> Ajouter au panier</button>
+                            <Link v-else-if="on('orders')" href="/connexion" class="btn-gold"><Icon name="cart" /> Se connecter pour commander</Link>
+                            <Link v-if="on('quotes')" :href="`/demandes-de-devis/nouvelle?produit=${product.slug}&quantite=${form.quantity}`" class="btn-outline"><Icon name="quote" /> Demander un devis</Link>
+                            <Link v-if="on('messaging')" :href="`/messages/${selected.shop.slug}?produit=${product.id}`" class="btn border border-line bg-white text-ink hover:bg-navy-50 hover:text-ink"><Icon name="message" /> Poser une question</Link>
                         </div>
                     </div>
                     <div v-else-if="supplierOffer" class="rounded-lg bg-navy-50 p-3 text-sm text-navy-900">
@@ -135,7 +136,7 @@ function addToCart() {
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-wrap items-center gap-1">
-                                            <span class="font-bold">{{ offer.shop.name }}</span>
+                                            <span class="font-bold">{{ offer.shop.name }}</span> <span v-if="offer.shop.is_official" class="rounded bg-gold-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-navy-950">Officiel</span>
                                             <span v-if="offer.id === cheapestId && offers.length > 1" class="rounded bg-gold-100 px-1.5 text-[10px] font-bold text-navy-900">Meilleur prix</span>
                                             <span v-if="offer.id === fastestId && offers.length > 1 && fastestId !== cheapestId" class="rounded bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700">Plus rapide</span>
                                         </span>
@@ -164,7 +165,7 @@ function addToCart() {
                 <p class="whitespace-pre-line text-sm text-ink/80">{{ product.description || 'Pas encore de description.' }}</p>
             </section>
 
-            <section id="avis" class="card scroll-mt-40 space-y-5 p-5">
+            <section v-if="on('reviews')" id="avis" class="card scroll-mt-40 space-y-5 p-5">
                 <h2 class="font-extrabold">Avis des acheteurs</h2>
                 <template v-if="product.reviews_count">
                     <RatingSummary :rating="product.rating" :count="product.reviews_count" :distribution="reviews.distribution" />

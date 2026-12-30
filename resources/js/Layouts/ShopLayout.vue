@@ -8,6 +8,8 @@ import FlashMessages from '@/Components/FlashMessages.vue';
 import InstallApp from '@/Components/InstallApp.vue';
 
 const page = usePage();
+// Fonctionnalités coupées depuis le centre de contrôle : leurs liens disparaissent.
+const on = (key) => page.props.features?.[key] !== false;
 const user = computed(() => page.props.auth.user);
 const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
 const search = ref(params.get('q') || '');
@@ -30,13 +32,15 @@ const guarantees = [
 ];
 
 // Menu du bas sur téléphone (acheteurs et visiteurs).
-const tabs = [
+const tabs = computed(() => [
     { href: '/', label: 'Accueil', icon: 'home' },
     { href: '/catalogue', label: 'Catalogue', icon: 'grid' },
-    { href: '/demandes-de-devis', label: 'Devis', icon: 'quote' },
+    { href: '/demandes-de-devis', label: 'Devis', icon: 'quote', feature: 'quotes' },
     { href: '/mes-commandes', label: 'Commandes', icon: 'box' },
-    { href: '/panier', label: 'Panier', icon: 'cart', badge: true },
-];
+    { href: '/panier', label: 'Panier', icon: 'cart', badge: true, feature: 'orders' },
+].filter((t) => !t.feature || on(t.feature)));
+const social = computed(() => Object.entries(page.props.site?.social || {}));
+const socialLabels = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', x: 'X' };
 const showTabs = computed(() => !user.value || user.value.role === 'acheteur');
 const isTab = (tab) => {
     const url = page.url.split('?')[0];
@@ -54,7 +58,7 @@ const spaceLink = computed(() => {
 <template>
     <div class="flex min-h-screen flex-col" :class="showTabs && 'pb-16 md:pb-0'">
         <!-- Bandeau « Installer l'application » (téléphone) -->
-        <InstallApp variant="banner" />
+        <InstallApp v-if="on('install_app')" variant="banner" />
 
         <!-- Bandeau supérieur -->
         <div class="bg-navy-950 text-[12px] text-white/80">
@@ -83,12 +87,12 @@ const spaceLink = computed(() => {
                     <button type="submit" class="bg-gold-500 px-4 text-navy-950 hover:bg-gold-400" aria-label="Rechercher"><Icon name="search" /></button>
                 </form>
                 <nav class="ml-auto flex items-center gap-3 text-white sm:gap-5 md:ml-0">
-                    <Link v-if="!user || user.role === 'acheteur'" href="/demandes-de-devis/nouvelle" class="hidden items-center gap-2 text-white hover:text-gold-500" :class="user ? '2xl:flex' : 'xl:flex'">
+                    <Link v-if="on('quotes') && (!user || user.role === 'acheteur')" href="/demandes-de-devis/nouvelle" class="hidden items-center gap-2 text-white hover:text-gold-500" :class="user ? '2xl:flex' : 'xl:flex'">
                         <Icon name="quote" />
                         <span class="text-xs leading-tight"><span class="block text-white/70">Publier une</span><span class="font-bold">Demande de devis</span></span>
                     </Link>
                     <template v-if="user">
-                        <Link v-if="user.role === 'acheteur'" href="/messages" class="flex items-center gap-2 text-white hover:text-gold-500" aria-label="Messages">
+                        <Link v-if="user.role === 'acheteur' && on('messaging')" href="/messages" class="flex items-center gap-2 text-white hover:text-gold-500" aria-label="Messages">
                             <span class="relative"><Icon name="message" /><span v-if="page.props.unreadMessages" class="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-gold-500 px-1 text-[10px] font-extrabold text-navy-950">{{ page.props.unreadMessages }}</span></span>
                             <span class="hidden text-xs leading-tight 2xl:block"><span class="block text-white/70">Vos</span><span class="font-bold">Messages</span></span>
                         </Link>
@@ -105,8 +109,8 @@ const spaceLink = computed(() => {
                         <Icon name="user" />
                         <span class="hidden text-xs leading-tight min-[430px]:block"><span class="hidden text-white/70 sm:block">Bonjour</span><span class="font-bold">Se connecter</span></span>
                     </Link>
-                    <InstallApp />
-                    <Link v-if="!user || user.role === 'acheteur'" href="/panier" class="relative flex items-center gap-2 text-white hover:text-gold-500">
+                    <InstallApp v-if="on('install_app')" />
+                    <Link v-if="on('orders') && (!user || user.role === 'acheteur')" href="/panier" class="relative flex items-center gap-2 text-white hover:text-gold-500">
                         <Icon name="cart" :size="22" />
                         <span v-if="page.props.cartCount" class="absolute -top-2 left-3 grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1 text-[11px] font-extrabold text-navy-950">{{ page.props.cartCount }}</span>
                         <span class="hidden whitespace-nowrap text-xs leading-tight sm:block" :class="page.props.cartTotal && 'pl-1.5'"><span v-if="page.props.cartTotal" class="block text-white/70">{{ fcfa(page.props.cartTotal) }}</span><span class="font-bold">Panier</span></span>
@@ -116,11 +120,11 @@ const spaceLink = computed(() => {
             <div class="bg-navy-800">
                 <div class="no-scrollbar mx-auto flex max-w-[1400px] items-center gap-5 overflow-x-auto px-4 py-1.5 text-[13px] font-semibold">
                     <Link href="/catalogue" class="flex shrink-0 items-center gap-1.5 rounded-md bg-white/15 px-3 py-1.5 text-white hover:bg-white/25 hover:text-white"><Icon name="grid" :size="15" /> Toutes les catégories</Link>
-                    <Link href="/catalogue?selection=offres" class="shrink-0 text-white/90 hover:text-gold-500">Offres du jour</Link>
+                    <Link v-if="on('deals')" href="/catalogue?selection=offres" class="shrink-0 text-white/90 hover:text-gold-500">Offres du jour</Link>
                     <Link href="/catalogue?selection=expedition" class="shrink-0 text-white/90 hover:text-gold-500">Prêt à expédier</Link>
-                    <Link href="/fournisseurs" class="shrink-0 text-white/90 hover:text-gold-500">Fournisseurs vérifiés</Link>
+                    <Link v-if="on('shops_directory')" href="/fournisseurs" class="shrink-0 text-white/90 hover:text-gold-500">Fournisseurs vérifiés</Link>
                     <Link v-for="c in page.props.menuCategories" :key="c.id" :href="`/catalogue?categorie=${c.slug}`" class="shrink-0 text-white/90 hover:text-gold-500">{{ c.name }}</Link>
-                    <Link v-if="!user || user.role === 'acheteur'" href="/demandes-de-devis" class="shrink-0 text-white/90 hover:text-gold-500">Demandes de devis</Link>
+                    <Link v-if="on('quotes') && (!user || user.role === 'acheteur')" href="/demandes-de-devis" class="shrink-0 text-white/90 hover:text-gold-500">Demandes de devis</Link>
                     <span class="ml-auto hidden shrink-0 items-center gap-1.5 text-gold-500 min-[1400px]:flex"><Icon name="truck" :size="16" /> Livraison offerte à Dakar dès 300 000 FCFA</span>
                 </div>
             </div>
@@ -153,16 +157,22 @@ const spaceLink = computed(() => {
                         <li v-if="page.props.site.email"><a :href="'mailto:' + page.props.site.email" class="text-white/70 hover:text-gold-500">{{ page.props.site.email }}</a></li>
                         <li v-if="page.props.site.hours">{{ page.props.site.hours }}</li>
                     </ul>
+                    <div v-if="social.length" class="mt-4 flex flex-wrap gap-2">
+                        <a v-for="[key, href] in social" :key="key" :href="href" target="_blank" rel="noopener" :aria-label="socialLabels[key]" :title="socialLabels[key]"
+                            class="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white hover:bg-gold-500 hover:text-navy-950">
+                            <Icon :name="key === 'x' ? 'xbrand' : key" :size="15" />
+                        </a>
+                    </div>
                 </div>
                 <div>
                     <p class="mb-3 font-bold text-white">Acheter</p>
                     <ul class="space-y-2 text-xs">
                         <li><Link href="/catalogue" class="text-white/70 hover:text-gold-500">Tout le catalogue</Link></li>
-                        <li><Link href="/catalogue?selection=offres" class="text-white/70 hover:text-gold-500">Offres du jour</Link></li>
+                        <li v-if="on('deals')"><Link href="/catalogue?selection=offres" class="text-white/70 hover:text-gold-500">Offres du jour</Link></li>
                         <li><Link href="/catalogue?selection=expedition" class="text-white/70 hover:text-gold-500">Prêt à expédier</Link></li>
-                        <li><Link href="/fournisseurs" class="text-white/70 hover:text-gold-500">Fournisseurs vérifiés</Link></li>
+                        <li v-if="on('shops_directory')"><Link href="/fournisseurs" class="text-white/70 hover:text-gold-500">Fournisseurs vérifiés</Link></li>
                         <li><Link href="/catalogue?tri=ventes" class="text-white/70 hover:text-gold-500">Meilleures ventes</Link></li>
-                        <li><Link href="/demandes-de-devis/nouvelle" class="text-white/70 hover:text-gold-500">Demander un devis</Link></li>
+                        <li v-if="on('quotes')"><Link href="/demandes-de-devis/nouvelle" class="text-white/70 hover:text-gold-500">Demander un devis</Link></li>
                         <li><Link href="/mes-commandes" class="text-white/70 hover:text-gold-500">Suivre une commande</Link></li>
                         <li><Link href="/reclamations" class="text-white/70 hover:text-gold-500">Mes réclamations</Link></li>
                     </ul>
@@ -185,10 +195,14 @@ const spaceLink = computed(() => {
                     </div>
                 </div>
             </div>
-            <div class="border-t border-white/10 py-4 text-center text-[11px]">© {{ new Date().getFullYear() }} {{ page.props.appName }} · {{ page.props.site?.address || 'Dakar, Sénégal' }}</div>
+            <div class="border-t border-white/10 px-4 py-4 text-center text-[11px]">
+                © {{ new Date().getFullYear() }} {{ page.props.site?.company?.legal_name || page.props.appName }} · {{ page.props.site?.address || 'Dakar, Sénégal' }}
+                <template v-if="page.props.site?.company?.ninea"> · NINEA {{ page.props.site.company.ninea }}</template>
+                <template v-if="page.props.site?.company?.rccm"> · RCCM {{ page.props.site.company.rccm }}</template>
+            </div>
         </footer>
 
-        <nav v-if="showTabs" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Menu principal">
+        <nav v-if="showTabs" class="fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Menu principal" :style="{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }">
             <Link v-for="t in tabs" :key="t.href" :href="t.href" class="relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold" :class="isTab(t) ? 'text-navy-600' : 'text-muted'">
                 <Icon :name="t.icon" :size="22" />
                 <span v-if="t.badge && page.props.cartCount" class="absolute left-1/2 top-1 ml-1 grid h-4 min-w-4 place-items-center rounded-full bg-gold-500 px-1 text-[10px] font-extrabold text-navy-950">{{ page.props.cartCount }}</span>

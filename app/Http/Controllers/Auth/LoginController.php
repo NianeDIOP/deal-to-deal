@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Activity;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,9 @@ class LoginController extends Controller
 
         if (! Auth::attempt($credentials + ['password' => $data['password'], 'is_active' => true], $request->boolean('remember'))) {
             RateLimiter::hit($key);
+            // Identifiant à moitié masqué : le journal montre les essais sans exposer le compte.
+            $who = $credentials['login_phone'] ?? $credentials['email'];
+            Activity::log('connexion', 'Connexion refusée pour '.Str::mask($who, '•', 2, max(1, strlen($who) - 5)), null);
             throw ValidationException::withMessages([
                 'login' => isset($credentials['login_phone']) ? 'Numéro ou mot de passe incorrect.' : 'Adresse e-mail ou mot de passe incorrect.',
             ]);
@@ -55,6 +59,10 @@ class LoginController extends Controller
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
+        // Connexions de l'équipe et des fournisseurs (les acheteurs sont trop nombreux pour le journal).
+        if (! $request->user()->isBuyer()) {
+            Activity::log('connexion', $request->user()->name.' ('.$request->user()->role->label().') s\'est connecté');
+        }
 
         return redirect()->intended(route($request->user()->role->homeRoute()));
     }

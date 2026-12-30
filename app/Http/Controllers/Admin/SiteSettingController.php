@@ -43,12 +43,16 @@ class SiteSettingController extends Controller
                 'contact_whatsapp' => $contact['whatsapp'] ?? '',
                 'address' => $contact['address'] ?? '',
                 'hours' => $contact['hours'] ?? '',
+                'company' => array_map(fn ($v) => $v ?? '', SiteSettings::company()),
+                'social' => array_map(fn ($v) => $v ?? '', SiteSettings::social()),
                 'signup_buyers' => SiteSettings::signupOpen('acheteur'),
                 'signup_suppliers' => SiteSettings::signupOpen('fournisseur'),
                 'maintenance' => SiteSettings::maintenance(),
                 'maintenance_message' => Setting::value('site.maintenance_message') ?? '',
                 'rules' => collect(SiteSettings::RULES)->mapWithKeys(fn ($r, $key) => [$key => SiteSettings::rule($key)]),
             ],
+            'companyFields' => SiteSettings::COMPANY,
+            'socialFields' => SiteSettings::SOCIAL,
             'rules' => collect(SiteSettings::RULES)->map(fn ($r, $key) => ['key' => $key, 'label' => $r[0], 'min' => $r[1], 'max' => $r[2]])->values(),
             'mail' => [
                 'custom' => SiteSettings::mailCustom(),
@@ -92,8 +96,12 @@ class SiteSettingController extends Controller
             'signup_suppliers' => ['boolean'],
             'maintenance' => ['boolean'],
             'maintenance_message' => ['nullable', 'string', 'max:500'],
+            'company' => ['array'],
+            'company.*' => ['nullable', 'string', 'max:80'],
+            'social' => ['array'],
+            'social.*' => ['nullable', 'url:https', 'max:255'],
             ...$rules,
-        ], [], ['current_password' => 'mot de passe', 'name' => 'nom du site', 'contact_email' => 'e-mail de contact']);
+        ], ['social.*.url' => 'Collez l\'adresse complète de la page, qui commence par https://.'], ['current_password' => 'mot de passe', 'name' => 'nom du site', 'contact_email' => 'e-mail de contact']);
 
         foreach (['contact_phone' => 'téléphone', 'contact_whatsapp' => 'WhatsApp'] as $field => $label) {
             if (filled($data[$field] ?? null)) {
@@ -121,6 +129,16 @@ class SiteSettingController extends Controller
         ];
         foreach (SiteSettings::RULES as $key => $r) {
             $values["rules.{$key}"] = (string) (int) $data['rules'][$key];
+        }
+        $extra = [];
+        foreach (['company' => SiteSettings::COMPANY, 'social' => SiteSettings::SOCIAL] as $group => $fields) {
+            foreach ($fields as $key => $label) {
+                $value = $clean($data[$group][$key] ?? null);
+                if ((string) $value !== (string) Setting::value("site.{$group}.{$key}")) {
+                    $extra[] = "Site · {$label} : ".($value ?? 'effacé');
+                }
+                $values["site.{$group}.{$key}"] = $value;
+            }
         }
 
         $onOff = fn ($v) => $v === '1' ? 'ouvertes' : 'fermées';
@@ -158,6 +176,8 @@ class SiteSettingController extends Controller
                 $changes[] = "Site · {$label} : ".SiteSettings::rule($key).' → '.$values["rules.{$key}"];
             }
         }
+
+        $changes = [...$changes, ...$extra];
 
         return $this->save($request, $values, $changes, 'Paramètres du site modifiés', 'Paramètres du site enregistrés.');
     }

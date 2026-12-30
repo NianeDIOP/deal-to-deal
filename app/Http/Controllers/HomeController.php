@@ -23,7 +23,7 @@ class HomeController extends Controller
         $buyer = $request->user()?->isBuyer() ? $request->user() : null;
         $cards = fn () => Product::visible()->withCardData();
 
-        $deals = ProductPresenter::cards($cards()
+        $deals = ! \App\Support\Features::on('deals') ? collect() : ProductPresenter::cards($cards()
             ->whereHas('offers', fn ($q) => $q->selling()->onPromo())->take(30)->get())
             // Une promotion n'est mise en avant que si elle porte sur l'offre la moins chère.
             ->filter(fn (array $p) => $p['promo_percent'])

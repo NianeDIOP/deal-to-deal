@@ -13,7 +13,8 @@ class ShopController extends Controller
     {
         $shops = Shop::approved()
             ->withCount(['offers as products_count' => fn ($q) => $q->visible()])
-            ->orderByDesc('products_count')->orderBy('name')
+            // La boutique officielle de DEAL TO DEAL d'abord.
+            ->orderByDesc('is_official')->orderByDesc('products_count')->orderBy('name')
             ->paginate(12)
             ->through(fn (Shop $s) => ShopPresenter::card($s));
 

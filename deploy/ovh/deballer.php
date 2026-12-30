@@ -34,6 +34,9 @@ foreach (['storage', 'storage/framework', 'storage/framework/cache', 'storage/fr
 $test = $target . '/index.php';
 if (is_file($test) && str_contains((string) file_get_contents($test), 'Test DEAL TO DEAL')) { @unlink($test); }
 
+// Fichiers retirés du site (remplacés par une page qui se règle depuis l'administration).
+foreach (['public/robots.txt'] as $old) { if (is_file($target . '/' . $old)) { @unlink($target . '/' . $old); } }
+
 // Jeton d'installation : un nouveau si la page a été fermée.
 $env = (string) @file_get_contents($envFile);
 $token = preg_match('/^INSTALL_TOKEN=([A-Za-z0-9]*)\s*$/m', $env, $m) ? $m[1] : '';

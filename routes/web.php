@@ -18,8 +18,12 @@ use Illuminate\Support\Facades\Route;
 
 // Pages publiques
 Route::get('/', HomeController::class)->name('home');
+
+// Moteurs de recherche
+Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap']);
 Route::get('/catalogue', [CatalogController::class, 'index'])->name('catalog.index');
-Route::get('/fournisseurs', [ShopController::class, 'index'])->name('shops.index');
+Route::get('/fournisseurs', [ShopController::class, 'index'])->middleware('feature:shops_directory')->name('shops.index');
 Route::get('/produits/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Connexion et inscription
@@ -54,24 +58,24 @@ Route::get('/litiges/photos/{message}/{index}', [DisputeController::class, 'phot
 
 // Espace acheteur
 Route::middleware(['auth', 'role:acheteur'])->group(function () {
-    Route::get('/panier', [Buyer\CartController::class, 'index'])->name('cart.index');
-    Route::post('/panier', [Buyer\CartController::class, 'store'])->name('cart.store');
-    Route::patch('/panier/{item}', [Buyer\CartController::class, 'update'])->name('cart.update');
-    Route::delete('/panier/{item}', [Buyer\CartController::class, 'destroy'])->name('cart.destroy');
+    Route::get('/panier', [Buyer\CartController::class, 'index'])->middleware('feature:orders')->name('cart.index');
+    Route::post('/panier', [Buyer\CartController::class, 'store'])->middleware('feature:orders')->name('cart.store');
+    Route::patch('/panier/{item}', [Buyer\CartController::class, 'update'])->middleware('feature:orders')->name('cart.update');
+    Route::delete('/panier/{item}', [Buyer\CartController::class, 'destroy'])->middleware('feature:orders')->name('cart.destroy');
 
-    Route::get('/commande', [Buyer\CheckoutController::class, 'create'])->name('checkout.create');
-    Route::post('/commande', [Buyer\CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/commande', [Buyer\CheckoutController::class, 'create'])->middleware('feature:orders')->name('checkout.create');
+    Route::post('/commande', [Buyer\CheckoutController::class, 'store'])->middleware('feature:orders')->name('checkout.store');
 
-    Route::get('/demandes-de-devis', [Buyer\QuoteRequestController::class, 'index'])->name('quotes.index');
-    Route::get('/demandes-de-devis/nouvelle', [Buyer\QuoteRequestController::class, 'create'])->name('quotes.create');
-    Route::post('/demandes-de-devis', [Buyer\QuoteRequestController::class, 'store'])->name('quotes.store');
-    Route::get('/demandes-de-devis/{quoteRequest}', [Buyer\QuoteRequestController::class, 'show'])->name('quotes.show');
-    Route::post('/demandes-de-devis/{quoteRequest}/devis/{quote}/accepter', [Buyer\QuoteRequestController::class, 'accept'])->name('quotes.accept');
-    Route::post('/demandes-de-devis/{quoteRequest}/fermer', [Buyer\QuoteRequestController::class, 'close'])->name('quotes.close');
+    Route::get('/demandes-de-devis', [Buyer\QuoteRequestController::class, 'index'])->middleware('feature:quotes')->name('quotes.index');
+    Route::get('/demandes-de-devis/nouvelle', [Buyer\QuoteRequestController::class, 'create'])->middleware('feature:quotes')->name('quotes.create');
+    Route::post('/demandes-de-devis', [Buyer\QuoteRequestController::class, 'store'])->middleware('feature:quotes')->name('quotes.store');
+    Route::get('/demandes-de-devis/{quoteRequest}', [Buyer\QuoteRequestController::class, 'show'])->middleware('feature:quotes')->name('quotes.show');
+    Route::post('/demandes-de-devis/{quoteRequest}/devis/{quote}/accepter', [Buyer\QuoteRequestController::class, 'accept'])->middleware('feature:quotes')->name('quotes.accept');
+    Route::post('/demandes-de-devis/{quoteRequest}/fermer', [Buyer\QuoteRequestController::class, 'close'])->middleware('feature:quotes')->name('quotes.close');
 
-    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
-    Route::get('/messages/{shop:slug}', [MessageController::class, 'showForBuyer'])->name('messages.show');
-    Route::post('/messages/{shop:slug}', [MessageController::class, 'storeForBuyer'])->middleware('throttle:30,1')->name('messages.store');
+    Route::get('/messages', [MessageController::class, 'index'])->middleware('feature:messaging')->name('messages.index');
+    Route::get('/messages/{shop:slug}', [MessageController::class, 'showForBuyer'])->middleware('feature:messaging')->name('messages.show');
+    Route::post('/messages/{shop:slug}', [MessageController::class, 'storeForBuyer'])->middleware('feature:messaging')->middleware('throttle:30,1')->name('messages.store');
 
     Route::get('/mes-commandes', [Buyer\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mes-commandes/{order}', [Buyer\OrderController::class, 'show'])->name('orders.show');
@@ -86,7 +90,7 @@ Route::middleware(['auth', 'role:acheteur'])->group(function () {
     Route::get('/paiement/{payment}/retour', [PaymentController::class, 'back'])->name('payments.return');
     Route::get('/paiement/{payment}/simulateur', [PaymentController::class, 'simulator'])->name('payments.simulator');
     Route::post('/paiement/{payment}/simulateur', [PaymentController::class, 'simulate']);
-    Route::post('/mes-commandes/{order}/avis', [Buyer\ReviewController::class, 'store'])->name('orders.review');
+    Route::post('/mes-commandes/{order}/avis', [Buyer\ReviewController::class, 'store'])->middleware('feature:reviews')->name('orders.review');
 });
 
 // Espace fournisseur
@@ -96,17 +100,17 @@ Route::middleware(['auth', 'role:fournisseur'])->prefix('fournisseur')->name('su
         ->except('show')
         ->parameters(['produits' => 'offer'])
         ->names('products');
-    Route::get('/demandes-de-devis', [Supplier\QuoteRequestController::class, 'index'])->name('quotes.index');
-    Route::get('/demandes-de-devis/{quoteRequest}', [Supplier\QuoteRequestController::class, 'show'])->name('quotes.show');
-    Route::post('/demandes-de-devis/{quoteRequest}/devis', [Supplier\QuoteRequestController::class, 'respond'])->name('quotes.respond');
-    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
-    Route::get('/messages/{buyer}', [MessageController::class, 'showForSupplier'])->name('messages.show');
-    Route::post('/messages/{buyer}', [MessageController::class, 'storeForSupplier'])->middleware('throttle:30,1')->name('messages.store');
+    Route::get('/demandes-de-devis', [Supplier\QuoteRequestController::class, 'index'])->middleware('feature:quotes')->name('quotes.index');
+    Route::get('/demandes-de-devis/{quoteRequest}', [Supplier\QuoteRequestController::class, 'show'])->middleware('feature:quotes')->name('quotes.show');
+    Route::post('/demandes-de-devis/{quoteRequest}/devis', [Supplier\QuoteRequestController::class, 'respond'])->middleware('feature:quotes')->name('quotes.respond');
+    Route::get('/messages', [MessageController::class, 'index'])->middleware('feature:messaging')->name('messages.index');
+    Route::get('/messages/{buyer}', [MessageController::class, 'showForSupplier'])->middleware('feature:messaging')->name('messages.show');
+    Route::post('/messages/{buyer}', [MessageController::class, 'storeForSupplier'])->middleware('feature:messaging')->middleware('throttle:30,1')->name('messages.store');
     Route::get('/reclamations', [DisputeController::class, 'index'])->name('disputes.index');
     Route::get('/reclamations/{dispute}', [DisputeController::class, 'show'])->name('disputes.show');
     Route::post('/reclamations/{dispute}/messages', [DisputeController::class, 'message'])->middleware('throttle:30,1')->name('disputes.message');
-    Route::get('/avis', [Supplier\ReviewController::class, 'index'])->name('reviews.index');
-    Route::post('/avis/{review}/reponse', [Supplier\ReviewController::class, 'reply'])->name('reviews.reply');
+    Route::get('/avis', [Supplier\ReviewController::class, 'index'])->middleware('feature:reviews')->name('reviews.index');
+    Route::post('/avis/{review}/reponse', [Supplier\ReviewController::class, 'reply'])->middleware('feature:reviews')->name('reviews.reply');
     Route::get('/commandes', [Supplier\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Supplier\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Supplier\OrderController::class, 'update'])->name('orders.update');
@@ -144,6 +148,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
     Route::middleware('super-admin')->group(function () {
+        // Centre de contrôle
+        Route::get('/controle', [Admin\ControlCenterController::class, 'index'])->name('control');
+        Route::put('/controle', [Admin\ControlCenterController::class, 'update'])->middleware('throttle:10,1');
+        Route::get('/statistiques', [Admin\StatsController::class, 'index'])->name('stats');
+        Route::get('/referencement', [Admin\SeoSettingController::class, 'edit'])->name('seo');
+        Route::put('/referencement', [Admin\SeoSettingController::class, 'update'])->middleware('throttle:10,1');
+        Route::get('/journal', [Admin\JournalController::class, 'index'])->name('journal');
+        Route::post('/utilisateurs', [Admin\UserController::class, 'store'])->middleware('throttle:10,1')->name('users.store');
+        Route::post('/utilisateurs/{user}/lien', [Admin\UserController::class, 'link'])->middleware('throttle:10,1')->name('users.link');
+        Route::patch('/fournisseurs/{shop}/officielle', [Admin\SupplierController::class, 'official'])->name('suppliers.official');
         Route::get('/parametres/paiement', [Admin\PaymentSettingController::class, 'edit'])->name('settings.payment');
         Route::put('/parametres/paiement', [Admin\PaymentSettingController::class, 'update'])->middleware('throttle:10,1');
         Route::get('/parametres/messages', [Admin\MessagingSettingController::class, 'edit'])->name('settings.messages');
