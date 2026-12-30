@@ -80,7 +80,11 @@
         </form>
     @endif
 
-    <div class="card warn">Une fois le site en ligne et vérifié, vous pouvez vider la ligne <code>INSTALL_TOKEN</code> du fichier .env pour fermer cette page. Il faudra la remettre avant la prochaine mise à jour.</div>
+    <div class="card warn">
+        <h2>Fermer cette page</h2>
+        <p>Une fois le site vérifié, fermez cette page : son adresse ne marchera plus. À la prochaine mise à jour, le script de décompression crée une nouvelle adresse.</p>
+        <form method="post" action="/installation/{{ $token }}/fermer"><button>Fermer la page d'installation</button></form>
+    </div>
 </main>
 </body>
 </html>

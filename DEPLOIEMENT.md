@@ -96,7 +96,8 @@ Pour garder une copie chez vous, une fois par semaine : onglet « Bases de donn�
 
 ## A.9 Sécurité
 
-- La page d'installation n'est accessible qu'avec le jeton, long de 48 caractères. Une fois le site en ligne et vérifié, videz la ligne `INSTALL_TOKEN` du `.env` en ligne pour la fermer, et remettez-la avant la prochaine mise à jour.
+- La page d'installation n'est accessible qu'avec le jeton, long de 48 caractères. Une fois le site vérifié, cliquez sur **« Fermer la page d'installation »** en bas de la page : la ligne `INSTALL_TOKEN` du `.env` en ligne est vidée et l'adresse ne marche plus.
+- Mise à jour suivante : envoyez `deal.zip` et le script de décompression (`deploy/ovh/deballer.php`, renommé `deballer-<code au hasard>.php`) dans `deal/public`, puis ouvrez le script. Il décompresse, crée un **nouveau jeton** si la page était fermée et affiche la nouvelle adresse d'installation. Lancez l'installation, puis refermez la page.
 - Ne gardez pas les mots de passe de l'hébergement dans un fichier texte. Changez ceux qui ont circulé (FTP et base) depuis l'espace client, puis mettez à jour `DB_PASSWORD` dans le `.env` en ligne.
 - Le dossier racine doit être `deal/public`. Si OVHcloud ne le permet pas, le fichier `deal/.htaccess` renvoie tout vers `public/` et refuse l'accès aux fichiers cachés.
 

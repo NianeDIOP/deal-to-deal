@@ -60,4 +60,23 @@ class InstallationTest extends TestCase
             ->assertSee('Installation terminée')->assertSee('Mettre la base de données à jour');
         $this->assertGreaterThan(0, \App\Models\Category::count());
     }
+
+    public function test_page_can_be_closed_from_itself(): void
+    {
+        $dir = sys_get_temp_dir().'/d2d-install-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/.env', "APP_NAME=Test\nINSTALL_TOKEN=".self::TOKEN."\nDB_HOST=localhost\n");
+        $this->app->useEnvironmentPath($dir);
+        config(['marketplace.install_token' => self::TOKEN]);
+
+        $this->get('/installation/'.self::TOKEN)->assertOk()->assertSee("Fermer la page d'installation", false);
+        $this->post('/installation/'.self::TOKEN.'/fermer')->assertOk()->assertSee("Page d'installation fermée", false);
+
+        $this->assertSame("APP_NAME=Test\nINSTALL_TOKEN=\nDB_HOST=localhost\n", file_get_contents($dir.'/.env'));
+        $this->get('/installation/'.self::TOKEN)->assertNotFound();
+        $this->post('/installation/'.self::TOKEN.'/fermer')->assertNotFound();
+
+        unlink($dir.'/.env');
+        rmdir($dir);
+    }
 }

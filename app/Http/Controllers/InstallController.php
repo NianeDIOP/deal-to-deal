@@ -140,6 +140,33 @@ class InstallController extends Controller
             'fieldErrors' => [], 'old' => [], 'created' => $user->email]);
     }
 
+    /**
+     * Ferme la page : vide INSTALL_TOKEN dans le .env (et dans la configuration en cache).
+     * À la mise à jour suivante, le script de décompression crée un nouveau jeton.
+     */
+    public function close(string $token): View
+    {
+        $this->guard($token);
+
+        $file = app()->environmentFilePath();
+        $env = is_file($file) ? (string) file_get_contents($file) : '';
+        $closed = preg_replace('/^INSTALL_TOKEN=.*$/m', 'INSTALL_TOKEN=', $env, -1, $count);
+        if ($count === 0 || file_put_contents($file, $closed) === false) {
+            return view('installation-fermee', ['ok' => false]);
+        }
+
+        config(['marketplace.install_token' => null]);
+        if (app()->configurationIsCached() && ! app()->runningUnitTests()) {
+            try {
+                Artisan::call('config:cache');
+            } catch (Throwable) {
+                Artisan::call('config:clear');
+            }
+        }
+
+        return view('installation-fermee', ['ok' => true]);
+    }
+
     private function guard(string $token): void
     {
         $expected = (string) config('marketplace.install_token');
