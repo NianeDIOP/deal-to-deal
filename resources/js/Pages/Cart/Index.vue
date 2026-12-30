@@ -20,7 +20,7 @@ function remove(line) {
     <Head title="Panier" />
     <ShopLayout>
         <div class="mx-auto max-w-[1400px] px-4">
-            <h1 class="mb-4 text-2xl font-extrabold">Mon panier <span class="text-base font-semibold text-muted">({{ cart.count }} articles)</span></h1>
+            <h1 class="mb-4 text-2xl font-extrabold">Mon panier <span class="text-base font-semibold text-muted">({{ cart.count }} article{{ cart.count > 1 ? 's' : '' }})</span></h1>
 
             <div v-if="!cart.count" class="card p-10 text-center">
                 <Icon name="cart" :size="40" class="mx-auto text-navy-600" />
@@ -31,9 +31,9 @@ function remove(line) {
             <div v-else class="grid gap-6 lg:grid-cols-[1fr_340px]">
                 <div class="space-y-4">
                     <div v-for="group in cart.groups" :key="group.shop.id" class="card overflow-hidden">
-                        <div class="flex items-center justify-between border-b border-line bg-navy-50 px-4 py-3">
-                            <p class="flex items-center gap-2 font-bold"><Icon name="store" :size="16" /> {{ group.shop.name }} <span class="text-xs font-normal text-muted">· {{ group.shop.city }}</span></p>
-                            <p class="text-xs text-muted">Livraison : <span class="font-semibold text-ink">{{ group.delivery_fee ? fcfa(group.delivery_fee) : 'offerte' }}</span></p>
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-navy-50 px-4 py-3">
+                            <p class="flex min-w-0 items-center gap-2 font-bold"><Icon name="store" :size="16" class="shrink-0" /> <span class="truncate">{{ group.shop.name }}</span> <span class="shrink-0 text-xs font-normal text-muted">· {{ group.shop.city }}</span></p>
+                            <p class="whitespace-nowrap text-xs text-muted">Livraison : <span class="font-semibold text-ink">{{ group.delivery_fee ? fcfa(group.delivery_fee) : 'offerte' }}</span></p>
                         </div>
                         <div v-for="line in group.lines" :key="line.id" class="flex flex-wrap gap-4 border-b border-line p-4 last:border-0">
                             <ProductImage :src="line.product.image_url" :icon="line.product.category_icon" class="h-20 w-20 shrink-0" />

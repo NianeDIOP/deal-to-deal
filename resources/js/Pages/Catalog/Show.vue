@@ -71,7 +71,7 @@ function addToCart() {
                     <div class="rounded-xl border border-navy-100 bg-navy-50 p-3 text-sm">
                         <p class="text-xs font-semibold uppercase tracking-wide text-muted">Offre choisie</p>
                         <p class="mt-0.5 flex flex-wrap items-center gap-2 font-extrabold">
-                            {{ selected.shop.name }}
+                            <Link :href="`/catalogue?fournisseur=${selected.shop.slug}`" class="text-ink hover:text-navy-600">{{ selected.shop.name }}</Link>
                             <span class="flex items-center gap-1 text-xs font-semibold text-emerald-700"><Icon name="shield" :size="13" /> Vérifié</span>
                         </p>
                         <p class="text-xs text-muted">{{ delay(selected.delivery_days) }} · Stock : {{ formatNumber(selected.stock) }} {{ plural(product.unit) }}</p>

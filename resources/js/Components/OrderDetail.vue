@@ -36,7 +36,7 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
         </div>
 
         <div class="grid gap-4 lg:grid-cols-[1fr_300px]">
-            <div class="card overflow-hidden">
+            <div class="card self-start overflow-hidden">
                 <table v-stack class="data-table">
                     <thead><tr><th>Produit</th><th class="text-right">Prix unitaire</th><th class="text-right">Quantité</th><th class="text-right">Total</th></tr></thead>
                     <tbody>
@@ -48,9 +48,9 @@ defineProps({ order: Object, party: { type: String, default: 'shop' } });
                                     <span v-else class="font-semibold">{{ item.product_name }}</span>
                                 </div>
                             </td>
-                            <td class="text-right">{{ fcfa(item.unit_price) }}</td>
-                            <td class="text-right">{{ item.quantity }} {{ item.quantity > 1 ? plural(item.unit) : item.unit }}</td>
-                            <td class="text-right font-bold">{{ fcfa(item.line_total) }}</td>
+                            <td class="whitespace-nowrap text-right">{{ fcfa(item.unit_price) }}</td>
+                            <td class="whitespace-nowrap text-right">{{ item.quantity }} {{ item.quantity > 1 ? plural(item.unit) : item.unit }}</td>
+                            <td class="whitespace-nowrap text-right font-bold">{{ fcfa(item.line_total) }}</td>
                         </tr>
                     </tbody>
                 </table>

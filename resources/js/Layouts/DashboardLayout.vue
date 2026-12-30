@@ -80,8 +80,8 @@ const isActive = (item) => {
         <div class="flex-1 min-w-0">
             <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white px-4 py-3 lg:px-8">
                 <button class="text-navy-900 lg:hidden" aria-label="Ouvrir le menu" @click="open = true"><Icon name="menu" /></button>
-                <h1 class="text-lg font-extrabold text-ink">{{ title }}</h1>
-                <div class="ml-auto"><slot name="actions" /></div>
+                <h1 class="min-w-0 truncate text-base font-extrabold text-ink sm:text-lg">{{ title }}</h1>
+                <div class="ml-auto shrink-0"><slot name="actions" /></div>
             </header>
             <main class="px-4 py-6 lg:px-8">
                 <FlashMessages />

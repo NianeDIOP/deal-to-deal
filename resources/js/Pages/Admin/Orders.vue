@@ -31,9 +31,9 @@ const load = (extra = {}) => router.get('/admin/commandes', { statut: props.filt
                 <thead><tr><th>Référence</th><th>Acheteur</th><th>Fournisseur</th><th>Date</th><th>Paiement</th><th class="text-right">Montant</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="o in orders.data" :key="o.id">
-                        <td class="font-bold"><Link :href="`/admin/commandes/${o.id}`" class="text-navy-900 hover:underline">{{ o.reference }}</Link></td>
-                        <td>{{ o.buyer?.company_name || o.buyer?.name }}<span class="block text-xs text-muted">{{ o.buyer?.phone }}</span></td>
-                        <td>{{ o.shop?.name }}</td>
+                        <td class="whitespace-nowrap font-bold"><Link :href="`/admin/commandes/${o.id}`" class="text-navy-900 hover:underline">{{ o.reference }}</Link></td>
+                        <td class="min-w-36">{{ o.buyer?.company_name || o.buyer?.name }}<span class="block text-xs text-muted">{{ o.buyer?.phone }}</span></td>
+                        <td class="min-w-32">{{ o.shop?.name }}</td>
                         <td class="whitespace-nowrap">{{ formatDate(o.created_at) }}</td>
                         <td class="whitespace-nowrap">{{ o.payment_method_label }}<span class="block"><StatusBadge :status="o.payment_status" :label="o.payment_status_label" /></span></td>
                         <td class="whitespace-nowrap text-right font-bold">{{ fcfa(o.total) }}</td>

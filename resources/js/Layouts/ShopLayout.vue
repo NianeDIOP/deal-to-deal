@@ -74,7 +74,7 @@ const spaceLink = computed(() => {
         <header class="sticky top-0 z-30 bg-navy-900 shadow-md">
             <div class="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-6">
                 <Logo light />
-                <form class="order-3 flex w-full overflow-hidden rounded-lg border-2 border-gold-500 bg-white md:order-none md:flex-1" @submit.prevent="submitSearch">
+                <form class="order-3 flex w-full overflow-hidden rounded-lg border-2 border-gold-500 bg-white md:order-none md:min-w-[280px] md:flex-1" @submit.prevent="submitSearch">
                     <select v-model="searchCategory" class="hidden border-r border-line bg-navy-50 px-3 text-xs font-semibold text-ink focus:outline-none sm:block" aria-label="Catégorie">
                         <option value="">Toutes catégories</option>
                         <option v-for="c in page.props.menuCategories" :key="c.id" :value="c.slug">{{ c.name }}</option>
@@ -83,22 +83,22 @@ const spaceLink = computed(() => {
                     <button type="submit" class="bg-gold-500 px-4 text-navy-950 hover:bg-gold-400" aria-label="Rechercher"><Icon name="search" /></button>
                 </form>
                 <nav class="ml-auto flex items-center gap-3 text-white sm:gap-5 md:ml-0">
-                    <Link v-if="!user || user.role === 'acheteur'" href="/demandes-de-devis/nouvelle" class="hidden items-center gap-2 text-white hover:text-gold-500 lg:flex">
+                    <Link v-if="!user || user.role === 'acheteur'" href="/demandes-de-devis/nouvelle" class="hidden items-center gap-2 text-white hover:text-gold-500" :class="user ? '2xl:flex' : 'xl:flex'">
                         <Icon name="quote" />
                         <span class="text-xs leading-tight"><span class="block text-white/70">Publier une</span><span class="font-bold">Demande de devis</span></span>
                     </Link>
                     <template v-if="user">
                         <Link v-if="user.role === 'acheteur'" href="/messages" class="flex items-center gap-2 text-white hover:text-gold-500" aria-label="Messages">
                             <span class="relative"><Icon name="message" /><span v-if="page.props.unreadMessages" class="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-gold-500 px-1 text-[10px] font-extrabold text-navy-950">{{ page.props.unreadMessages }}</span></span>
-                            <span class="hidden text-xs leading-tight xl:block"><span class="block text-white/70">Vos</span><span class="font-bold">Messages</span></span>
+                            <span class="hidden text-xs leading-tight 2xl:block"><span class="block text-white/70">Vos</span><span class="font-bold">Messages</span></span>
                         </Link>
                         <Link :href="spaceLink.href" class="flex items-center gap-2 text-white hover:text-gold-500" :aria-label="spaceLink.label">
                             <Icon :name="user.role === 'acheteur' ? 'box' : 'store'" />
-                            <span class="hidden text-xs leading-tight lg:block"><span class="block text-white/70">{{ user.role === 'acheteur' ? 'Suivre mes' : 'Ouvrir mon' }}</span><span class="font-bold">{{ spaceLink.label }}</span></span>
+                            <span class="hidden text-xs leading-tight xl:block"><span class="block text-white/70">{{ user.role === 'acheteur' ? 'Suivre mes' : 'Ouvrir mon' }}</span><span class="font-bold">{{ spaceLink.label }}</span></span>
                         </Link>
                         <Link href="/deconnexion" method="post" as="button" class="flex items-center gap-2 text-left text-white hover:text-gold-500" aria-label="Se déconnecter">
                             <Icon name="logout" />
-                            <span class="hidden text-xs leading-tight lg:block"><span class="block text-white/70">Bonjour, {{ user.name.split(' ')[0] }}</span><span class="whitespace-nowrap font-bold">Se déconnecter</span></span>
+                            <span class="hidden text-xs leading-tight xl:block"><span class="block text-white/70">Bonjour, {{ user.name.split(' ')[0] }}</span><span class="whitespace-nowrap font-bold">Se déconnecter</span></span>
                         </Link>
                     </template>
                     <Link v-else href="/connexion" aria-label="Se connecter" class="flex items-center gap-2 text-white hover:text-gold-500">

@@ -44,7 +44,7 @@ function destroy(offer) {
                         <td>
                             <div class="flex items-center gap-3">
                                 <ProductImage :src="p.image_url" :icon="p.category?.icon" class="h-11 w-11 shrink-0" />
-                                <span class="max-w-72">
+                                <span class="line-clamp-2 min-w-40 max-w-64">
                                     <Link v-if="p.product_status === 'publie'" :href="`/produits/${p.slug}`" class="block font-semibold text-ink">{{ p.name }}</Link>
                                     <span v-else class="block font-semibold">{{ p.name }}</span>
                                 </span>

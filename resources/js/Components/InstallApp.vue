@@ -24,7 +24,7 @@ function dismiss() {
 <template>
     <button v-if="variant === 'button' && pwa.available" type="button" class="flex items-center gap-2 text-white hover:text-gold-500" aria-label="Installer l'application" @click="install">
         <span class="relative grid h-8 w-8 place-items-center rounded-lg bg-white/10 ring-1 ring-white/20"><Icon name="smartphone" :size="18" /><span class="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-gold-500 text-navy-950"><Icon name="download" :size="10" /></span></span>
-        <span class="hidden text-xs leading-tight xl:block"><span class="block text-white/70">Installer</span><span class="font-bold">l'application</span></span>
+        <span class="hidden text-xs leading-tight 2xl:block"><span class="block text-white/70">Installer</span><span class="font-bold">l'application</span></span>
     </button>
 
     <Transition enter-from-class="-translate-y-full opacity-0" enter-active-class="transition duration-500" leave-to-class="-translate-y-full opacity-0" leave-active-class="transition duration-300">

@@ -69,7 +69,8 @@ class CatalogController extends Controller
             'products' => $products,
             'filters' => $filters,
             'currentCategory' => $category?->only(['id', 'name', 'slug', 'parent_id']),
-            'currentShop' => $shop ? [...$shop->only(['id', 'name', 'slug', 'city', 'area', 'description']), 'logo_url' => $shop->logo_url] : null,
+            // Vitrine d'un fournisseur : mêmes informations que sa carte (note, délai, année de vérification).
+            'currentShop' => $shop ? ShopPresenter::card($shop) : null,
             'categories' => Category::roots()->active()->with(['children' => fn ($q) => $q->active()])->get(['id', 'name', 'slug', 'icon']),
         ]);
     }
