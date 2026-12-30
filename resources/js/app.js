@@ -4,6 +4,7 @@ import './bootstrap';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
+import { hideSplash, setupPwa } from './pwa';
 
 const appName = import.meta.env.VITE_APP_NAME || 'DEAL TO DEAL';
 
@@ -20,6 +21,8 @@ const label = (table) => {
 };
 const stack = { mounted: label, updated: label };
 
+setupPwa();
+
 createInertiaApp({
     title: (title) => (title ? `${title} · ${appName}` : appName),
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
@@ -28,6 +31,7 @@ createInertiaApp({
             .use(plugin)
             .directive('stack', stack)
             .mount(el);
+        hideSplash();
     },
     progress: { color: '#FDB913' },
 });

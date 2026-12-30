@@ -54,6 +54,24 @@
     & td { @apply border-t border-line px-3 py-3 align-middle; }
 }
 
+/* Barres qui défilent sur le côté (menu des catégories) : sans barre de défilement visible. */
+@utility no-scrollbar {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+}
+
+/* Mouvements : arrivée douce de chaque page, cartes qui se soulèvent, vignettes qui apparaissent. */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in .35s ease-out both; }
+.hero-tile { animation: pop-in .45s ease-out both; }
+.card { transition: box-shadow .2s ease, transform .2s ease; }
+a.card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+    .page-in, .hero-tile { animation: none; }
+    a.card:hover { transform: none; }
+}
+
 /* Tableaux sur téléphone : chaque ligne devient une fiche, rien ne sort de l'écran. */
 @media (width < 48rem) {
     .is-stacked thead { display: none; }

@@ -71,8 +71,10 @@ export const statusTones = {
 };
 
 /** Pluriel simple des unités : pièce -> pièces, rouleau -> rouleaux. */
-export function plural(unit) {
+// Avec une quantité : « 1 pièce », « 12 pièces ».
+export function plural(unit, count) {
     if (!unit) return '';
+    if (count !== undefined && Number(count) < 2) return unit;
     if (unit.endsWith('s') || unit.endsWith('x')) return unit;
     if (unit.endsWith('eau')) return `${unit}x`;
     return `${unit}s`;

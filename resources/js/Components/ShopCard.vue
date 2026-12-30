@@ -32,7 +32,7 @@ const initials = props.shop.name.split(/\s+/).filter((w) => w.length > 2).slice(
             <Link v-for="p in shop.products" :key="p.id" :href="`/produits/${p.slug}`" class="text-ink hover:text-navy-600" :title="p.name">
                 <ProductImage :src="p.image_url" :icon="p.icon" :alt="p.name" class="aspect-[4/3]" />
                 <p class="mt-1.5 text-xs font-extrabold">{{ formatNumber(p.price) }} <span class="text-[10px]">FCFA</span></p>
-                <p class="text-[11px] text-muted">Min. {{ formatNumber(p.min_quantity) }} {{ plural(p.unit) }}</p>
+                <p class="text-[11px] text-muted">Min. {{ formatNumber(p.min_quantity) }} {{ plural(p.unit, p.min_quantity) }}</p>
             </Link>
         </div>
         <Link :href="`/catalogue?fournisseur=${shop.slug}`" class="btn-primary btn-sm mt-auto w-full"><Icon name="store" :size="14" /> Visiter la boutique</Link>

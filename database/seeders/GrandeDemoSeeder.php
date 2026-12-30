@@ -141,9 +141,9 @@ class GrandeDemoSeeder extends Seeder
     private function categories(): Collection
     {
         foreach ([
-            ['vetements', 'Sacs et accessoires', 'box', 5],
-            ['electronique', 'Ordinateurs et tablettes', 'phone', 5],
-            ['electronique', 'Montres', 'box', 6],
+            ['vetements', 'Sacs et accessoires', 'bag', 5],
+            ['electronique', 'Ordinateurs et tablettes', 'laptop', 5],
+            ['electronique', 'Montres', 'watch', 6],
         ] as [$parent, $name, $icon, $position]) {
             Category::firstOrCreate(['slug' => Str::slug($name)], [
                 'parent_id' => Category::where('slug', $parent)->value('id'), 'name' => $name, 'icon' => $icon, 'position' => $position,

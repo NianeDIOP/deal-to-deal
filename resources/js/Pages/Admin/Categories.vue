@@ -1,4 +1,5 @@
 <script setup>
+import { categoryIcons } from '@/Components/CategoryIcon.vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import ProductImage from '@/Components/ProductImage.vue';
@@ -7,7 +8,7 @@ import Icon from '@/Components/Icon.vue';
 defineProps({ categories: Array, commissions: Object });
 const superAdmin = usePage().props.auth?.user?.is_super_admin;
 
-const icons = ['tshirt', 'dress', 'fabric', 'shoe', 'sandal', 'phone', 'battery', 'headphones', 'blender', 'box'];
+const icons = categoryIcons;
 const form = useForm({ name: '', parent_id: '', icon: 'box', position: 0 });
 
 function submit() {

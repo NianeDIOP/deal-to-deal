@@ -16,7 +16,9 @@ const props = defineProps({
     size: { type: String, default: 'md' },
 });
 
-const illustration = computed(() => illustrations[props.icon] || illustrations.box);
+// Icônes sans dessin à elles : on prend le plus proche.
+const alias = { uniform: 'tshirt', baby: 'shoe', derby: 'shoe', heel: 'sandal' };
+const illustration = computed(() => illustrations[props.icon] || illustrations[alias[props.icon]] || illustrations.box);
 </script>
 
 <template>

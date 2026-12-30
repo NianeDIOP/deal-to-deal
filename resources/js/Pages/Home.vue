@@ -45,6 +45,8 @@ const shortcuts = [
     { label: 'Vérifiés', href: '/fournisseurs', icon: 'shield', tone: 'bg-emerald-50 text-emerald-700' },
 ];
 const shortcutCategories = computed(() => props.popular.slice(0, 4));
+// Sans offre du jour, la bannière montre quatre catégories populaires.
+const heroCategories = computed(() => props.popular.slice(0, 4));
 
 // Demande de devis rapide : ouvre le formulaire complet, déjà rempli.
 const quick = reactive({ besoin: '', quantite: null, unite: 'pièce' });
@@ -58,20 +60,20 @@ function startQuote() {
     <Head title="Grossistes et fournisseurs du Sénégal" />
     <ShopLayout>
         <div class="mx-auto max-w-[1400px] space-y-4 px-4">
-            <section class="grid grid-cols-1 gap-4 lg:grid-cols-[236px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)_280px]">
+            <section class="grid grid-cols-1 gap-4 lg:grid-cols-[252px_minmax(0,1fr)] xl:grid-cols-[252px_minmax(0,1fr)_280px]">
                 <!-- Catégories -->
                 <nav class="card hidden self-start py-3 lg:block" aria-label="Catégories">
                     <p class="px-4 pb-2 text-sm font-extrabold">Catégories</p>
                     <template v-for="c in categories" :key="c.id">
-                        <Link :href="`/catalogue?categorie=${c.slug}`" class="flex items-center gap-2.5 px-4 py-1.5 text-[13px] font-bold text-ink hover:bg-navy-50"><CategoryIcon :icon="c.icon" /> <span class="flex-1">{{ c.name }}</span><Icon name="chevron" :size="14" class="text-muted" /></Link>
-                        <Link v-for="child in c.children" :key="child.id" :href="`/catalogue?categorie=${child.slug}`" class="flex items-center gap-2.5 py-1 pl-7 pr-4 text-[13px] font-medium text-ink/80 hover:bg-navy-50 hover:text-ink"><CategoryIcon :icon="child.icon" class="text-muted" /> <span class="flex-1 leading-tight">{{ child.name }}</span><Icon name="chevron" :size="12" class="text-muted/60" /></Link>
+                        <Link :href="`/catalogue?categorie=${c.slug}`" class="group mt-1 flex items-center gap-2.5 px-4 py-1.5 text-[13px] font-bold text-ink transition-colors hover:bg-navy-50 hover:text-navy-600"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-navy-50 text-navy-800 transition-colors group-hover:bg-navy-800 group-hover:text-white"><CategoryIcon :icon="c.icon" :size="17" /></span> <span class="flex-1">{{ c.name }}</span><Icon name="chevron" :size="14" class="text-muted transition-transform group-hover:translate-x-0.5" /></Link>
+                        <Link v-for="child in c.children" :key="child.id" :href="`/catalogue?categorie=${child.slug}`" class="group flex items-center gap-2 py-1 pl-[22px] pr-3 text-[13px] font-medium text-ink/80 transition-colors hover:bg-navy-50 hover:text-navy-600"><span class="grid w-7 shrink-0 place-items-center text-navy-600/70 group-hover:text-navy-600"><CategoryIcon :icon="child.icon" :size="16" /></span> <span class="flex-1 leading-tight">{{ child.name }}</span><Icon name="chevron" :size="12" class="text-muted/60 transition-transform group-hover:translate-x-0.5" /></Link>
                     </template>
                     <Link href="/catalogue" class="block px-4 pt-2 text-[13px] font-bold">Toutes les catégories ›</Link>
                 </nav>
 
                 <div class="flex min-w-0 flex-col gap-4">
                     <!-- Bannière -->
-                    <div class="grid flex-1 grid-cols-1 items-center gap-6 rounded-xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-600 p-6 text-white sm:p-8" :class="hero && 'md:grid-cols-[minmax(0,1fr)_262px]'">
+                    <div class="grid flex-1 grid-cols-1 items-center gap-6 rounded-xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-600 p-6 text-white sm:p-8" :class="(hero || heroCategories.length) && 'md:grid-cols-[minmax(0,1fr)_262px]'">
                         <div>
                             <p class="inline-block rounded bg-navy-900 px-2 py-1 text-[11px] font-extrabold uppercase text-gold-500">{{ hero ? 'Offres du jour' : 'Achat en gros · Sénégal' }}</p>
                             <h1 class="mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">{{ hero ? `Jusqu'à −${hero.promo_percent} % sur vos achats en gros` : 'Achetez en gros auprès des fournisseurs vérifiés' }}</h1>
@@ -80,6 +82,12 @@ function startQuote() {
                                 <Link :href="hero ? '/catalogue?selection=offres' : '/catalogue'" class="btn-gold">{{ hero ? 'Voir les offres' : 'Voir le catalogue' }}</Link>
                                 <Link v-if="canRequestQuote" href="/demandes-de-devis/nouvelle" class="btn bg-white text-ink hover:bg-navy-50 hover:text-ink"><Icon name="quote" :size="16" /> Demander un devis</Link>
                             </div>
+                        </div>
+                        <div v-if="!hero && heroCategories.length" class="hidden grid-cols-2 gap-3 md:grid">
+                            <Link v-for="(c, i) in heroCategories" :key="c.id" :href="`/catalogue?categorie=${c.slug}`" class="hero-tile group rounded-xl bg-white p-2 text-center text-ink hover:text-ink" :style="{ animationDelay: `${i * 90}ms` }">
+                                <ProductImage :icon="c.icon" :alt="c.name" class="aspect-square transition duration-300 group-hover:scale-105" />
+                                <span class="mt-1 block truncate text-xs font-bold">{{ c.name }}</span>
+                            </Link>
                         </div>
                         <div v-if="hero" class="rounded-xl bg-white p-3 text-ink">
                             <div class="grid grid-cols-[2fr_1fr] gap-2">
@@ -97,7 +105,7 @@ function startQuote() {
                     </div>
 
                     <!-- Vignettes -->
-                    <div v-if="tiles.length" class="hidden gap-4 sm:grid sm:grid-cols-3">
+                    <div v-if="tiles.length" class="hidden gap-4 sm:grid" :class="['sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3'][tiles.length - 1]">
                         <Link v-for="t in tiles" :key="t.label" :href="t.href" class="card flex items-center gap-3 p-3 text-ink hover:text-ink hover:shadow-md">
                             <ProductImage :src="t.product.image_url" :icon="t.product.category?.icon" class="h-16 w-16 shrink-0" />
                             <span class="min-w-0 text-[13px]"><span class="block text-muted">{{ t.label }}</span><span class="block font-bold leading-tight">{{ t.title }}</span><span class="font-bold text-navy-600">Découvrir ›</span></span>
@@ -190,7 +198,7 @@ function startQuote() {
                 </div>
                 <div class="card p-4">
                     <div class="flex items-center justify-between gap-3"><h2 class="font-extrabold">Demandes de devis en cours au Sénégal</h2><Link v-if="canRequestQuote" href="/demandes-de-devis/nouvelle" class="shrink-0 text-[13px] font-bold">Publier la mienne ›</Link></div>
-                    <p class="mt-2"><span class="rounded bg-gold-100 px-2 py-1 text-[11px] font-bold text-amber-800">{{ requests.month_count }} demande{{ requests.month_count > 1 ? 's' : '' }} ce mois</span></p>
+                    <p class="mt-2"><span class="rounded bg-gold-100 px-2 py-1 text-[11px] font-bold text-amber-800">{{ requests.month_count }} demande{{ requests.month_count > 1 ? 's' : '' }} publiée{{ requests.month_count > 1 ? 's' : '' }} ce mois</span></p>
                     <ul class="mt-2">
                         <li v-for="r in requests.items" :key="r.id" class="border-t border-line first:border-0">
                             <component :is="isSupplier ? Link : 'div'" :href="isSupplier ? `/fournisseur/demandes-de-devis/${r.id}` : undefined" class="flex items-center gap-3 py-2.5 text-ink">
@@ -198,7 +206,7 @@ function startQuote() {
                                 <span class="shrink-0 rounded bg-blue-50 px-2 py-1 text-[11px] font-bold text-navy-800">{{ r.quotes_count }} devis</span>
                             </component>
                         </li>
-                        <li v-if="!requests.items.length" class="py-6 text-center text-sm text-muted">Aucune demande ouverte pour le moment.</li>
+                        <li v-if="!requests.items.length" class="py-6 text-center text-sm text-muted">Aucune demande en attente de devis en ce moment.</li>
                     </ul>
                 </div>
             </section>

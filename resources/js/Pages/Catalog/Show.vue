@@ -64,7 +64,7 @@ function addToCart() {
                         <a v-if="product.rating" href="#avis" class="mt-1 inline-block text-ink"><Stars :rating="product.rating" :count="product.reviews_count" :size="15" /></a>
                         <p class="mt-1 text-xs text-muted">
                             {{ product.offers_count }} {{ product.offers_count > 1 ? 'fournisseurs proposent' : 'fournisseur propose' }} ce produit
-                            · {{ formatNumber(product.sold_count) }} {{ plural(product.unit) }} vendus
+                            · {{ formatNumber(product.sold_count) }} {{ plural(product.unit, product.sold_count) }} vendus
                         </p>
                     </div>
 
@@ -81,10 +81,10 @@ function addToCart() {
                     <div class="card overflow-hidden">
                         <p v-if="selected.promo_percent" class="bg-red-50 px-4 py-2 text-xs font-bold text-red-700">Promotion −{{ selected.promo_percent }} % jusqu'au {{ formatDate(selected.promo_ends_at) }}, déjà comprise dans les prix <s class="font-medium text-muted">({{ fcfa(selected.original_price) }})</s></p>
                         <p class="bg-navy-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-navy-900">Prix selon la quantité</p>
-                        <div class="grid grid-cols-3 divide-x divide-line">
-                            <div v-for="(t, i) in tiers" :key="i" class="px-4 py-3" :class="unitPrice === t.unit_price ? 'bg-gold-100' : ''">
-                                <p class="text-lg font-extrabold text-navy-900">{{ fcfa(t.unit_price) }}</p>
-                                <p class="text-xs text-muted">dès {{ formatNumber(t.min_quantity) }} {{ plural(product.unit) }}</p>
+                        <div class="grid divide-x divide-line" :style="{ gridTemplateColumns: `repeat(${Math.min(tiers.length, 4)}, minmax(0, 1fr))` }">
+                            <div v-for="(t, i) in tiers" :key="i" class="min-w-0 px-3 py-3 sm:px-4" :class="unitPrice === t.unit_price ? 'bg-gold-100' : ''">
+                                <p class="text-[15px] font-extrabold leading-tight text-navy-900 sm:text-lg"><span class="whitespace-nowrap">{{ formatNumber(t.unit_price) }}</span> <span class="block text-[11px] font-bold sm:inline">FCFA</span></p>
+                                <p class="text-xs text-muted">dès {{ formatNumber(t.min_quantity) }} {{ plural(product.unit, t.min_quantity) }}</p>
                             </div>
                         </div>
                     </div>

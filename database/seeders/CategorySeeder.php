@@ -15,13 +15,13 @@ class CategorySeeder extends Seeder
                 ['Mode homme', 'tshirt'],
                 ['Mode femme', 'dress'],
                 ['Tissus et wax', 'fabric'],
-                ['Uniformes et tenues de travail', 'tshirt'],
+                ['Uniformes et tenues de travail', 'uniform'],
             ]],
             ['Chaussures', 'shoe', [
-                ['Chaussures homme', 'shoe'],
-                ['Chaussures femme', 'sandal'],
+                ['Chaussures homme', 'derby'],
+                ['Chaussures femme', 'heel'],
                 ['Sandales et claquettes', 'sandal'],
-                ['Chaussures enfant', 'shoe'],
+                ['Chaussures enfant', 'baby'],
             ]],
             ['Électronique', 'phone', [
                 ['Téléphones', 'phone'],

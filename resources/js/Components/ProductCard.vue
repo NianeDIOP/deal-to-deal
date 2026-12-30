@@ -31,7 +31,7 @@ const badge = computed(() => {
                 <template v-if="product.lowest_price < product.price">{{ formatNumber(product.lowest_price) }} – </template>{{ formatNumber(product.price) }} <span class="text-[11px]">FCFA</span>
                 <s v-if="product.original_price" class="block whitespace-nowrap text-[11px] font-medium text-muted">{{ fcfa(product.original_price) }}</s>
             </p>
-            <p class="text-xs text-muted">Min. {{ formatNumber(product.min_quantity) }} {{ plural(product.unit) }}<span v-if="product.sold_count"> · {{ formatNumber(product.sold_count) }} vendus</span></p>
+            <p class="text-xs text-muted">Min. {{ formatNumber(product.min_quantity) }} {{ plural(product.unit, product.min_quantity) }}<span v-if="product.sold_count"> · {{ formatNumber(product.sold_count) }} vendus</span></p>
             <Stars :rating="product.rating" :count="product.reviews_count" />
             <p class="mt-auto flex items-start gap-1 pt-0.5 text-xs font-semibold" :class="product.offers_count > 1 ? 'text-navy-600' : 'text-ink/80'">
                 <template v-if="product.offers_count > 1"><Icon name="store" :size="14" class="shrink-0" /> {{ product.offers_count }} fournisseurs comparés</template>

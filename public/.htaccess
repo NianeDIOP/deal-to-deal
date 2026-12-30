@@ -1,3 +1,12 @@
+# Application installable : bon type pour le manifeste, et le service worker
+# toujours relu (sinon une nouvelle version du site mettrait du temps à arriver).
+AddType application/manifest+json .webmanifest
+<Files "sw.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache"
+    </IfModule>
+</Files>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

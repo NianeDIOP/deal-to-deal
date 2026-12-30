@@ -5,6 +5,7 @@ import Logo from '@/Components/Logo.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa } from '@/utils';
 import FlashMessages from '@/Components/FlashMessages.vue';
+import InstallApp from '@/Components/InstallApp.vue';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -52,6 +53,9 @@ const spaceLink = computed(() => {
 
 <template>
     <div class="flex min-h-screen flex-col" :class="showTabs && 'pb-16 md:pb-0'">
+        <!-- Bandeau « Installer l'application » (téléphone) -->
+        <InstallApp variant="banner" />
+
         <!-- Bandeau supérieur -->
         <div class="bg-navy-950 text-[12px] text-white/80">
             <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-1.5">
@@ -101,6 +105,7 @@ const spaceLink = computed(() => {
                         <Icon name="user" />
                         <span class="hidden text-xs leading-tight min-[430px]:block"><span class="hidden text-white/70 sm:block">Bonjour</span><span class="font-bold">Se connecter</span></span>
                     </Link>
+                    <InstallApp />
                     <Link v-if="!user || user.role === 'acheteur'" href="/panier" class="relative flex items-center gap-2 text-white hover:text-gold-500">
                         <Icon name="cart" :size="22" />
                         <span v-if="page.props.cartCount" class="absolute -top-2 left-3 grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1 text-[11px] font-extrabold text-navy-950">{{ page.props.cartCount }}</span>
@@ -109,7 +114,7 @@ const spaceLink = computed(() => {
                 </nav>
             </div>
             <div class="bg-navy-800">
-                <div class="mx-auto flex max-w-[1400px] items-center gap-5 overflow-x-auto px-4 py-1.5 text-[13px] font-semibold">
+                <div class="no-scrollbar mx-auto flex max-w-[1400px] items-center gap-5 overflow-x-auto px-4 py-1.5 text-[13px] font-semibold">
                     <Link href="/catalogue" class="flex shrink-0 items-center gap-1.5 rounded-md bg-white/15 px-3 py-1.5 text-white hover:bg-white/25 hover:text-white"><Icon name="grid" :size="15" /> Toutes les catégories</Link>
                     <Link href="/catalogue?selection=offres" class="shrink-0 text-white/90 hover:text-gold-500">Offres du jour</Link>
                     <Link href="/catalogue?selection=expedition" class="shrink-0 text-white/90 hover:text-gold-500">Prêt à expédier</Link>
@@ -121,7 +126,7 @@ const spaceLink = computed(() => {
             </div>
         </header>
 
-        <main class="flex-1 py-6">
+        <main class="page-in flex-1 py-6">
             <FlashMessages />
             <slot />
         </main>
