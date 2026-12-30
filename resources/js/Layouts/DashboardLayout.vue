@@ -106,37 +106,55 @@ const roleLabel = computed(() => (user.value?.is_super_admin ? 'Super administra
 const initials = computed(() => (user.value?.name || '?').trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase());
 const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const toggle = (name) => { menu.value = menu.value === name ? '' : name; };
+
+// Groupes du menu repliables : le choix est gardé sur l'appareil ; le groupe de la page ouverte reste visible.
+const folded = ref(JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('menu.folded')) || '[]'));
+const isOpen = (g) => !folded.value.includes(g.label) || g.items.some((i) => i === current.value);
+const fold = (g) => {
+    folded.value = isOpen(g) ? [...folded.value, g.label] : folded.value.filter((l) => l !== g.label);
+    localStorage.setItem('menu.folded', JSON.stringify(folded.value));
+};
+
+// Sur ordinateur, le menu peut se réduire aux seules icônes.
+const slim = ref(typeof localStorage !== 'undefined' && localStorage.getItem('menu.slim') === '1');
+const toggleSlim = () => { slim.value = !slim.value; localStorage.setItem('menu.slim', slim.value ? '1' : '0'); };
 </script>
 
 <template>
     <div class="min-h-screen bg-page lg:flex">
         <!-- Barre latérale -->
-        <aside class="fixed inset-y-0 left-0 z-50 flex h-dvh w-[264px] shrink-0 -translate-x-full flex-col border-r border-line bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:translate-x-0" :class="{ 'translate-x-0 shadow-2xl': open }">
+        <aside class="fixed inset-y-0 left-0 z-50 flex h-dvh w-[264px] shrink-0 -translate-x-full flex-col border-r border-line bg-white transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:translate-x-0" :class="{ 'translate-x-0 shadow-2xl': open, 'lg:w-[76px]': slim }">
             <div class="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3.5">
                 <Link href="/" class="flex min-w-0 items-center gap-3 text-ink hover:text-ink" aria-label="DEAL TO DEAL, accueil">
                     <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-white"><img src="/images/logo-sac.svg" alt="" class="h-8 w-8 object-contain" /></span>
-                    <span class="min-w-0 leading-tight">
+                    <span class="min-w-0 leading-tight" :class="slim && 'lg:hidden'">
                         <strong class="block text-[15px] font-extrabold tracking-tight">DEAL <span class="rounded bg-gold-500 px-1 text-[10px] text-navy-950 align-middle">TO</span> DEAL</strong>
                         <span class="block truncate text-[11.5px] font-medium text-muted">{{ spaceLabel }}</span>
                     </span>
                 </Link>
                 <button class="ml-auto grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-page lg:hidden" aria-label="Fermer le menu" @click="open = false"><Icon name="x" :size="18" /></button>
             </div>
-            <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+            <nav class="hover-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-4">
                 <template v-for="g in sections" :key="g.label">
-                    <p class="px-2 pb-1.5 pt-5 text-[11px] font-bold uppercase tracking-wider text-muted">{{ g.label }}</p>
-                    <Link v-for="item in g.items" :key="item.href" :href="item.href"
+                    <button type="button" class="flex w-full items-center gap-2 rounded-lg px-2 pb-1.5 pt-5 text-left text-[11px] font-bold uppercase tracking-wider text-muted hover:text-ink" :class="slim && 'lg:hidden'"
+                        :aria-expanded="isOpen(g)" @click="fold(g)">
+                        <span class="flex-1">{{ g.label }}</span>
+                        <span v-if="!isOpen(g) && g.items.some((i) => i.badge && page.props[i.badge])" class="h-2 w-2 rounded-full bg-red-500" title="Des éléments attendent"></span>
+                        <Icon name="chevron" :size="13" class="transition-transform" :class="isOpen(g) ? 'rotate-90' : ''" />
+                    </button>
+                    <div v-if="slim" class="mx-2 my-2 hidden h-px bg-line lg:block" />
+                    <Link v-for="item in g.items" v-show="isOpen(g) || slim" :key="item.href" :href="item.href" :title="slim ? item.label : null"
                         class="group mb-0.5 flex items-center gap-3 rounded-xl px-2 py-1.5 text-[13.5px] font-medium transition"
                         :class="isActive(item) && item === current ? 'bg-navy-50 font-bold text-navy-900 hover:text-navy-900' : 'text-ink hover:bg-page hover:text-ink'">
                         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg" :class="chip(item.color)"><Icon :name="item.icon" :size="16" /></span>
-                        <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
-                        <span v-if="item.badge && page.props[item.badge]" class="grid h-5 min-w-5 place-items-center rounded-full bg-red-100 px-1.5 text-[11px] font-bold text-red-700">{{ page.props[item.badge] }}</span>
+                        <span class="min-w-0 flex-1 truncate" :class="slim && 'lg:hidden'">{{ item.label }}</span>
+                        <span v-if="item.badge && page.props[item.badge]" :class="slim && 'lg:hidden'" class="grid h-5 min-w-5 place-items-center rounded-full bg-red-100 px-1.5 text-[11px] font-bold text-red-700">{{ page.props[item.badge] }}</span>
                     </Link>
                 </template>
             </nav>
             <div class="shrink-0 border-t border-line p-3">
                 <Link href="/" class="flex items-center gap-3 rounded-xl px-2 py-1.5 text-[13.5px] font-medium text-ink hover:bg-page hover:text-ink">
-                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-gold-100 text-amber-700"><Icon name="home" :size="16" /></span> Voir le site
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gold-100 text-amber-700"><Icon name="home" :size="16" /></span> <span :class="slim && 'lg:hidden'">Voir le site</span>
                 </Link>
             </div>
         </aside>
@@ -146,6 +164,7 @@ const toggle = (name) => { menu.value = menu.value === name ? '' : name; };
             <!-- Barre du haut -->
             <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-white/95 px-3 py-2.5 backdrop-blur sm:px-4 lg:px-6">
                 <button class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-ink hover:bg-page lg:hidden" aria-label="Ouvrir le menu" @click="open = true"><Icon name="menu" :size="18" /></button>
+                <button class="hidden h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-ink hover:bg-page lg:grid" :aria-label="slim ? 'Agrandir le menu' : 'Réduire le menu'" :title="slim ? 'Agrandir le menu' : 'Réduire le menu'" @click="toggleSlim"><Icon name="menu" :size="18" /></button>
                 <span v-if="current" class="hidden h-10 w-10 shrink-0 place-items-center rounded-xl sm:grid" :class="chip(current.color)"><Icon :name="current.icon" :size="18" /></span>
                 <div class="min-w-0 flex-1">
                     <h1 class="truncate text-[15px] font-extrabold leading-tight text-ink sm:text-[17px]">{{ title }}</h1>

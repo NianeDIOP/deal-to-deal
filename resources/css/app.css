@@ -86,3 +86,14 @@ a.card:hover { transform: translateY(-2px); }
     .is-stacked td[data-label='']:not(:first-child) > * { margin-left: 0; }
     .is-stacked td[colspan] { display: block; text-align: center; }
 }
+
+/* Menu latéral : barre de défilement fine, visible seulement quand la souris est dessus. */
+@utility hover-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    &:hover { scrollbar-color: #CBD2DD transparent; }
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: transparent; border-radius: 6px; }
+    &:hover::-webkit-scrollbar-thumb { background: #CBD2DD; }
+}
