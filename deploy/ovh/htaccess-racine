@@ -1,8 +1,18 @@
 # Copié à la racine du dossier « deal » sous le nom .htaccess.
-# Sert seulement si le domaine pointe vers « deal » au lieu de « deal/public » :
+# Sert quand le domaine pointe vers « deal » au lieu de « deal/public » :
 # tout est renvoyé vers public/, et aucun autre fichier (.env, code) n'est servi.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # https et sans « www » : décidé ici, avant le passage dans public/,
+    # pour que l'adresse de redirection ne contienne pas « /public ».
+    RewriteCond %{HTTP_HOST} ^www\.2deal\.sn$ [NC]
+    RewriteRule ^(.*)$ https://2deal.sn/$1 [L,R=301]
+    RewriteCond %{HTTP_HOST} ^2deal\.sn$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://2deal.sn/$1 [L,R=301]
+
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 <FilesMatch "^\.">
