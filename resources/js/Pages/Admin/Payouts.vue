@@ -2,6 +2,8 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
+import StatCard from '@/Components/StatCard.vue';
 import Pagination from '@/Components/Pagination.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate } from '@/utils';
@@ -31,11 +33,11 @@ const actionLabel = (net) => (net > 0 ? `J'ai envoyé ${fcfa(net)}` : net < 0 ? 
 <template>
     <Head title="Reversements" />
     <DashboardLayout title="Reversements aux fournisseurs">
-        <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">À verser aux fournisseurs</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(summary.to_pay) }}</p></div>
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">À recevoir des fournisseurs</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(summary.to_collect) }}</p><p class="text-xs text-muted">Commissions des paiements à la livraison</p></div>
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">Versé ce mois-ci</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(summary.paid_this_month) }}</p></div>
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">Commission encaissée ce mois-ci</p><p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(summary.commission_this_month) }}</p><p class="text-xs text-muted">En attente de reversement : {{ fcfa(summary.commission_pending) }}</p></div>
+        <div class="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <StatCard label="À verser aux fournisseurs" icon="wallet" color="emerald" :value="fcfa(summary.to_pay)" hint="Ventes prêtes à solder" />
+            <StatCard label="À recevoir des fournisseurs" icon="download" color="amber" :value="fcfa(summary.to_collect)" hint="Commissions des paiements à la livraison" />
+            <StatCard label="Versé ce mois-ci" icon="send" color="blue" :value="fcfa(summary.paid_this_month)" hint="Reversements enregistrés" />
+            <StatCard label="Commission encaissée ce mois-ci" icon="percent" color="violet" :value="fcfa(summary.commission_this_month)" :hint="`En attente de reversement : ${fcfa(summary.commission_pending)}`" />
         </div>
 
         <details class="mb-4 rounded-lg border border-line bg-navy-50 px-4 py-3 text-sm text-navy-900">
@@ -45,7 +47,7 @@ const actionLabel = (net) => (net > 0 ? `J'ai envoyé ${fcfa(net)}` : net < 0 ? 
                 Le site ne fait aucun envoi lui-même.</p>
         </details>
 
-        <h2 class="mb-3 text-base font-extrabold">Ventes prêtes à solder</h2>
+        <SectionTitle icon="wallet" color="emerald" class="mb-3">Ventes prêtes à solder</SectionTitle>
         <div v-if="!balances.length" class="card p-10 text-center text-muted">Rien à verser pour l'instant.</div>
         <div class="space-y-4">
             <section v-for="b in balances" :key="b.shop.id" class="card p-5">
@@ -122,7 +124,7 @@ const actionLabel = (net) => (net > 0 ? `J'ai envoyé ${fcfa(net)}` : net < 0 ? 
             </section>
         </div>
 
-        <h2 class="mb-3 mt-8 text-base font-extrabold">Historique</h2>
+        <SectionTitle icon="clock" color="slate" class="mb-3 mt-8">Historique</SectionTitle>
         <div class="card overflow-x-auto">
             <table v-stack class="data-table">
                 <thead><tr><th>Référence</th><th>Date</th><th>Fournisseur</th><th class="text-right">Ventes</th><th class="text-right">Commission</th><th class="text-right">Montant</th><th>Compte et transaction</th><th>Par</th></tr></thead>

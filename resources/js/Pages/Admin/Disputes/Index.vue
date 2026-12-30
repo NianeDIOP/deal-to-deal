@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import StatCard from '@/Components/StatCard.vue';
 import DisputeList from '@/Components/DisputeList.vue';
 import Pagination from '@/Components/Pagination.vue';
 
@@ -16,11 +17,11 @@ const total = computed(() => props.reasons.reduce((sum, r) => sum + r.count, 0))
 <template>
     <Head title="Réclamations" />
     <DashboardLayout title="Réclamations">
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">Réclamations ouvertes</p><p class="mt-1 text-2xl font-extrabold">{{ stats.open }}</p><p class="text-xs" :class="stats.late ? 'font-bold text-red-700' : 'text-muted'">dont {{ stats.late }} hors délai</p></div>
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">Taux de réclamation</p><p class="mt-1 text-2xl font-extrabold">{{ stats.rate === null ? '—' : `${String(stats.rate).replace('.', ',')} %` }}</p><p class="text-xs text-muted">des commandes expédiées, 30 jours</p></div>
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">Délai de résolution</p><p class="mt-1 text-2xl font-extrabold">{{ stats.hours === null ? '—' : `${stats.hours} h` }}</p><p class="text-xs text-muted">objectif 72 h</p></div>
-            <div class="card p-5"><p class="text-xs font-semibold text-muted">Décisions en faveur de l'acheteur</p><p class="mt-1 text-2xl font-extrabold">{{ stats.buyer_share === null ? '—' : `${stats.buyer_share} %` }}</p><p class="text-xs text-muted">sur {{ stats.resolved }} dossier{{ stats.resolved > 1 ? 's' : '' }}, 30 jours</p></div>
+        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <StatCard label="Réclamations ouvertes" icon="alert" color="rose" :value="stats.open" :hint="`dont ${stats.late} hors délai`" :tone="stats.late ? 'danger' : ''" />
+            <StatCard label="Taux de réclamation" icon="percent" color="amber" :value="stats.rate === null ? '—' : `${String(stats.rate).replace('.', ',')} %`" hint="des commandes expédiées, 30 jours" />
+            <StatCard label="Délai de résolution" icon="clock" color="blue" :value="stats.hours === null ? '—' : `${stats.hours} h`" hint="objectif 72 h" />
+            <StatCard label="Décisions pour l'acheteur" icon="shield" color="teal" :value="stats.buyer_share === null ? '—' : `${stats.buyer_share} %`" :hint="`sur ${stats.resolved} dossier${stats.resolved > 1 ? 's' : ''}, 30 jours`" />
         </div>
         <div class="mt-6 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div class="space-y-4">

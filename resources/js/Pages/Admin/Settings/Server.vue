@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
 import { formatDate } from '@/utils';
 
 const props = defineProps({ checks: Array, failedJobs: Array });
@@ -43,7 +44,7 @@ const post = (url) => router.post(url, {}, { preserveScroll: true });
             </div>
 
             <div v-if="failedJobs.length" class="card p-5">
-                <h2 class="mb-3 text-base font-extrabold">Derniers envois échoués</h2>
+                <SectionTitle icon="alert" color="rose" class="mb-3">Derniers envois échoués</SectionTitle>
                 <ul class="space-y-2 text-sm">
                     <li v-for="j in failedJobs" :key="j.id"><span class="text-xs text-muted">{{ formatDate(j.at, true) }}</span> · {{ j.error }}</li>
                 </ul>

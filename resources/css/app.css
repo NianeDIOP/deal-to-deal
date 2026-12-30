@@ -37,11 +37,11 @@
 }
 
 /* Composants réutilisables (classes maison) */
-@utility card { @apply bg-white rounded-xl border border-line; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn bg-navy-900 text-white hover:bg-navy-800 hover:text-white; }
-@utility btn-gold { @apply btn bg-gold-500 text-navy-950 hover:bg-gold-400 hover:text-navy-950; }
-@utility btn-outline { @apply btn border border-navy-900 text-navy-900 bg-white hover:bg-navy-50 hover:text-navy-900; }
+@utility card { @apply bg-white rounded-xl border border-line shadow-[0_1px_2px_rgba(16,24,40,0.04)]; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn bg-navy-900 text-white shadow-sm hover:bg-navy-800 hover:text-white; }
+@utility btn-gold { @apply btn bg-gold-500 text-navy-950 shadow-sm hover:bg-gold-400 hover:text-navy-950; }
+@utility btn-outline { @apply btn border border-line text-ink bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-navy-600 hover:bg-navy-50 hover:text-navy-900; }
 @utility btn-danger { @apply btn border border-red-200 text-red-700 bg-white hover:bg-red-50 hover:text-red-700; }
 @utility btn-sm { @apply px-3 py-1.5 text-xs; }
 @utility field { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-navy-600 focus:ring-2 focus:ring-navy-100 focus:outline-none; }
@@ -52,6 +52,7 @@
     @apply w-full text-left text-sm;
     & th { @apply bg-[#F7F8FA] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wide text-muted whitespace-nowrap; }
     & td { @apply border-t border-line px-3 py-3 align-middle; }
+    & tbody tr { @apply transition-colors hover:bg-[#FAFBFD]; }
 }
 
 /* Barres qui défilent sur le côté (menu des catégories) : sans barre de défilement visible. */

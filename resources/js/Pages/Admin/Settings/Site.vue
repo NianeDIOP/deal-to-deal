@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
 import { formatDate } from '@/utils';
 
 const props = defineProps({ site: Object, rules: Array, mail: Object, team: Array, myEmail: String, history: Array, companyFields: Object, socialFields: Object });
@@ -50,7 +51,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
                 <form class="space-y-6" @submit.prevent="save">
                     <section class="card space-y-4 p-5">
                         <div>
-                            <h2 class="text-base font-extrabold">Ouverture du site</h2>
+                            <SectionTitle icon="toggle" color="blue">Ouverture du site</SectionTitle>
                             <p class="text-xs text-muted">En pause, le public voit une page d'attente avec vos coordonnées. L'équipe d'administration continue de travailler.</p>
                         </div>
                         <label class="flex items-start gap-2 rounded-lg border p-3" :class="form.maintenance ? 'border-red-600 bg-red-50' : 'border-line'">
@@ -69,7 +70,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
 
                     <section class="card space-y-4 p-5">
                         <div>
-                            <h2 class="text-base font-extrabold">Identité et contact</h2>
+                            <SectionTitle icon="user" color="violet">Identité et contact</SectionTitle>
                             <p class="text-xs text-muted">Affichés au bas de chaque page et sur la page de pause. Laissez vide ce que vous ne voulez pas montrer.</p>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -106,7 +107,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
 
                     <section class="card space-y-4 p-5">
                         <div>
-                            <h2 class="text-base font-extrabold">Société et réseaux sociaux</h2>
+                            <SectionTitle icon="share" color="sky">Société et réseaux sociaux</SectionTitle>
                             <p class="text-xs text-muted">La société qui exploite le site et ses pages sur les réseaux. Tout s'affiche en bas de chaque page ; un champ vide n'apparaît pas.</p>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-3">
@@ -127,7 +128,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
 
                     <section class="card space-y-4 p-5">
                         <div>
-                            <h2 class="text-base font-extrabold">Règles de fonctionnement</h2>
+                            <SectionTitle icon="sliders" color="slate">Règles de fonctionnement</SectionTitle>
                             <p class="text-xs text-muted">La commission, les frais de livraison et les moyens de paiement se règlent dans « Paramètres de paiement ».</p>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-3">
@@ -152,7 +153,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
 
                 <form class="card space-y-4 p-5" @submit.prevent="saveMail">
                     <div>
-                        <h2 class="text-base font-extrabold">Envoi des e-mails</h2>
+                        <SectionTitle icon="send" color="sky">Envoi des e-mails</SectionTitle>
                         <p class="text-xs text-muted">Aujourd'hui : {{ mail.current }}</p>
                     </div>
                     <label class="flex items-center gap-2 text-sm"><input v-model="mailForm.custom" type="checkbox" class="accent-navy-900" /> Envoyer les e-mails par le serveur réglé ci-dessous</label>
@@ -206,7 +207,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
 
                 <form class="card flex flex-wrap items-end gap-3 p-5" @submit.prevent="sendTrial">
                     <div class="min-w-[220px] flex-1">
-                        <h2 class="text-base font-extrabold">E-mail d'essai</h2>
+                        <SectionTitle icon="send" color="emerald">E-mail d'essai</SectionTitle>
                         <p class="mb-2 text-xs text-muted">Part tout de suite, pour vérifier le serveur d'envoi.</p>
                         <label class="label" for="trial_to">Adresse</label>
                         <input id="trial_to" v-model="trial.to" type="email" class="field" required />
@@ -217,7 +218,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
 
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Équipe d'administration</h2>
+                        <SectionTitle icon="users" color="violet">Équipe d'administration</SectionTitle>
                         <p class="text-xs text-muted">Un super administrateur règle tout le site. Un administrateur gère les fournisseurs, les commandes, les réclamations et les reversements.</p>
                     </div>
                     <p v-if="memberForm.errors.member" class="error">{{ memberForm.errors.member }}</p>
@@ -288,7 +289,7 @@ const describe = (p) => p.change.is_super_admin !== undefined
             </div>
 
             <aside class="card h-fit p-5">
-                <h2 class="text-base font-extrabold">Historique</h2>
+                <SectionTitle icon="clock" color="slate">Historique</SectionTitle>
                 <p class="mb-3 text-xs text-muted">Chaque changement est envoyé par e-mail à tous les super administrateurs.</p>
                 <p v-if="!history.length" class="text-sm text-muted">Aucun changement pour l'instant.</p>
                 <ul class="space-y-3">

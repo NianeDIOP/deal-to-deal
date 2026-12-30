@@ -2,6 +2,8 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
+import StatCard from '@/Components/StatCard.vue';
 import Pagination from '@/Components/Pagination.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
@@ -32,21 +34,11 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
 <template>
     <Head title="Mes reversements" />
     <DashboardLayout title="Mes reversements">
-        <div class="mb-6 grid gap-4 sm:grid-cols-3">
-            <div class="card p-5">
-                <p class="text-xs font-semibold text-muted">{{ ready.totals.net >= 0 ? 'Prêt pour le prochain reversement' : 'Commissions à régler' }}</p>
-                <p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(Math.abs(ready.totals.net)) }}</p>
-                <p class="text-xs text-muted">{{ ready.totals.orders_count }} vente{{ ready.totals.orders_count > 1 ? 's' : '' }} reçue{{ ready.totals.orders_count > 1 ? 's' : '' }} par vos clients</p>
-            </div>
-            <div class="card p-5">
-                <p class="text-xs font-semibold text-muted">En attente</p>
-                <p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(Math.max(0, waiting.totals.net)) }}</p>
-                <p class="text-xs text-muted">Commandes en cours ou dans le délai de réclamation</p>
-            </div>
-            <div class="card p-5">
-                <p class="text-xs font-semibold text-muted">Déjà reçu</p>
-                <p class="mt-1 text-2xl font-extrabold text-navy-900">{{ fcfa(received_total) }}</p>
-            </div>
+        <div class="mb-4 grid gap-3 sm:grid-cols-3">
+            <StatCard :label="ready.totals.net >= 0 ? 'Prêt pour le prochain reversement' : 'Commissions à régler'" icon="wallet" :color="ready.totals.net >= 0 ? 'emerald' : 'amber'"
+                :value="fcfa(Math.abs(ready.totals.net))" :hint="`${ready.totals.orders_count} vente${ready.totals.orders_count > 1 ? 's' : ''} reçue${ready.totals.orders_count > 1 ? 's' : ''} par vos clients`" />
+            <StatCard label="En attente" icon="clock" color="amber" :value="fcfa(Math.max(0, waiting.totals.net))" hint="Commandes en cours ou dans le délai de réclamation" />
+            <StatCard label="Déjà reçu" icon="check" color="blue" :value="fcfa(received_total)" hint="Total des reversements reçus" />
         </div>
 
         <details class="mb-6 rounded-lg border border-line bg-navy-50 px-4 py-3 text-sm text-navy-900">
@@ -66,7 +58,7 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
 
         <section class="card mb-6 p-5">
             <div class="flex flex-wrap items-center gap-3">
-                <h2 class="text-base font-extrabold">Compte de reversement</h2>
+                <SectionTitle icon="wallet" color="emerald">Compte de reversement</SectionTitle>
                 <button v-if="account && !editing" type="button" class="btn-sm btn ml-auto border border-line bg-white" @click="editing = true"><Icon name="edit" :size="14" /> Modifier</button>
             </div>
             <p v-if="account && !editing" class="mt-2 text-sm">
@@ -111,7 +103,7 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
             </form>
         </section>
 
-        <h2 class="mb-3 text-base font-extrabold">Prêt pour le prochain reversement</h2>
+        <SectionTitle icon="check" color="emerald" class="mb-3">Prêt pour le prochain reversement</SectionTitle>
         <div class="card mb-6 overflow-x-auto">
             <table v-stack class="data-table">
                 <thead><tr><th>Commande</th><th>Reçue le</th><th>Paiement</th><th class="text-right">Total</th><th class="text-right">Commission</th><th class="text-right">Votre part</th></tr></thead>
@@ -129,7 +121,7 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
             </table>
         </div>
 
-        <h2 class="mb-3 text-base font-extrabold">En attente</h2>
+        <SectionTitle icon="clock" color="amber" class="mb-3">En attente</SectionTitle>
         <div class="card mb-6 overflow-x-auto">
             <table v-stack class="data-table">
                 <thead><tr><th>Commande</th><th>Statut</th><th>Pourquoi c'est en attente</th><th class="text-right">Total</th><th class="text-right">Votre part</th></tr></thead>
@@ -146,7 +138,7 @@ const share = (o) => (o.cash_on_delivery ? `− ${fcfa(o.commission + o.refund)}
             </table>
         </div>
 
-        <h2 class="mb-3 text-base font-extrabold">Reversements reçus</h2>
+        <SectionTitle icon="download" color="blue" class="mb-3">Reversements reçus</SectionTitle>
         <div class="space-y-3">
             <section v-for="p in history.data" :key="p.id" class="card p-4">
                 <div class="flex flex-wrap items-center gap-3">

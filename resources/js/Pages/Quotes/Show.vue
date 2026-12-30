@@ -1,7 +1,7 @@
 <script setup>
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref } from 'vue';
-import ShopLayout from '@/Layouts/ShopLayout.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate, formatNumber, plural } from '@/utils';
@@ -34,8 +34,8 @@ function closeRequest() {
 
 <template>
     <Head :title="`Demande ${request.reference}`" />
-    <ShopLayout>
-        <div class="mx-auto max-w-[1400px] px-4">
+    <DashboardLayout :title="`Demande ${request.reference}`" subtitle="Comparez les devis reçus et choisissez le meilleur">
+        <div class="mx-auto max-w-[1400px]">
             <nav class="mb-3 text-xs text-muted"><Link href="/demandes-de-devis">Mes demandes de devis</Link> › {{ request.reference }}</nav>
             <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
                 <div class="space-y-4">
@@ -128,5 +128,5 @@ function closeRequest() {
                 </aside>
             </div>
         </div>
-    </ShopLayout>
+    </DashboardLayout>
 </template>

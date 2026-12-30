@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
 import Icon from '@/Components/Icon.vue';
 
 const props = defineProps({ shop: Object });
@@ -67,7 +68,7 @@ const save = () => form.post('/fournisseur/boutique', {
             <div class="space-y-6">
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Ce que voient les acheteurs</h2>
+                        <SectionTitle icon="eye" color="sky">Ce que voient les acheteurs</SectionTitle>
                         <p class="text-xs text-muted">Sur la liste des fournisseurs et sur votre vitrine. Ni téléphone, ni e-mail, ni lien : ils sont masqués, les acheteurs vous écrivent par la messagerie.</p>
                     </div>
 
@@ -116,7 +117,7 @@ const save = () => form.post('/fournisseur/boutique', {
 
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Pour l'équipe DEAL TO DEAL seulement</h2>
+                        <SectionTitle icon="shield" color="slate">Pour l'équipe DEAL TO DEAL seulement</SectionTitle>
                         <p class="text-xs text-muted">Jamais montré aux acheteurs. Sert à vérifier votre boutique et à vous joindre.</p>
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">

@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import Icon from '@/Components/Icon.vue';
+import StatCard from '@/Components/StatCard.vue';
+import CardHeader from '@/Components/CardHeader.vue';
+import { chip } from '@/Components/colors';
 
 const props = defineProps({ features: Array, status: Array, counts: Array });
 
@@ -18,48 +21,60 @@ const groups = computed(() => {
 const changed = computed(() => props.features.filter((f) => form.features[f.key] !== f.on));
 const save = () => form.put('/admin/controle', { preserveScroll: true, onFinish: () => form.reset('current_password') });
 
+// Icône et couleur de chaque carte, d'après son libellé.
+const looks = {
+    'Site': ['home', 'blue'], 'Inscriptions': ['users', 'violet'], 'Paiement en ligne': ['wallet', 'emerald'], 'WhatsApp et SMS': ['message', 'green'],
+    'E-mails': ['send', 'sky'], 'Moteurs de recherche': ['globe', 'teal'],
+    'Visites aujourd\'hui': ['eye', 'sky'], 'Acheteurs': ['users', 'violet'], 'Fournisseurs validés': ['store', 'teal'], 'Boutiques à valider': ['shield', 'amber'],
+    'Produits à modérer': ['box', 'amber'], 'Réclamations ouvertes': ['alert', 'rose'], 'Commandes aujourd\'hui': ['truck', 'indigo'], 'Catégories actives': ['folder', 'orange'],
+};
+const look = (label) => looks[label] || ['chart', 'slate'];
+const groupIcons = { Vente: ['cart', 'indigo'], 'Échanges': ['message', 'sky'], Vitrine: ['store', 'teal'], Technique: ['server', 'slate'] };
+
 const shortcuts = [
-    { href: '/admin/statistiques', icon: 'eye', label: 'Statistiques et visites', text: 'Visiteurs, appareils, pages et produits les plus vus.' },
-    { href: '/admin/referencement', icon: 'globe', label: 'Référencement (SEO)', text: 'Textes de Google, indexation, Search Console.' },
-    { href: '/admin/journal', icon: 'list', label: 'Journal d\'activité', text: 'Connexions et actions de l\'équipe.' },
-    { href: '/admin/utilisateurs', icon: 'users', label: 'Comptes', text: 'Créer un compte, suspendre, nouveau lien de mot de passe.' },
-    { href: '/admin/categories', icon: 'folder', label: 'Catégories', text: 'Activer, masquer, changer les icônes.' },
-    { href: '/admin/fournisseurs', icon: 'store', label: 'Boutiques', text: 'Valider, suspendre, boutique officielle.' },
-    { href: '/admin/parametres/paiement', icon: 'wallet', label: 'Paiement', text: 'Moyens de paiement, PayDunya ou PayTech, commissions.' },
-    { href: '/admin/parametres/messages', icon: 'message', label: 'WhatsApp et SMS', text: 'Envois au téléphone, clés Meta et Orange.' },
-    { href: '/admin/parametres/site', icon: 'sliders', label: 'Paramètres du site', text: 'Identité, société, réseaux, pause du site, e-mails, équipe.' },
-    { href: '/admin/parametres/serveur', icon: 'server', label: 'État du serveur', text: 'PHP, base, tâches planifiées, file d\'attente.' },
+    { href: '/admin/statistiques', icon: 'eye', color: 'sky', label: 'Statistiques et visites', text: 'Visiteurs, appareils, pages et produits les plus vus.' },
+    { href: '/admin/referencement', icon: 'globe', color: 'emerald', label: 'Référencement (SEO)', text: 'Textes de Google, indexation, Search Console.' },
+    { href: '/admin/journal', icon: 'list', color: 'slate', label: 'Journal d\'activité', text: 'Connexions et actions de l\'équipe.' },
+    { href: '/admin/utilisateurs', icon: 'users', color: 'violet', label: 'Comptes', text: 'Créer un compte, suspendre, nouveau lien de mot de passe.' },
+    { href: '/admin/categories', icon: 'folder', color: 'orange', label: 'Catégories', text: 'Activer, masquer, changer les icônes.' },
+    { href: '/admin/fournisseurs', icon: 'store', color: 'teal', label: 'Boutiques', text: 'Valider, suspendre, boutique officielle.' },
+    { href: '/admin/parametres/paiement', icon: 'wallet', color: 'emerald', label: 'Paiement', text: 'Moyens de paiement, PayDunya ou PayTech, commissions.' },
+    { href: '/admin/parametres/messages', icon: 'message', color: 'green', label: 'WhatsApp et SMS', text: 'Envois au téléphone, clés Meta et Orange.' },
+    { href: '/admin/parametres/site', icon: 'sliders', color: 'slate', label: 'Paramètres du site', text: 'Identité, société, réseaux, pause du site, e-mails, équipe.' },
+    { href: '/admin/parametres/serveur', icon: 'server', color: 'slate', label: 'État du serveur', text: 'PHP, base, tâches planifiées, file d\'attente.' },
 ];
 </script>
 
 <template>
     <Head title="Centre de contrôle" />
-    <DashboardLayout title="Centre de contrôle">
-        <div class="space-y-6">
+    <DashboardLayout title="Centre de contrôle" subtitle="État du site, chiffres du jour et interrupteurs de toutes les fonctionnalités">
+        <div class="space-y-4">
             <section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-                <Link v-for="s in status" :key="s.label" :href="s.href" class="card p-3 text-ink hover:text-ink">
-                    <p class="text-[11px] font-bold uppercase text-muted">{{ s.label }}</p>
-                    <p class="mt-1 flex items-center gap-1.5 text-sm font-extrabold" :class="s.ok ? 'text-emerald-700' : 'text-amber-700'">
-                        <Icon :name="s.ok ? 'check' : 'alert'" :size="15" /> {{ s.value }}
-                    </p>
+                <Link v-for="s in status" :key="s.label" :href="s.href" class="card flex flex-col gap-2 p-3 text-ink transition hover:-translate-y-0.5 hover:text-ink hover:shadow-md">
+                    <span class="flex items-center gap-2">
+                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg" :class="chip(look(s.label)[1])"><Icon :name="look(s.label)[0]" :size="16" /></span>
+                        <span class="min-w-0 text-xs font-semibold leading-tight text-muted">{{ s.label }}</span>
+                    </span>
+                    <span class="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold" :class="s.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'">
+                        <Icon :name="s.ok ? 'check' : 'alert'" :size="13" /> {{ s.value }}
+                    </span>
                 </Link>
             </section>
 
             <section class="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Link v-for="c in counts" :key="c.label" :href="c.href" class="card p-3 text-ink hover:text-ink">
-                    <p class="text-xs text-muted">{{ c.label }}</p>
-                    <p class="text-xl font-extrabold" :class="c.alert && c.value ? 'text-amber-700' : 'text-navy-900'">{{ c.value }}</p>
-                </Link>
+                <StatCard v-for="c in counts" :key="c.label" :label="c.label" :value="c.value" :href="c.href" :icon="look(c.label)[0]" :color="look(c.label)[1]"
+                    :value-class="c.alert && c.value ? 'text-amber-700' : ''" />
             </section>
 
-            <div class="grid gap-6 xl:grid-cols-[1fr_360px]">
-                <form class="card space-y-5 p-5" @submit.prevent="save">
-                    <div>
-                        <h2 class="text-base font-extrabold">Fonctionnalités du site</h2>
-                        <p class="text-xs text-muted">Une fonctionnalité fermée disparaît des menus et des pages ; ses adresses renvoient vers l'accueil avec un message. Les données restent : en la rouvrant, tout revient comme avant.</p>
-                    </div>
+            <div class="grid gap-4 xl:grid-cols-[1fr_360px]">
+                <form class="card overflow-hidden" @submit.prevent="save">
+                    <CardHeader title="Fonctionnalités du site" icon="toggle" color="blue"
+                        subtitle="Une fonctionnalité fermée disparaît des menus et des pages. Les données restent : en la rouvrant, tout revient." />
+                    <div class="space-y-5 p-4 sm:p-5">
                     <div v-for="[group, list] in groups" :key="group" class="space-y-2">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-muted">{{ group }}</p>
+                        <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted">
+                            <span class="grid h-6 w-6 place-items-center rounded-md" :class="chip((groupIcons[group] || ['', 'slate'])[1])"><Icon :name="(groupIcons[group] || ['chart'])[0]" :size="13" /></span> {{ group }}
+                        </p>
                         <label v-for="f in list" :key="f.key" class="flex cursor-pointer items-start gap-3 rounded-lg border p-3"
                             :class="form.features[f.key] ? 'border-line' : 'border-amber-300 bg-amber-50'">
                             <input v-model="form.features[f.key]" type="checkbox" class="peer sr-only" />
@@ -85,12 +100,13 @@ const shortcuts = [
                             {{ changed.length ? `Enregistrer (${changed.length} changement${changed.length > 1 ? 's' : ''})` : 'Aucun changement' }}
                         </button>
                     </div>
+                    </div>
                 </form>
 
                 <aside class="space-y-3">
-                    <h2 class="text-base font-extrabold">Tout régler</h2>
-                    <Link v-for="s in shortcuts" :key="s.href" :href="s.href" class="card flex items-start gap-3 p-3 text-ink hover:text-ink">
-                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-navy-50 text-navy-800"><Icon :name="s.icon" :size="18" /></span>
+                    <h2 class="flex items-center gap-2 text-[15px] font-extrabold"><span class="grid h-8 w-8 place-items-center rounded-lg" :class="chip('gold')"><Icon name="sliders" :size="16" /></span> Tout régler</h2>
+                    <Link v-for="s in shortcuts" :key="s.href" :href="s.href" class="card flex items-start gap-3 p-3 text-ink transition hover:-translate-y-0.5 hover:text-ink hover:shadow-md">
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg" :class="chip(s.color)"><Icon :name="s.icon" :size="18" /></span>
                         <span class="min-w-0"><span class="block text-sm font-bold">{{ s.label }}</span><span class="block text-xs text-muted">{{ s.text }}</span></span>
                     </Link>
                 </aside>

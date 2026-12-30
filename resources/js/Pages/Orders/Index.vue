@@ -1,7 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
-import ShopLayout from '@/Layouts/ShopLayout.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { fcfa, formatDate } from '@/utils';
@@ -11,9 +11,8 @@ defineProps({ orders: Object });
 
 <template>
     <Head title="Mes commandes" />
-    <ShopLayout>
-        <div class="mx-auto max-w-5xl px-4">
-            <h1 class="mb-4 text-2xl font-extrabold">Mes commandes</h1>
+    <DashboardLayout title="Mes commandes" subtitle="Suivez vos commandes, leur paiement et leur livraison">
+        <div class="mx-auto max-w-5xl">
             <div v-if="!orders.data.length" class="card p-10 text-center">
                 <p class="font-bold">Vous n'avez pas encore de commande.</p>
                 <Link href="/catalogue" class="btn-primary mt-4">Parcourir le catalogue</Link>
@@ -34,5 +33,5 @@ defineProps({ orders: Object });
             </div>
             <Pagination :links="orders.links" />
         </div>
-    </ShopLayout>
+    </DashboardLayout>
 </template>

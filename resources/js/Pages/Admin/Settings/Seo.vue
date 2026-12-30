@@ -1,6 +1,7 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
 import Icon from '@/Components/Icon.vue';
 
 const props = defineProps({ seo: Object, defaults: Object, checks: Array, links: Object });
@@ -17,7 +18,7 @@ const host = props.links.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
             <form class="space-y-6" @submit.prevent="save">
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Moteurs de recherche</h2>
+                        <SectionTitle icon="globe" color="teal">Moteurs de recherche</SectionTitle>
                         <p class="text-xs text-muted">Coupez l'indexation pendant les essais : Google ne gardera aucune page. Ouvrez-la au lancement.</p>
                     </div>
                     <label class="flex items-start gap-2 rounded-lg border p-3" :class="form.indexing ? 'border-line' : 'border-amber-300 bg-amber-50'">
@@ -28,7 +29,7 @@ const host = props.links.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Texte affiché dans Google</h2>
+                        <SectionTitle icon="search" color="blue">Texte affiché dans Google</SectionTitle>
                         <p class="text-xs text-muted">Pour l'accueil et les pages sans texte propre. Chaque produit utilise déjà son nom et sa description.</p>
                     </div>
                     <div>
@@ -51,7 +52,7 @@ const host = props.links.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Vérification du site</h2>
+                        <SectionTitle icon="shield" color="emerald">Vérification du site</SectionTitle>
                         <p class="text-xs text-muted">Dans Google Search Console, ajoutez <b>{{ links.site }}</b>, choisissez « Balise HTML » et collez ici seulement le code (la valeur de <code>content</code>). Même chose pour Bing.</p>
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">
@@ -81,7 +82,7 @@ const host = props.links.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
             <aside class="space-y-4">
                 <section class="card p-4">
-                    <h2 class="mb-3 font-extrabold">Vérifications</h2>
+                    <SectionTitle icon="check" color="emerald" class="mb-3">Vérifications</SectionTitle>
                     <ul class="space-y-3">
                         <li v-for="c in checks" :key="c.label" class="flex items-start gap-2 text-sm">
                             <Icon :name="c.ok ? 'check' : 'alert'" :size="16" :class="c.ok ? 'text-emerald-700' : 'text-amber-700'" class="mt-0.5 shrink-0" />
@@ -90,7 +91,7 @@ const host = props.links.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
                     </ul>
                 </section>
                 <section class="card space-y-2 p-4 text-sm">
-                    <h2 class="font-extrabold">Fichiers lus par Google</h2>
+                    <SectionTitle icon="list" color="slate">Fichiers lus par Google</SectionTitle>
                     <a :href="links.sitemap" target="_blank" class="flex items-center gap-2 font-bold"><Icon name="list" :size="15" /> Plan du site (sitemap.xml)</a>
                     <a :href="links.robots" target="_blank" class="flex items-center gap-2 font-bold"><Icon name="shield" :size="15" /> Règles des robots (robots.txt)</a>
                     <a href="/admin/statistiques" class="flex items-center gap-2 font-bold"><Icon name="eye" :size="15" /> Vitesse et analyse du site</a>

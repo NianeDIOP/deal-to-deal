@@ -1,6 +1,7 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate } from '@/utils';
 
@@ -46,7 +47,7 @@ const help = {
                 <form class="space-y-6" @submit.prevent="save">
                     <section class="card space-y-4 p-5">
                         <div>
-                            <h2 class="text-base font-extrabold">Mode</h2>
+                            <SectionTitle icon="toggle" color="blue">Mode</SectionTitle>
                             <p class="text-xs text-muted">WhatsApp d'abord (environ {{ costs.whatsapp }} FCFA le message). Si WhatsApp est coupé ou échoue, les messages importants partent par SMS (environ {{ costs.sms }} FCFA). Les autres ne partent que par WhatsApp.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -99,7 +100,7 @@ const help = {
                 </form>
 
                 <section class="card space-y-3 p-5">
-                    <h2 class="text-base font-extrabold">Modèles à créer chez Meta</h2>
+                    <SectionTitle icon="list" color="green">Modèles à créer chez Meta</SectionTitle>
                     <p class="text-xs text-muted">Dans le Gestionnaire WhatsApp : catégorie « Utilitaire », langue « Français », même nom et même texte. Les messages « importants » partent aussi par SMS.</p>
                     <ul class="divide-y divide-line">
                         <li v-for="t in templates" :key="t.name" class="py-2.5 text-sm">
@@ -111,7 +112,7 @@ const help = {
 
                 <section class="card overflow-hidden">
                     <div class="px-5 py-4">
-                        <h2 class="text-base font-extrabold">Journal des envois</h2>
+                        <SectionTitle icon="list" color="slate">Journal des envois</SectionTitle>
                         <p class="text-xs text-muted">Les 40 derniers messages, réels ou simulés.</p>
                     </div>
                     <div class="overflow-x-auto">
@@ -134,7 +135,7 @@ const help = {
 
             <aside class="space-y-6">
                 <form class="card h-fit space-y-3 p-5" @submit.prevent="sendTrial">
-                    <h2 class="font-extrabold">Message d'essai</h2>
+                    <SectionTitle icon="send" color="green">Message d'essai</SectionTitle>
                     <p class="text-xs text-muted">Part vraiment, même en mode test. À faire après avoir saisi et enregistré les clés.</p>
                     <div>
                         <label class="label" for="trial-channel">Canal</label>
@@ -153,7 +154,7 @@ const help = {
                 </form>
 
                 <div class="card h-fit p-5">
-                    <h2 class="font-extrabold">Historique</h2>
+                    <SectionTitle icon="clock" color="slate">Historique</SectionTitle>
                     <p class="text-xs text-muted">Chaque changement est envoyé par e-mail aux super administrateurs.</p>
                     <ol class="mt-3 space-y-3">
                         <li v-for="h in history" :key="h.id" class="border-t border-line pt-3 text-xs">

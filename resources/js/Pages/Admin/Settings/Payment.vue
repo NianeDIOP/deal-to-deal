@@ -2,6 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import SectionTitle from '@/Components/SectionTitle.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa, formatDate } from '@/utils';
 
@@ -36,7 +37,7 @@ const save = () => form.transform((data) => ({
             <div class="space-y-6">
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Moyens proposés aux acheteurs</h2>
+                        <SectionTitle icon="wallet" color="emerald">Moyens proposés aux acheteurs</SectionTitle>
                         <p class="text-xs text-muted">Un moyen décoché disparaît de la page de commande et des devis.</p>
                     </div>
                     <div class="grid gap-2 sm:grid-cols-2">
@@ -57,7 +58,7 @@ const save = () => form.transform((data) => ({
 
                 <section class="card space-y-4 p-5">
                     <div>
-                        <h2 class="text-base font-extrabold">Agrégateur de paiement</h2>
+                        <SectionTitle icon="server" color="indigo">Agrégateur de paiement</SectionTitle>
                         <p class="text-xs text-muted">Le service qui encaisse Wave, Orange Money, Free Money et la carte. Les clés se trouvent dans votre espace marchand.</p>
                     </div>
                     <div class="grid gap-2 sm:grid-cols-3">
@@ -100,7 +101,7 @@ const save = () => form.transform((data) => ({
                 </section>
 
                 <section class="card space-y-4 p-5">
-                    <h2 class="text-base font-extrabold">Frais et commission</h2>
+                    <SectionTitle icon="percent" color="amber">Frais et commission</SectionTitle>
                     <div class="grid gap-4 sm:grid-cols-3">
                         <div>
                             <label class="label" for="commission">Commission générale (%)</label>
@@ -165,7 +166,7 @@ const save = () => form.transform((data) => ({
             </div>
 
             <aside class="card h-fit p-5">
-                <h2 class="font-extrabold">Historique</h2>
+                <SectionTitle icon="clock" color="slate">Historique</SectionTitle>
                 <p class="text-xs text-muted">Chaque changement est envoyé par e-mail aux super administrateurs.</p>
                 <ol class="mt-3 space-y-3">
                     <li v-for="h in history" :key="h.id" class="border-t border-line pt-3 text-xs">

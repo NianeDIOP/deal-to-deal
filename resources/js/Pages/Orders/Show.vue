@@ -1,7 +1,7 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import ShopLayout from '@/Layouts/ShopLayout.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import OrderDetail from '@/Components/OrderDetail.vue';
 import Icon from '@/Components/Icon.vue';
 import ProductImage from '@/Components/ProductImage.vue';
@@ -26,8 +26,8 @@ function confirmReception() {
 
 <template>
     <Head :title="`Commande ${order.reference}`" />
-    <ShopLayout>
-        <div class="mx-auto max-w-5xl space-y-4 px-4">
+    <DashboardLayout :title="`Commande ${order.reference}`" subtitle="Détail, paiement et suivi de livraison">
+        <div class="mx-auto max-w-5xl space-y-4">
             <Link href="/mes-commandes" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Mes commandes</Link>
             <section v-if="order.awaiting_payment" class="card flex flex-wrap items-center gap-4 border-2 border-gold-500 p-5">
                 <Icon name="wallet" :size="32" class="shrink-0 text-navy-800" />
@@ -54,5 +54,5 @@ function confirmReception() {
 
             <OrderDetail :order="order" />
         </div>
-    </ShopLayout>
+    </DashboardLayout>
 </template>

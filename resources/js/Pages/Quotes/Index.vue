@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import ShopLayout from '@/Layouts/ShopLayout.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -12,19 +12,18 @@ defineProps({ requests: Object });
 
 <template>
     <Head title="Mes demandes de devis" />
-    <ShopLayout>
-        <div class="mx-auto max-w-5xl space-y-4 px-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-xl font-extrabold">Mes demandes de devis</h1>
+    <DashboardLayout title="Mes demandes de devis" subtitle="Comparez les prix proposés par les fournisseurs">
+        <div class="mx-auto max-w-5xl space-y-4">
+            <div class="flex flex-wrap items-center justify-end gap-3">
                 <Link href="/demandes-de-devis/nouvelle" class="btn-gold"><Icon name="plus" :size="16" /> Nouvelle demande</Link>
             </div>
             <Link v-for="r in requests.data" :key="r.id" :href="`/demandes-de-devis/${r.id}`" class="card flex flex-wrap items-center gap-4 p-4 text-ink hover:text-ink hover:shadow-md">
                 <ProductImage :src="r.product?.image_url" :icon="r.category?.icon" class="h-14 w-14 shrink-0" />
-                <div class="min-w-0 flex-1">
-                    <p class="font-bold">{{ r.title }}</p>
+                <div class="min-w-0 flex-1 basis-48">
+                    <p class="line-clamp-2 font-bold">{{ r.title }}</p>
                     <p class="text-xs text-muted">{{ r.reference }} · {{ formatNumber(r.quantity) }} {{ plural(r.unit) }} · {{ r.delivery_city }} · publiée le {{ formatDate(r.created_at) }}</p>
                 </div>
-                <div class="text-right">
+                <div class="ml-auto text-right">
                     <p class="font-extrabold text-navy-900">{{ r.quotes_count ? `${r.quotes_count} devis` : 'Aucun devis' }}</p>
                     <p v-if="r.best_price" class="text-xs text-muted">dès {{ fcfa(r.best_price) }} / {{ r.unit }}</p>
                 </div>
@@ -38,5 +37,5 @@ defineProps({ requests: Object });
             </div>
             <Pagination :links="requests.links" />
         </div>
-    </ShopLayout>
+    </DashboardLayout>
 </template>

@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import ShopLayout from '@/Layouts/ShopLayout.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import PhotoInput from '@/Components/PhotoInput.vue';
 import Icon from '@/Components/Icon.vue';
 import { fcfa } from '@/utils';
@@ -13,8 +13,8 @@ const submit = () => form.post(`/mes-commandes/${props.order.id}/reclamation`, {
 
 <template>
     <Head title="Signaler un problème" />
-    <ShopLayout>
-        <div class="mx-auto max-w-3xl space-y-4 px-4">
+    <DashboardLayout title="Signaler un problème" subtitle="Décrivez le problème : le fournisseur et l'équipe sont prévenus">
+        <div class="mx-auto max-w-3xl space-y-4">
             <Link :href="`/mes-commandes/${order.id}`" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Commande {{ order.reference }}</Link>
             <form class="card space-y-6 p-5 sm:p-6" @submit.prevent="submit">
                 <div><h1 class="text-xl font-extrabold">Signaler un problème</h1><p class="text-sm text-muted">{{ order.first_item }} · {{ fcfa(order.total) }} · {{ order.shop?.name }}</p></div>
@@ -37,5 +37,5 @@ const submit = () => form.post(`/mes-commandes/${props.order.id}/reclamation`, {
                 <ol class="space-y-1.5 rounded-lg bg-navy-50 p-4 text-xs"><li>1. Le fournisseur est prévenu et donne sa réponse.</li><li>2. L'équipe DEAL TO DEAL étudie le dossier et tranche sous {{ deadlineHours }} heures.</li><li>3. Vous êtes remboursé si votre réclamation est fondée.</li></ol>
             </form>
         </div>
-    </ShopLayout>
+    </DashboardLayout>
 </template>

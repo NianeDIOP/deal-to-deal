@@ -1,7 +1,7 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import ShopLayout from '@/Layouts/ShopLayout.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import DisputeThread from '@/Components/DisputeThread.vue';
 import Icon from '@/Components/Icon.vue';
 
@@ -12,8 +12,8 @@ const withdraw = () => router.post(`/reclamations/${props.dispute.id}/retirer`, 
 
 <template>
     <Head :title="`Réclamation ${dispute.reference}`" />
-    <ShopLayout>
-        <div class="mx-auto max-w-6xl space-y-4 px-4">
+    <DashboardLayout :title="`Réclamation ${dispute.reference}`" subtitle="Échanges avec le fournisseur et l'équipe DEAL TO DEAL">
+        <div class="mx-auto max-w-6xl space-y-4">
             <Link href="/reclamations" class="inline-flex items-center gap-1 text-xs font-semibold"><Icon name="back" :size="14" /> Mes réclamations</Link>
             <DisputeThread :dispute="dispute" :post-url="`/reclamations/${dispute.id}/messages`" :order-url="`/mes-commandes/${dispute.order.id}`" prompt="Ajouter une précision ou une photo">
                 <p class="flex gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900"><Icon name="shield" :size="18" class="shrink-0" /> Restez sur DEAL TO DEAL : un arrangement en dehors de la plateforme ne peut pas être protégé.</p>
@@ -23,5 +23,5 @@ const withdraw = () => router.post(`/reclamations/${props.dispute.id}/retirer`, 
                 </div>
             </DisputeThread>
         </div>
-    </ShopLayout>
+    </DashboardLayout>
 </template>
