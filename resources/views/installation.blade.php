@@ -63,6 +63,7 @@
     @endisset
 
     @if ($needsAdmin)
+        @isset($fieldErrors['general'])<p class="error" style="font-size:14px">{{ $fieldErrors['general'][0] }}</p>@endisset
         <form class="card" method="post" action="/installation/{{ $token }}/admin">
             <h2>Premier super administrateur</h2>
             <p class="muted">Ce formulaire disparaît dès qu'un compte administrateur existe. Les autres membres de l'équipe s'ajoutent ensuite depuis « Paramètres du site ».</p>

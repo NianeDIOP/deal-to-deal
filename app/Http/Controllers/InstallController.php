@@ -130,11 +130,20 @@ class InstallController extends Controller
                 'fieldErrors' => $validator->errors()->toArray(), 'old' => $request->only('name', 'email', 'phone')]);
         }
 
-        $user = User::create([
-            'role' => Role::Admin, 'name' => $request->input('name'), 'email' => Str::lower($request->input('email')),
-            'phone' => $phone ? Phone::format($phone) : null, 'city' => 'Dakar', 'password' => $request->input('password'),
-        ]);
-        $user->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
+        try {
+            $user = User::create([
+                'role' => Role::Admin, 'name' => $request->input('name'), 'email' => Str::lower($request->input('email')),
+                'phone' => $phone ? Phone::format($phone) : null, 'city' => 'Dakar', 'password' => $request->input('password'),
+            ]);
+            $user->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
+        } catch (\Throwable $e) {
+            report($e);
+
+            // La cause s'affiche ici : cette page n'est ouverte qu'à l'équipe technique.
+            return view('installation', ['token' => $token, 'checks' => $this->checks(), 'steps' => null, 'needsAdmin' => true,
+                'fieldErrors' => ['general' => ['Le compte n\'a pas pu être créé : '.Str::limit($e->getMessage(), 400)]],
+                'old' => $request->only('name', 'email', 'phone')]);
+        }
 
         return view('installation', ['token' => $token, 'checks' => $this->checks(), 'steps' => null, 'needsAdmin' => false,
             'fieldErrors' => [], 'old' => [], 'created' => $user->email]);
