@@ -315,7 +315,8 @@ En production, dans `.env` :
 
 - `APP_ENV=production` et `APP_URL` avec la vraie adresse (les liens des e-mails en dépendent) ;
 - `MAIL_MAILER=smtp`, puis `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` du service d'envoi ;
-- `QUEUE_CONNECTION=database` et `MAIL_ALWAYS_TO` vide.
+- `QUEUE_CONNECTION=deferred` sur l'hébergement Web OVHcloud (les envois partent juste après la réponse au visiteur, sans programme permanent), ou `database` sur un VPS avec un programme `queue:work` ;
+- `MAIL_ALWAYS_TO` vide.
 
 Régler aussi SPF, DKIM et DMARC sur le domaine, sinon les e-mails arrivent en indésirables.
 
@@ -323,6 +324,15 @@ Un seul cron suffit pour les e-mails et la réception automatique après 48 h :
 `* * * * * php /chemin/du/site/artisan schedule:run`
 
 Les textes sont dans `app/Support/Notify.php`, la mise en page dans `resources/views/emails`.
+
+## Connexion par code, avec Google, et e-mail confirmé
+
+- **Connexion par code** (`/connexion/code`) : un code à 6 chiffres, valable 10 minutes, par WhatsApp (SMS en secours) si un numéro est tapé, ou par e-mail si c'est une adresse. Le bouton n'apparaît que si l'envoi correspondant est branché (WhatsApp ou SMS en vrais envois, ou un serveur d'e-mails). Le code n'est gardé que chiffré, jamais dans le journal des messages ; 5 essais par code, un code par minute. En local, le code s'affiche à l'écran pour les essais.
+- **Continuer avec Google** : à régler dans **Paramètres du site → Connexion avec Google** (ID client et code secret de la console Google Cloud ; la page donne l'adresse de retour à déclarer). Une adresse déjà inscrite se connecte ; une nouvelle commence son inscription avec son nom et son adresse déjà remplis, sans mot de passe à choisir. Seule une adresse confirmée par Google est acceptée.
+- **Vérification de l'e-mail** : chaque inscription reçoit un lien de confirmation (valable 3 jours). Le super administrateur peut l'exiger dans le **centre de contrôle** (« Vérification de l'e-mail », coupée par défaut tant que les e-mails ne partent pas) : un compte non confirmé est alors renvoyé vers « Confirmez votre adresse » ; l'équipe n'est jamais bloquée.
+- Ces trois options s'ouvrent ou se ferment dans le centre de contrôle, groupe « Comptes ».
+
+Chez Meta, le modèle `code_connexion` est à créer dans la catégorie **Authentification** (et non Utilitaire).
 
 ## Tests
 

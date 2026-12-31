@@ -64,6 +64,35 @@ class SiteSettings
         return collect(self::SOCIAL)->mapWithKeys(fn ($l, $key) => [$key => Setting::value("site.social.{$key}")])->all();
     }
 
+    /** Clés « Connexion avec Google » (console Google Cloud), le secret chiffré. */
+    public static function google(string $key): ?string
+    {
+        $value = Setting::value("google.{$key}");
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if ($key === 'client_secret') {
+            try {
+                return Crypt::decryptString($value);
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        return $value;
+    }
+
+    /** Bouton « Continuer avec Google » : clés enregistrées et fonctionnalité ouverte. */
+    public static function googleReady(): bool
+    {
+        return Features::on('login_google') && self::google('client_id') && self::google('client_secret');
+    }
+
+    public static function googleRedirect(): string
+    {
+        return rtrim((string) config('app.url'), '/').'/connexion/google/retour';
+    }
+
     public static function signupOpen(string $role): bool
     {
         return Setting::value("site.signup.{$role}", '1') === '1';

@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             EnsureSiteOpen::class,
             TrackPageView::class,
+            \App\Http\Middleware\EnsureEmailVerified::class,
         ]);
 
         // L'agrégateur envoie ses notifications sans jeton CSRF : elles sont vérifiées par signature.

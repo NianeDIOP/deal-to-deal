@@ -66,6 +66,14 @@ class Templates
             'text' => 'Pour choisir un nouveau mot de passe DEAL TO DEAL, ouvrez {{1}} dans les {{2}} minutes. Ne partagez ce lien avec personne.',
             'important' => true,
         ],
+        'code_connexion' => [
+            'label' => 'Code de connexion (catégorie « Authentification » chez Meta)',
+            'params' => ['code', 'minutes'],
+            'text' => 'Votre code de connexion DEAL TO DEAL est {{1}}. Il expire dans {{2}} minutes. Ne le donnez à personne, même à notre équipe.',
+            'important' => true,
+            // Chez Meta : catégorie « Authentification » (et non « Utilitaire »). Le code n'est jamais gardé dans le journal.
+            'secret' => [1],
+        ],
         'essai' => [
             'label' => 'Message d\'essai (administration)',
             'params' => ['date'],
@@ -81,6 +89,16 @@ class Templates
         }
 
         return ['name' => $name, ...self::ALL[$name]];
+    }
+
+    /** Le texte gardé dans le journal : les valeurs secrètes (code) sont masquées. */
+    public static function forLog(string $name, array $values): string
+    {
+        foreach (self::get($name)['secret'] ?? [] as $position) {
+            $values[$position - 1] = '••••••';
+        }
+
+        return self::render($name, $values);
     }
 
     /** Le texte avec ses valeurs, tel que le destinataire le lit. */

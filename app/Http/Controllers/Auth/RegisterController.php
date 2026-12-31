@@ -24,13 +24,22 @@ class RegisterController extends Controller
 {
     public function create(Request $request): Response
     {
+        $google = $request->session()->get(GoogleController::SESSION);
+
         return Inertia::render('Auth/Register', [
             'defaultRole' => $request->query('role') === 'fournisseur' ? 'fournisseur' : 'acheteur',
+            // Inscription commencée avec Google : nom et adresse déjà connus, pas de mot de passe à choisir.
+            'google' => $google ? ['name' => $google['name'], 'email' => $google['email']] : null,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $google = $request->session()->get(GoogleController::SESSION);
+        if ($google) {
+            // L'adresse vient de Google, elle ne se change pas ici.
+            $request->merge(['email' => $google['email']]);
+        }
         $data = $request->validate([
             'role' => ['required', Rule::in([Role::Buyer->value, Role::Supplier->value]), function (string $attribute, mixed $value, \Closure $fail) {
                 // Inscriptions fermées par le super administrateur pour ce profil.
@@ -52,7 +61,7 @@ class RegisterController extends Controller
                 }
             }],
             'city' => ['required', 'string', 'max:100'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => $google ? ['nullable'] : ['required', 'confirmed', Password::min(8)],
             // Accord pour le suivi par WhatsApp ou SMS (demandé par WhatsApp avant tout envoi).
             'mobile_alerts' => ['boolean'],
         ], [], [
@@ -67,8 +76,15 @@ class RegisterController extends Controller
         $data['phone'] = Phone::format(Phone::normalize($data['phone']));
         $data['mobile_alerts'] = $request->boolean('mobile_alerts', true);
 
-        $user = DB::transaction(function () use ($data) {
+        if ($google) {
+            // Connexion par Google (ou par code) : un mot de passe au hasard, à changer avec « Mot de passe oublié ».
+            $data['password'] = Str::random(40);
+        }
+        $user = DB::transaction(function () use ($data, $google) {
             $user = User::create($data);
+            if ($google) {
+                $user->forceFill(['google_id' => $google['id'], 'email_verified_at' => now()])->save();
+            }
 
             if ($user->isSupplier()) {
                 $slug = Str::slug($data['company_name']) ?: 'boutique';
@@ -85,7 +101,11 @@ class RegisterController extends Controller
             return $user;
         });
 
+        $request->session()->forget(GoogleController::SESSION);
         Notify::welcome($user);
+        if (! $user->email_verified_at) {
+            Notify::verifyEmail($user);
+        }
         Auth::login($user);
         $request->session()->regenerate();
 

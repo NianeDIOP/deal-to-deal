@@ -159,7 +159,9 @@ class EmailTest extends TestCase
             $this->actingAs($admin)->patch("/admin/fournisseurs/{$shop->id}", ['status' => ShopStatus::Approved->value]);
         }
         $this->mailTo($supplier, 'est validée');
-        Notification::assertSentToTimes($supplier, Notice::class, 2); // le second clic ne renvoie rien
+        $this->mailTo($supplier, 'Confirmez votre adresse e-mail');
+        // Bienvenue, confirmation de l'adresse, validation : le second clic ne renvoie rien.
+        Notification::assertSentToTimes($supplier, Notice::class, 3);
     }
 
     public function test_password_reset_works_once_and_does_not_reveal_accounts(): void

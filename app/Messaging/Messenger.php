@@ -63,7 +63,7 @@ class Messenger
         }
         $record = new OutboundMessage([
             'user_id' => $user?->id, 'channel' => $channel, 'to' => $to, 'template' => $model['name'],
-            'body' => $text, 'segments' => $channel === 'sms' ? Gsm::segments($text) : 1,
+            'body' => isset($model['secret']) ? Templates::forLog($model['name'], $values) : $text, 'segments' => $channel === 'sms' ? Gsm::segments($text) : 1,
         ]);
 
         if (MessagingSettings::mode() !== 'live' && ! $force) {

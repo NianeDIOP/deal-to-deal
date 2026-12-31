@@ -32,12 +32,28 @@ Route::middleware('guest')->group(function () {
     Route::post('/connexion', [LoginController::class, 'store']);
     Route::get('/inscription', [RegisterController::class, 'create'])->name('register');
     Route::post('/inscription', [RegisterController::class, 'store']);
+    // Connexion par code reçu (WhatsApp, SMS ou e-mail), sans mot de passe
+    Route::get('/connexion/code', [\App\Http\Controllers\Auth\LoginCodeController::class, 'create'])->name('login.code');
+    Route::post('/connexion/code', [\App\Http\Controllers\Auth\LoginCodeController::class, 'send'])->middleware('throttle:10,1');
+    Route::post('/connexion/code/verifier', [\App\Http\Controllers\Auth\LoginCodeController::class, 'verify'])->middleware('throttle:10,1')->name('login.code.verify');
+    Route::post('/connexion/code/recommencer', [\App\Http\Controllers\Auth\LoginCodeController::class, 'restart'])->name('login.code.restart');
+    // Continuer avec Google
+    Route::get('/connexion/google', [\App\Http\Controllers\Auth\GoogleController::class, 'redirect'])->name('login.google');
+    Route::get('/connexion/google/retour', [\App\Http\Controllers\Auth\GoogleController::class, 'callback']);
     Route::get('/mot-de-passe/oublie', [PasswordController::class, 'request'])->name('password.request');
     Route::post('/mot-de-passe/oublie', [PasswordController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/mot-de-passe/nouveau/{token}', [PasswordController::class, 'edit'])->name('password.reset');
     Route::post('/mot-de-passe/nouveau', [PasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 });
 Route::post('/deconnexion', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// Confirmation de l'adresse e-mail
+Route::middleware('auth')->group(function () {
+    Route::get('/email/a-confirmer', [\App\Http\Controllers\Auth\EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::post('/email/a-confirmer', [\App\Http\Controllers\Auth\EmailVerificationController::class, 'send'])->middleware('throttle:3,1')->name('verification.send');
+});
+Route::get('/email/confirmer/{user}/{hash}', [\App\Http\Controllers\Auth\EmailVerificationController::class, 'verify'])
+    ->middleware(['signed:relative', 'throttle:10,1'])->name('verification.verify');
 
 // Alertes par e-mail : lien signé, sans connexion
 Route::middleware('signed:relative')->group(function () {
@@ -166,6 +182,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::get('/parametres/site', [Admin\SiteSettingController::class, 'edit'])->name('settings.site');
         Route::put('/parametres/site', [Admin\SiteSettingController::class, 'update'])->middleware('throttle:10,1');
         Route::put('/parametres/site/e-mails', [Admin\SiteSettingController::class, 'mail'])->middleware('throttle:10,1')->name('settings.mail');
+        Route::put('/parametres/site/google', [Admin\SiteSettingController::class, 'google'])->middleware('throttle:10,1')->name('settings.google');
         Route::post('/parametres/site/e-mails/essai', [Admin\SiteSettingController::class, 'testMail'])->middleware('throttle:5,1')->name('settings.mail.test');
         Route::post('/parametres/equipe', [Admin\TeamController::class, 'store'])->middleware('throttle:10,1')->name('team.store');
         Route::patch('/parametres/equipe/{member}', [Admin\TeamController::class, 'update'])->middleware('throttle:10,1')->name('team.update');

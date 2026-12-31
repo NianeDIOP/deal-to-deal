@@ -60,6 +60,20 @@ class Notify
         ));
     }
 
+    /** Lien pour confirmer l'adresse e-mail (envoi direct : la personne l'attend). */
+    public static function verifyEmail(User $user): void
+    {
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('verification.verify', now()->addDays(3),
+            ['user' => $user->id, 'hash' => sha1($user->email)], absolute: false);
+        self::send($user, fn () => new Notice(
+            'Confirmez votre adresse e-mail',
+            ["Bonjour {$user->name},", 'Pour sécuriser votre compte DEAL TO DEAL, confirmez que cette adresse e-mail est bien la vôtre.'],
+            actionLabel: 'Confirmer mon adresse',
+            actionUrl: self::url($url),
+            note: 'Ce lien est valable 3 jours. Si vous n\'avez pas créé de compte, ignorez cet e-mail.',
+        ));
+    }
+
     public static function passwordReset(User $user, string $token): void
     {
         self::send($user, fn () => new Notice(

@@ -60,12 +60,21 @@ class ServerController extends Controller
         $queue = config('queue.default');
         $pending = $this->count('jobs');
         $failed = $this->count('failed_jobs');
-        // Hébergement Web (cron toutes les heures) : les envois partent tout de suite, c'est voulu.
+        // Hébergement Web (cron toutes les heures) : pas de programme permanent pour la file.
         $hourly = (int) config('marketplace.scheduler_every_minutes') > 1;
-        $add('Tâches d\'arrière-plan', $queue === 'sync' ? ($production && ! $hourly ? 'warn' : 'ok') : ($pending > 50 ? 'warn' : 'ok'),
-            $queue === 'sync' ? 'traitées tout de suite (sync)' : "{$pending} en attente",
-            $queue === 'sync' && $production && ! $hourly ? 'Mettre QUEUE_CONNECTION=database : les e-mails et messages partiront en arrière-plan (chaque minute, par la ligne cron), sans faire attendre les visiteurs.'
-                : ($pending > 50 ? 'Beaucoup de tâches en attente : vérifier que la ligne cron « schedule:run » tourne.' : null));
+        // Sans fastcgi_finish_request, le visiteur attend la fin des envois « après la réponse ».
+        $detached = function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request') || PHP_SAPI === 'cli';
+        [$state, $detail, $hint] = match (true) {
+            $queue === 'deferred' => $detached
+                ? ['ok', 'envoyés juste après la réponse au visiteur', null]
+                : ['warn', 'envoyés après la réponse, mais le visiteur attend', 'PHP ne permet pas de libérer le visiteur avant les envois ici (fastcgi_finish_request absent).'],
+            $queue === 'sync' => [$production ? 'warn' : 'ok', 'envoyés pendant la réponse (sync) : le visiteur attend',
+                $production ? 'Mettre QUEUE_CONNECTION=deferred dans le .env : les e-mails, WhatsApp et SMS partiront juste après la réponse.' : null],
+            default => [$pending > 50 ? 'warn' : 'ok', "{$pending} en attente",
+                $hourly ? 'Sur l\'hébergement Web, la file ne tourne qu\'une fois par heure : préférer QUEUE_CONNECTION=deferred.'
+                    : ($pending > 50 ? 'Beaucoup de tâches en attente : vérifier que la ligne cron « schedule:run » tourne.' : null)],
+        };
+        $add('Envois (e-mails, WhatsApp, SMS)', $state, $detail, $hint);
         $add('Envois échoués', $failed ? 'warn' : 'ok', (string) $failed, $failed ? 'Utiliser « Renvoyer les envois échoués » après avoir corrigé la cause (serveur d\'e-mails, clés).' : null);
 
         $beat = Cache::get(self::HEARTBEAT);

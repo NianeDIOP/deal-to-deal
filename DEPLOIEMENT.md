@@ -274,7 +274,7 @@ Pour donner ou retirer les droits de super administrateur sans passer par le sit
 
 Sur l'hébergement Web, ces limites restent :
 
-- les tâches planifiées n'y tournent au mieux qu'**une fois par heure**. Il faudrait alors mettre `QUEUE_CONNECTION=sync`, et chaque e-mail ou message ferait attendre le visiteur ;
+- les tâches planifiées n'y tournent au mieux qu'**une fois par heure**. C'est pourquoi le `.env` y met `QUEUE_CONNECTION=deferred` : les e-mails, WhatsApp et SMS partent juste après la réponse au visiteur, sans programme permanent. Un envoi qui échoue est gardé, et le bouton « Renvoyer les envois échoués » de la page État du serveur le relance ;
 - **Node.js n'y est pas** : il faudrait construire les pages sur votre PC (`npm run build`) et envoyer le dossier `public/build` par FTP à chaque mise à jour ;
 - **SSH n'existe qu'à partir de l'offre Pro**, et il n'y a ni pare-feu à régler ni contrôle de PHP (OPcache, taille des envois).
 

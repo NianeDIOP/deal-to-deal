@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
 import Icon from '@/Components/Icon.vue';
+import GoogleButton from '@/Components/GoogleButton.vue';
 
 const form = useForm({ login: '', password: '', remember: true });
 </script>
@@ -30,6 +31,14 @@ const form = useForm({ login: '', password: '', remember: true });
                     <p class="text-sm text-muted">Pas encore de compte ? <Link href="/inscription" class="font-semibold">Créer un compte</Link></p>
                 </div>
                 <p v-if="$page.props.flash?.success" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ $page.props.flash.success }}</p>
+                <p v-if="$page.props.flash?.error" class="rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{{ $page.props.flash.error }}</p>
+                <div v-if="$page.props.authOptions?.google || $page.props.authOptions?.code" class="space-y-2">
+                    <GoogleButton v-if="$page.props.authOptions?.google" />
+                    <Link v-if="$page.props.authOptions?.code" href="/connexion/code" class="flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-navy-600 hover:bg-navy-50">
+                        <Icon name="smartphone" :size="18" class="text-navy-600" /> Recevoir un code de connexion
+                    </Link>
+                    <div class="flex items-center gap-3 pt-1 text-xs text-muted"><span class="h-px flex-1 bg-line"></span> ou avec votre mot de passe <span class="h-px flex-1 bg-line"></span></div>
+                </div>
                 <div>
                     <label class="label" for="login">Numéro de téléphone ou e-mail</label>
                     <input id="login" v-model="form.login" type="text" class="field" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="77 123 45 67" required autofocus />

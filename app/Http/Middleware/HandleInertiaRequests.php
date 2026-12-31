@@ -30,11 +30,17 @@ class HandleInertiaRequests extends Middleware
             ],
             // Fonctionnalités ouvertes ou coupées depuis le centre de contrôle.
             'features' => fn () => \App\Support\Features::states(),
+            // Façons de se connecter proposées en plus du mot de passe.
+            'authOptions' => fn () => $user ? null : [
+                'code' => \App\Support\LoginCode::available(),
+                'google' => \App\Support\SiteSettings::googleReady(),
+            ],
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'email_verified' => (bool) $user->email_verified_at,
                     'role' => $user->role->value,
                     'role_label' => $user->role->label(),
                     'is_super_admin' => $user->isSuperAdmin(),

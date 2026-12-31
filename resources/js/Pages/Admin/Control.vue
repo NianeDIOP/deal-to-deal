@@ -29,7 +29,7 @@ const looks = {
     'Produits à modérer': ['box', 'amber'], 'Réclamations ouvertes': ['alert', 'rose'], 'Commandes aujourd\'hui': ['truck', 'indigo'], 'Catégories actives': ['folder', 'orange'],
 };
 const look = (label) => looks[label] || ['chart', 'slate'];
-const groupIcons = { Vente: ['cart', 'indigo'], 'Échanges': ['message', 'sky'], Vitrine: ['store', 'teal'], Technique: ['server', 'slate'] };
+const groupIcons = { Vente: ['cart', 'indigo'], 'Échanges': ['message', 'sky'], Vitrine: ['store', 'teal'], Technique: ['server', 'slate'], Comptes: ['key', 'violet'] };
 
 const shortcuts = [
     { href: '/admin/statistiques', icon: 'eye', color: 'sky', label: 'Statistiques et visites', text: 'Visiteurs, appareils, pages et produits les plus vus.' },

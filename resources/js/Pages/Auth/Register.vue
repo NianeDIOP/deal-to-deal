@@ -2,14 +2,15 @@
 import { computed } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
+import GoogleButton from '@/Components/GoogleButton.vue';
 
-const props = defineProps({ defaultRole: String });
+const props = defineProps({ defaultRole: String, google: Object });
 
 const form = useForm({
     role: props.defaultRole,
-    name: '',
+    name: props.google?.name || '',
     company_name: '',
-    email: '',
+    email: props.google?.email || '',
     phone: '',
     city: '',
     password: '',
@@ -23,7 +24,7 @@ const closed = computed(() => page.props.site?.signup?.[form.role] === false);
 
 const fields = [
     { key: 'name', label: 'Nom complet', type: 'text', auto: 'name' },
-    { key: 'email', label: 'Adresse e-mail', type: 'email', auto: 'email' },
+    { key: 'email', label: 'Adresse e-mail', type: 'email', auto: 'email', locked: !!props.google },
     { key: 'phone', label: 'Téléphone (pour vous connecter)', type: 'tel', auto: 'tel', placeholder: '77 123 45 67' },
     { key: 'city', label: 'Ville', type: 'text', auto: 'address-level2', placeholder: 'Dakar' },
 ];
@@ -48,6 +49,11 @@ const fields = [
                 <span v-if="page.props.site?.phone || page.props.site?.email" class="block font-normal">Contactez-nous : {{ [page.props.site.phone, page.props.site.email].filter(Boolean).join(' · ') }}</span>
             </p>
             <p v-if="form.errors.role" class="error">{{ form.errors.role }}</p>
+            <p v-if="$page.props.flash?.success" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ $page.props.flash.success }}</p>
+            <template v-if="!google && $page.props.authOptions?.google">
+                <GoogleButton :href="`/connexion/google?profil=${form.role}`" label="S'inscrire avec Google" />
+                <div class="flex items-center gap-3 text-xs text-muted"><span class="h-px flex-1 bg-line"></span> ou avec votre e-mail <span class="h-px flex-1 bg-line"></span></div>
+            </template>
             <p v-if="form.role === 'fournisseur'" class="text-xs text-muted">Votre boutique sera visible après vérification de votre entreprise par l'équipe DEAL TO DEAL.</p>
 
             <div>
@@ -58,15 +64,16 @@ const fields = [
             <div class="grid gap-4 sm:grid-cols-2">
                 <div v-for="f in fields" :key="f.key">
                     <label class="label" :for="f.key">{{ f.label }}</label>
-                    <input :id="f.key" v-model="form[f.key]" :type="f.type" :autocomplete="f.auto" :placeholder="f.placeholder" class="field" required />
+                    <input :id="f.key" v-model="form[f.key]" :type="f.type" :autocomplete="f.auto" :placeholder="f.placeholder" :readonly="f.locked" class="field" :class="f.locked && 'bg-navy-50 text-muted'" required />
+                    <p v-if="f.locked" class="mt-1 text-[11px] text-emerald-700">Adresse confirmée par Google.</p>
                     <p v-if="form.errors[f.key]" class="error">{{ form.errors[f.key] }}</p>
                 </div>
-                <div>
+                <div v-if="!google">
                     <label class="label" for="password">Mot de passe</label>
                     <input id="password" v-model="form.password" type="password" autocomplete="new-password" class="field" required />
                     <p v-if="form.errors.password" class="error">{{ form.errors.password }}</p>
                 </div>
-                <div>
+                <div v-if="!google">
                     <label class="label" for="password_confirmation">Confirmer le mot de passe</label>
                     <input id="password_confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password" class="field" required />
                 </div>

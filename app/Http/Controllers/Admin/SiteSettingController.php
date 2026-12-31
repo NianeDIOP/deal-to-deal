@@ -29,7 +29,7 @@ use Throwable;
  */
 class SiteSettingController extends Controller
 {
-    private const PREFIXES = ['Site ·%', 'E-mails ·%', 'Équipe ·%'];
+    private const PREFIXES = ['Site ·%', 'E-mails ·%', 'Équipe ·%', 'Google ·%'];
 
     public function edit(Request $request): Response
     {
@@ -62,6 +62,14 @@ class SiteSettingController extends Controller
                 'current' => config('mail.default') === 'smtp'
                     ? 'Serveur '.config('mail.mailers.smtp.host').' (port '.config('mail.mailers.smtp.port').')'
                     : 'Aucun envoi réel : les e-mails sont seulement notés dans le journal du serveur ('.config('mail.default').').',
+            ],
+            'google' => [
+                'client_id' => SiteSettings::google('client_id') ?? '',
+                'secret_hint' => ($secret = SiteSettings::google('client_secret')) ? '••••'.mb_substr($secret, -4) : null,
+                'redirect' => SiteSettings::googleRedirect(),
+                'origin' => rtrim((string) config('app.url'), '/'),
+                'ready' => SiteSettings::googleReady(),
+                'feature_on' => \App\Support\Features::on('login_google'),
             ],
             'team' => User::where('role', Role::Admin)->orderByDesc('is_super_admin')->orderBy('name')->get()
                 ->map(fn (User $u) => [
@@ -217,6 +225,37 @@ class SiteSettingController extends Controller
         }
 
         return $this->save($request, $values, $changes, 'Serveur d\'e-mails modifié', 'Réglages des e-mails enregistrés.');
+    }
+
+    /** Clés « Connexion avec Google » (console Google Cloud → Identifiants → ID client OAuth). */
+    public function google(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'client_id' => ['nullable', 'string', 'max:255', 'regex:/^[0-9A-Za-z\-]+\.apps\.googleusercontent\.com$/'],
+            'client_secret' => ['nullable', 'string', 'max:255'],
+            'clear' => ['boolean'],
+        ], ['client_id.regex' => 'L\'ID client se termine par .apps.googleusercontent.com.'],
+            ['current_password' => 'mot de passe', 'client_id' => 'ID client', 'client_secret' => 'code secret']);
+
+        if (! empty($data['clear'])) {
+            return $this->save($request, ['google.client_id' => null, 'google.client_secret' => null],
+                ['Google · Connexion avec Google : clés effacées'], 'Connexion avec Google coupée', 'Clés Google effacées.');
+        }
+        $values = [];
+        $changes = [];
+        $id = trim((string) ($data['client_id'] ?? ''));
+        if ($id !== (string) SiteSettings::google('client_id')) {
+            $values['google.client_id'] = $id === '' ? null : $id;
+            $changes[] = 'Google · ID client : '.($id === '' ? 'effacé' : $id);
+        }
+        $secret = trim((string) ($data['client_secret'] ?? ''));
+        if ($secret !== '') {
+            $values['google.client_secret'] = Crypt::encryptString($secret);
+            $changes[] = 'Google · Code secret : nouveau code enregistré';
+        }
+
+        return $this->save($request, $values, $changes, 'Connexion avec Google modifiée', 'Clés Google enregistrées.');
     }
 
     /** E-mail d'essai, envoyé tout de suite (sans file d'attente) pour voir l'erreur éventuelle. */

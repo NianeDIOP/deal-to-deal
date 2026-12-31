@@ -5,7 +5,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import SectionTitle from '@/Components/SectionTitle.vue';
 import { formatDate } from '@/utils';
 
-const props = defineProps({ site: Object, rules: Array, mail: Object, team: Array, myEmail: String, history: Array, companyFields: Object, socialFields: Object });
+const props = defineProps({ site: Object, rules: Array, mail: Object, google: Object, team: Array, myEmail: String, history: Array, companyFields: Object, socialFields: Object });
 
 // 1. Identité, contact, ouverture et règles
 const form = useForm({ ...props.site, rules: { ...props.site.rules }, company: { ...props.site.company }, social: { ...props.site.social }, current_password: '' });
@@ -22,6 +22,12 @@ const saveMail = () => mailForm.put('/admin/parametres/site/e-mails', {
     onFinish: () => mailForm.reset('current_password'),
 });
 const trial = useForm({ to: props.myEmail });
+const googleForm = useForm({ client_id: props.google.client_id, client_secret: '', clear: false, current_password: '' });
+const saveGoogle = (clear = false) => {
+    googleForm.clear = clear;
+    googleForm.put('/admin/parametres/site/google', { preserveScroll: true, onSuccess: () => googleForm.reset('client_secret', 'current_password') });
+};
+const copy = (text) => navigator.clipboard?.writeText(text);
 const sendTrial = () => trial.post('/admin/parametres/site/e-mails/essai', { preserveScroll: true });
 const presets = [
     { label: 'OVHcloud (e-mail Pro ou MX Plan)', host: 'ssl0.ovh.net', port: 465, encryption: 'ssl' },
@@ -202,6 +208,50 @@ const describe = (p) => p.change.is_super_admin !== undefined
                             <p v-if="mailForm.errors.current_password" class="error">{{ mailForm.errors.current_password }}</p>
                         </div>
                         <button class="btn-primary" :disabled="mailForm.processing">Enregistrer</button>
+                    </div>
+                </form>
+
+                <form class="card space-y-4 p-5" @submit.prevent="saveGoogle(false)">
+                    <div>
+                        <SectionTitle icon="key" color="violet">Connexion avec Google</SectionTitle>
+                        <p class="text-xs text-muted">
+                            Le bouton « Continuer avec Google » à la connexion et à l'inscription.
+                            <b :class="google.ready ? 'text-emerald-700' : 'text-amber-700'">{{ google.ready ? 'Actif.' : (google.feature_on ? 'Inactif : clés à enregistrer.' : 'Coupé dans le centre de contrôle.') }}</b>
+                        </p>
+                    </div>
+                    <ol class="list-decimal space-y-1 rounded-lg bg-navy-50 p-3 pl-7 text-xs text-navy-900">
+                        <li>Sur console.cloud.google.com, créez un projet, puis « API et services » → « Écran de consentement OAuth » (type Externe, nom DEAL TO DEAL).</li>
+                        <li>« Identifiants » → « Créer des identifiants » → « ID client OAuth » → « Application Web ».</li>
+                        <li>
+                            Origine JavaScript autorisée : <code class="font-mono">{{ google.origin }}</code>
+                            <button type="button" class="ml-1 font-semibold text-navy-600 hover:underline" @click="copy(google.origin)">Copier</button>
+                        </li>
+                        <li>
+                            URI de redirection autorisé : <code class="break-all font-mono">{{ google.redirect }}</code>
+                            <button type="button" class="ml-1 font-semibold text-navy-600 hover:underline" @click="copy(google.redirect)">Copier</button>
+                        </li>
+                        <li>Copiez ici l'ID client et le code secret que Google affiche.</li>
+                    </ol>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="label" for="google_client_id">ID client</label>
+                            <input id="google_client_id" v-model="googleForm.client_id" class="field" autocomplete="off" placeholder="…apps.googleusercontent.com" />
+                            <p v-if="googleForm.errors.client_id" class="error">{{ googleForm.errors.client_id }}</p>
+                        </div>
+                        <div>
+                            <label class="label" for="google_client_secret">Code secret</label>
+                            <input id="google_client_secret" v-model="googleForm.client_secret" type="password" class="field" autocomplete="new-password" :placeholder="google.secret_hint ? `Enregistré (${google.secret_hint})` : ''" />
+                            <p class="text-[11px] text-muted">Laissez vide pour garder celui enregistré.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-end gap-3 border-t border-line pt-4">
+                        <div class="min-w-[220px] flex-1">
+                            <label class="label" for="google_current_password">Votre mot de passe, pour confirmer</label>
+                            <input id="google_current_password" v-model="googleForm.current_password" type="password" autocomplete="current-password" class="field" required />
+                            <p v-if="googleForm.errors.current_password" class="error">{{ googleForm.errors.current_password }}</p>
+                        </div>
+                        <button v-if="google.client_id || google.secret_hint" type="button" class="btn-outline" :disabled="googleForm.processing" @click="saveGoogle(true)">Effacer les clés</button>
+                        <button class="btn-primary" :disabled="googleForm.processing">Enregistrer</button>
                     </div>
                 </form>
 

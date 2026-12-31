@@ -53,6 +53,15 @@ if (strlen($token) < 32) {
     }
 }
 
+// Envois juste après la réponse au visiteur (pas de programme permanent sur l'hébergement Web).
+$env = (string) @file_get_contents($envFile);
+if (preg_match('/^QUEUE_CONNECTION=sync\s*$/m', $env)) {
+    if (file_put_contents($envFile, preg_replace('/^QUEUE_CONNECTION=sync\s*$/m', 'QUEUE_CONNECTION=deferred', $env)) !== false) {
+        @unlink($target . '/bootstrap/cache/config.php');
+        echo "Envois passés en arrière-plan (QUEUE_CONNECTION=deferred).\n";
+    }
+}
+
 @unlink($zipFile);
 @unlink(__FILE__);
 echo "Terminé : $count fichiers décompressés dans " . $target . "\n";
