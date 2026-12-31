@@ -66,8 +66,10 @@ class InstallController extends Controller
             foreach (['config:clear', 'route:clear', 'view:clear', 'event:clear'] as $c) {
                 $artisan($c);
             }
+            // Un module ajouté (par exemple la connexion avec Google) doit être déclaré.
+            $artisan('package:discover');
 
-            return 'Caches vidés.';
+            return 'Caches vidés, modules relus.';
         });
         $ok = $step('Mettre la base de données à jour', fn () => $artisan('migrate', ['--force' => true]) ?: 'Rien à faire.');
         if ($ok) {
