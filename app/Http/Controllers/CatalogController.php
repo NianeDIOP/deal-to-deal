@@ -112,6 +112,7 @@ class CatalogController extends Controller
             'product' => [
                 ...ProductPresenter::card($product),
                 'description' => $product->description,
+                'image_urls' => $product->image_urls,
                 'category' => [
                     'id' => $product->category->id,
                     'name' => $product->category->name,

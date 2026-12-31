@@ -7,6 +7,7 @@ import ProductImage from '@/Components/ProductImage.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
 import Icon from '@/Components/Icon.vue';
 import Stars from '@/Components/Stars.vue';
+import PhotoViewer from '@/Components/PhotoViewer.vue';
 import RatingSummary from '@/Components/RatingSummary.vue';
 import { fcfa, formatDate, formatNumber, plural, unitPriceFor } from '@/utils';
 
@@ -16,6 +17,8 @@ const user = computed(() => page.props.auth.user);
 const on = (key) => page.props.features?.[key] !== false;
 
 const shownReviews = ref(5);
+const shown = ref(0); // photo affichée
+const viewer = ref(null); // photo ouverte en grand
 
 // Tri des offres : la moins chère (par défaut), la plus rapide ou le fournisseur le mieux noté.
 const sort = ref('prix');
@@ -57,7 +60,20 @@ function addToCart() {
             </nav>
 
             <div class="grid gap-6 lg:grid-cols-[1fr_1fr_340px]">
-                <ProductImage :src="product.image_url" :icon="product.category.icon" :alt="product.name" size="lg" class="card aspect-square" />
+                <div class="space-y-3">
+                    <button v-if="product.image_urls.length" type="button" class="group relative block w-full cursor-zoom-in" :aria-label="`Voir ${product.name} en grand`" @click="viewer = shown">
+                        <ProductImage :src="product.image_urls[shown]" :icon="product.category.icon" :alt="product.name" size="lg" class="card aspect-square" />
+                        <span class="absolute bottom-3 right-3 rounded-md bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink opacity-0 transition group-hover:opacity-100">Agrandir</span>
+                    </button>
+                    <ProductImage v-else :icon="product.category.icon" :alt="product.name" size="lg" class="card aspect-square" />
+                    <div v-if="product.image_urls.length > 1" class="flex gap-2 overflow-x-auto">
+                        <button v-for="(url, k) in product.image_urls" :key="url" type="button" class="h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-[#F7F8FA]"
+                            :class="k === shown ? 'border-gold-500' : 'border-line hover:border-navy-600'" :aria-label="`Photo ${k + 1}`" @click="shown = k" @mouseenter="shown = k">
+                            <img :src="url" alt="" class="h-full w-full object-cover" loading="lazy" />
+                        </button>
+                    </div>
+                    <PhotoViewer v-if="viewer !== null" :photos="product.image_urls" :start="viewer" :title="product.name" @close="viewer = null" />
+                </div>
 
                 <div class="space-y-5">
                     <div>

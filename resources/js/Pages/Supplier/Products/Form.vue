@@ -5,6 +5,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Icon from '@/Components/Icon.vue';
+import PhotoViewer from '@/Components/PhotoViewer.vue';
 import { fcfa } from '@/utils';
 
 /*
@@ -32,7 +33,9 @@ const form = useForm({
     category_id: props.product?.category_id || '',
     description: props.product?.description || '',
     unit: props.product?.unit || 'pièce',
-    image: null,
+    photos: [],
+    keep: (props.product?.photos || []).map((p) => p.path),
+    photos_sent: 1,
     price: props.offer?.price || '',
     min_quantity: props.offer?.min_quantity || 1,
     stock: props.offer?.stock ?? 0,
@@ -52,7 +55,7 @@ function submit() {
     const url = editing.value ? `/fournisseur/produits/${props.offer.id}` : '/fournisseur/produits';
     form.transform((data) => {
         const out = { ...data };
-        if (!showProductFields.value) ['name', 'category_id', 'description', 'unit', 'image'].forEach((k) => delete out[k]);
+        if (!showProductFields.value) ['name', 'category_id', 'description', 'unit', 'photos', 'keep', 'photos_sent'].forEach((k) => delete out[k]);
         if (!out.product_id) delete out.product_id;
         if (suspended.value) delete out.status;
         return out;
@@ -62,6 +65,45 @@ function addTier() {
     const last = form.price_tiers[form.price_tiers.length - 1];
     form.price_tiers.push({ min_quantity: last ? last.min_quantity * 2 : Math.max(2, form.min_quantity * 5), unit_price: '' });
 }
+// Photos : celles déjà en ligne (gardées) puis les nouvelles, 6 au maximum. La première est la photo principale.
+const MAX = 6;
+const existing = computed(() => (props.product?.photos || []).filter((p) => form.keep.includes(p.path)));
+const previews = ref([]);
+const allPhotos = computed(() => [...existing.value.map((p) => p.url), ...previews.value]);
+const room = computed(() => MAX - form.keep.length - form.photos.length);
+const photoError = ref('');
+function addPhotos(e) {
+    photoError.value = '';
+    const files = [...e.target.files];
+    if (files.length > room.value) photoError.value = `Six photos au maximum : ${files.length - room.value} n'ont pas été ajoutées.`;
+    files.slice(0, Math.max(0, room.value)).forEach((f) => {
+        form.photos.push(f);
+        previews.value.push(URL.createObjectURL(f));
+    });
+    e.target.value = '';
+}
+function removePhoto(k) {
+    if (k < existing.value.length) form.keep = form.keep.filter((p) => p !== existing.value[k].path);
+    else {
+        const j = k - existing.value.length;
+        URL.revokeObjectURL(previews.value[j]);
+        form.photos.splice(j, 1);
+        previews.value.splice(j, 1);
+    }
+}
+function makeMain(k) {
+    // La photo choisie passe en premier.
+    if (k < existing.value.length) {
+        const path = existing.value[k].path;
+        form.keep = [path, ...form.keep.filter((p) => p !== path)];
+    } else {
+        const j = k - existing.value.length;
+        // Nouvelles photos (sans ancienne gardée) : elles sont envoyées dans cet ordre.
+        form.photos.unshift(...form.photos.splice(j, 1));
+        previews.value.unshift(...previews.value.splice(j, 1));
+    }
+}
+const viewer = ref(null);
 const title = computed(() => (editing.value ? 'Modifier mon offre' : existingProduct.value ? 'Vendre ce produit' : 'Ajouter un produit'));
 </script>
 
@@ -202,11 +244,32 @@ const title = computed(() => (editing.value ? 'Modifier mon offre' : existingPro
 
             <aside class="space-y-4">
                 <section v-if="showProductFields" class="card space-y-3 p-5">
-                    <p class="font-extrabold">Photo</p>
-                    <ProductImage :src="product?.image_url" :icon="product?.category?.icon" class="aspect-square w-full" />
-                    <input type="file" accept="image/*" class="block w-full text-xs" @input="form.image = $event.target.files[0]" />
-                    <p v-if="form.errors.image" class="error">{{ form.errors.image }}</p>
-                    <p class="text-xs text-muted">JPG ou PNG, 4 Mo au plus.</p>
+                    <div class="flex items-center justify-between">
+                        <p class="font-extrabold">Photos</p>
+                        <span class="text-xs font-semibold text-muted">{{ allPhotos.length }} / 6</span>
+                    </div>
+                    <div v-if="allPhotos.length" class="grid grid-cols-3 gap-2">
+                        <div v-for="(url, k) in allPhotos" :key="url" class="group relative aspect-square overflow-hidden rounded-lg border border-line bg-[#F7F8FA]">
+                            <button type="button" class="h-full w-full" :aria-label="`Voir la photo ${k + 1} en grand`" @click="viewer = k">
+                                <img :src="url" alt="" class="h-full w-full object-cover" />
+                            </button>
+                            <span v-if="k === 0" class="absolute left-1 top-1 rounded bg-navy-900 px-1.5 py-0.5 text-[10px] font-bold text-white">Principale</span>
+                            <button v-else type="button" class="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-ink" title="Mettre en photo principale"
+                                v-show="k < existing.length || existing.length === 0" @click="makeMain(k)">★</button>
+                            <button type="button" class="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 hover:bg-white" :aria-label="`Retirer la photo ${k + 1}`" @click="removePhoto(k)">
+                                <Icon name="x" :size="12" />
+                            </button>
+                        </div>
+                    </div>
+                    <ProductImage v-else :icon="product?.category?.icon" class="aspect-square w-full" />
+                    <label v-if="room > 0" class="btn-outline btn-sm w-full cursor-pointer justify-center">
+                        <Icon name="camera" :size="14" /> {{ allPhotos.length ? 'Ajouter des photos' : 'Choisir des photos' }}
+                        <input type="file" accept="image/*" multiple class="sr-only" @change="addPhotos" />
+                    </label>
+                    <p v-if="photoError" class="error">{{ photoError }}</p>
+                    <p v-for="(msg, key) in form.errors" v-show="key === 'photos' || key.startsWith('photos.')" :key="key" class="error">{{ msg }}</p>
+                    <p class="text-xs text-muted">Jusqu'à 6 photos, JPG ou PNG, 4 Mo chacune. La première est la photo principale : touchez ★ pour en choisir une autre. Montrez le produit sous plusieurs angles.</p>
+                    <PhotoViewer v-if="viewer !== null" :photos="allPhotos" :start="viewer" :title="form.name" @close="viewer = null" />
                 </section>
                 <section class="card space-y-3 p-5">
                     <div v-if="editing">

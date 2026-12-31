@@ -28,7 +28,7 @@ class ProductController extends Controller
             ->paginate(20)
             ->withQueryString()
             ->through(fn (Product $p) => [
-                ...$p->only(['id', 'name', 'slug', 'unit', 'image_url', 'is_featured', 'offers_count']),
+                ...$p->only(['id', 'name', 'slug', 'unit', 'image_url', 'image_urls', 'description', 'is_featured', 'offers_count']),
                 'price' => (int) $p->best_price,
                 'status' => $p->status->value,
                 'status_label' => $p->status->label(),

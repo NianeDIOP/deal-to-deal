@@ -124,8 +124,8 @@ class ProductController extends Controller
                 ...$productData,
                 'created_by_shop_id' => $shop->id,
                 'status' => ProductStatus::Pending,
-                'image_path' => $request->file('image')?->store('produits', 'public'),
             ]);
+            $this->savePhotos($request, $product);
             $this->saveOffer($product->offers()->make(['shop_id' => $shop->id]), $offerData);
         });
 
@@ -150,6 +150,7 @@ class ProductController extends Controller
             ],
             'product' => [
                 ...$product->only(['id', 'name', 'category_id', 'unit', 'description', 'image_url']),
+                'photos' => collect($product->photoPaths())->map(fn ($p) => ['path' => $p, 'url' => Storage::disk('public')->url($p)])->values(),
                 'category' => $product->category?->only(['name', 'icon']),
                 'status' => $product->status->value,
                 'status_label' => $product->status->label(),
@@ -172,17 +173,12 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($request, $offer, $offerData, $product, $productData) {
             if ($productData !== null) {
-                if ($request->hasFile('image')) {
-                    if ($product->image_path) {
-                        Storage::disk('public')->delete($product->image_path);
-                    }
-                    $productData['image_path'] = $request->file('image')->store('produits', 'public');
-                }
                 // Une fiche refusée repart en modération après correction.
                 if ($product->status === ProductStatus::Rejected) {
                     $productData['status'] = ProductStatus::Pending;
                 }
                 $product->update($productData);
+                $this->savePhotos($request, $product);
             }
             $this->saveOffer($offer, $offerData);
         });
@@ -199,14 +195,35 @@ class ProductController extends Controller
             $offer->delete();
             // Une fiche non publiée, créée par ce fournisseur et sans autre offre, disparaît avec son offre.
             if ($product->isEditableBy($shop) && ! $product->offers()->exists()) {
-                if ($product->image_path) {
-                    Storage::disk('public')->delete($product->image_path);
-                }
+                Storage::disk('public')->delete($product->photoPaths());
                 $product->delete();
             }
         });
 
         return back()->with('success', 'Offre supprimée.');
+    }
+
+    /**
+     * Photos du produit : celles gardées (dans l'ordre choisi), puis les nouvelles.
+     * Six au maximum ; la première devient la photo principale.
+     */
+    private function savePhotos(Request $request, Product $product): void
+    {
+        $current = $product->photoPaths();
+        // « photos_sent » : le formulaire contient la zone photos (une liste vide n'est pas envoyée).
+        $keep = $request->boolean('photos_sent') || $request->hasFile('photos')
+            ? array_values(array_intersect((array) $request->input('keep', []), $current))
+            : $current;
+
+        $room = Product::MAX_PHOTOS - count($keep);
+        if (count($request->file('photos', [])) > $room) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['photos' => 'Six photos au maximum en tout.']);
+        }
+        $added = array_map(fn ($f) => $f->store('produits', 'public'), $request->file('photos', []));
+
+        Storage::disk('public')->delete(array_diff($current, $keep));
+        $all = [...$keep, ...$added];
+        $product->forceFill(['image_path' => $all[0] ?? null, 'gallery' => array_slice($all, 1) ?: null])->save();
     }
 
     private function shop(Request $request): Shop
@@ -244,8 +261,15 @@ class ProductController extends Controller
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:5000'],
             'unit' => ['required', 'string', 'max:30'],
-            'image' => ['nullable', 'image', 'max:4096'],
-        ], [], [
+            'photos' => ['nullable', 'array', 'max:'.Product::MAX_PHOTOS],
+            'photos.*' => ['image', 'max:4096'],
+            'keep' => ['nullable', 'array'],
+            'keep.*' => ['string'],
+            'photos_sent' => ['nullable', 'boolean'],
+        ], [
+            'photos.max' => 'Six photos au maximum.',
+        ], [
+            'photos.*' => 'photo',
             'name' => 'nom',
             'category_id' => 'catégorie',
             'unit' => 'unité',
@@ -254,7 +278,7 @@ class ProductController extends Controller
         $data['name'] = ContactFilter::clean($data['name']);
         $data['description'] = ContactFilter::clean($data['description'] ?? null);
 
-        return collect($data)->except('image')->all();
+        return collect($data)->except(['photos', 'keep', 'photos_sent'])->all();
     }
 
     private function validatedOffer(Request $request, ?Offer $offer = null): array

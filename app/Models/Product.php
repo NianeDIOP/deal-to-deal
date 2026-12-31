@@ -22,7 +22,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'created_by_shop_id', 'name', 'slug', 'description',
-        'unit', 'image_path', 'status', 'is_featured',
+        'unit', 'image_path', 'gallery', 'status', 'is_featured',
     ];
 
     protected $appends = ['image_url'];
@@ -32,6 +32,7 @@ class Product extends Model
         return [
             'status' => ProductStatus::class,
             'is_featured' => 'boolean',
+            'gallery' => 'array',
         ];
     }
 
@@ -100,6 +101,21 @@ class Product extends Model
     public function getImageUrlAttribute(): ?string
     {
         return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
+
+    /** Nombre maximum de photos d'un produit. */
+    public const MAX_PHOTOS = 6;
+
+    /** Chemins de toutes les photos, la principale en premier. */
+    public function photoPaths(): array
+    {
+        return array_values(array_filter([$this->image_path, ...($this->gallery ?? [])]));
+    }
+
+    /** Adresses de toutes les photos, la principale en premier. */
+    public function getImageUrlsAttribute(): array
+    {
+        return array_map(fn (string $p) => Storage::disk('public')->url($p), $this->photoPaths());
     }
 
     public function isPublished(): bool
