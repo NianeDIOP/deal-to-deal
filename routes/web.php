@@ -143,6 +143,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/fournisseurs/{shop}', [Admin\SupplierController::class, 'update'])->name('suppliers.update');
     Route::get('/produits', [Admin\ProductController::class, 'index'])->name('products.index');
     Route::patch('/produits/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
+    Route::get('/produits/{product}/modifier', [Admin\ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/produits/{product}/fiche', [Admin\ProductController::class, 'updateSheet'])->name('products.sheet');
+    Route::put('/offres/{offer}', [Admin\ProductController::class, 'updateOffer'])->name('offers.update');
     Route::get('/commandes', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}', [Admin\OrderController::class, 'update'])->middleware('throttle:30,1')->name('orders.update');

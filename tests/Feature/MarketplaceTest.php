@@ -360,10 +360,13 @@ class MarketplaceTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->has('search.matches', 0));
     }
 
-    public function test_supplier_cannot_edit_published_product_sheet(): void
+    public function test_supplier_cannot_edit_a_sheet_created_by_another_shop(): void
     {
         $supplier = $this->user('fournisseur@dealtodeal.test');
-        $offer = $supplier->shop->offers()->whereHas('product', fn ($q) => $q->where('status', 'publie'))->firstOrFail();
+        // Il vend un produit dont la fiche a été créée par une autre boutique.
+        $product = \App\Models\Product::where('status', 'publie')->where('created_by_shop_id', '!=', $supplier->shop->id)
+            ->whereDoesntHave('offers', fn ($q) => $q->where('shop_id', $supplier->shop->id))->firstOrFail();
+        $offer = $product->offers()->create(['shop_id' => $supplier->shop->id, 'price' => 1000, 'min_quantity' => 1, 'stock' => 5, 'delivery_days' => 2, 'status' => 'active']);
         $name = $offer->product->name;
 
         $this->actingAs($supplier)->put("/fournisseur/produits/{$offer->id}", [

@@ -22,7 +22,9 @@ class Shop extends Model
     ];
 
     /** Le compte de reversement ne part jamais vers une page par sérialisation complète. */
-    protected $hidden = ['payout_method', 'payout_number', 'payout_name', 'payout_updated_at'];
+    // Jamais envoyés tels quels aux pages : adresse, téléphone et numéros officiels restent réservés à l'équipe
+    // (les pages les demandent champ par champ quand elles en ont besoin).
+    protected $hidden = ['payout_method', 'payout_number', 'payout_name', 'payout_updated_at', 'address', 'phone', 'ninea', 'rccm'];
 
     protected function casts(): array
     {

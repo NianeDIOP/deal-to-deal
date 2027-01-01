@@ -12,6 +12,7 @@ use App\Jobs\SendMobileMessage;
 use App\Models\Category;
 use App\Models\Dispute;
 use App\Models\Message;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Payout;
@@ -357,6 +358,20 @@ class Notify
             )),
             default => null,
         };
+    }
+
+    /** L'équipe a modifié l'offre d'un fournisseur : il est toujours prévenu, c'est son prix. */
+    public static function offerChangedByAdmin(Offer $offer): void
+    {
+        $offer->loadMissing('shop.owner', 'product');
+        self::send($offer->shop?->owner, fn () => new Notice(
+            'DEAL TO DEAL a modifié votre offre',
+            [
+                "L'équipe DEAL TO DEAL a mis à jour votre offre sur « {$offer->product->name} ».",
+                'Prix de base : '.number_format($offer->price, 0, ',', ' ').' FCFA · stock : '.$offer->stock.'.',
+            ],
+            actionLabel: 'Voir mon offre', actionUrl: self::url("/fournisseur/produits/{$offer->id}/edit"),
+        ));
     }
 
     /**

@@ -126,6 +126,7 @@ class Product extends Model
     /** Le fournisseur créateur peut corriger la fiche tant qu'elle n'est pas publiée. */
     public function isEditableBy(Shop $shop): bool
     {
-        return $this->created_by_shop_id === $shop->id && ! $this->isPublished();
+        // Le fournisseur qui a créé la fiche la garde à jour, même publiée.
+        return $this->created_by_shop_id === $shop->id;
     }
 }

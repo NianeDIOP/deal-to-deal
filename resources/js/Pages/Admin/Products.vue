@@ -1,5 +1,5 @@
 <script setup>
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import ProductImage from '@/Components/ProductImage.vue';
@@ -56,6 +56,7 @@ const update = (product, data) => router.patch(`/admin/produits/${product.id}`, 
                         <td><StatusBadge :status="p.status" :label="p.status_label" /></td>
                         <td><input type="checkbox" :checked="p.is_featured" class="h-4 w-4 accent-navy-900" aria-label="Mettre à la une" @change="update(p, { is_featured: $event.target.checked })" /></td>
                         <td class="whitespace-nowrap text-right">
+                            <Link :href="`/admin/produits/${p.id}/modifier`" class="btn-outline btn-sm mr-2">Modifier</Link>
                             <button v-if="p.status !== 'publie'" type="button" class="btn-primary btn-sm" @click="update(p, { status: 'publie' })">Publier</button>
                             <button v-if="p.status !== 'refuse'" type="button" class="btn-danger btn-sm ml-2" @click="update(p, { status: 'refuse' })">Refuser</button>
                         </td>

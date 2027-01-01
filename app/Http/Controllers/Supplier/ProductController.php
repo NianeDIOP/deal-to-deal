@@ -9,13 +9,12 @@ use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Shop;
-use App\Support\ContactFilter;
+use App\Support\Activity;
+use App\Support\ProductEditor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -109,14 +108,14 @@ class ProductController extends Controller
             abort_if($product->offers()->where('shop_id', $shop->id)->exists(), 422, 'Vous vendez déjà ce produit.');
             $offerData = $this->validatedOffer($request);
 
-            DB::transaction(fn () => $this->saveOffer($product->offers()->make(['shop_id' => $shop->id]), $offerData));
+            DB::transaction(fn () => ProductEditor::saveOffer($product->offers()->make(['shop_id' => $shop->id]), $offerData));
 
             return redirect()->route('supplier.products.index')
                 ->with('success', "Votre offre sur « {$product->name} » est en vente.");
         }
 
         // Créer une nouvelle fiche produit avec son offre.
-        $productData = $this->validatedProduct($request);
+        $productData = ProductEditor::validatedProduct($request);
         $offerData = $this->validatedOffer($request);
 
         DB::transaction(function () use ($request, $productData, $offerData, $shop) {
@@ -125,8 +124,8 @@ class ProductController extends Controller
                 'created_by_shop_id' => $shop->id,
                 'status' => ProductStatus::Pending,
             ]);
-            $this->savePhotos($request, $product);
-            $this->saveOffer($product->offers()->make(['shop_id' => $shop->id]), $offerData);
+            ProductEditor::savePhotos($request, $product);
+            ProductEditor::saveOffer($product->offers()->make(['shop_id' => $shop->id]), $offerData);
         });
 
         return redirect()->route('supplier.products.index')
@@ -140,14 +139,7 @@ class ProductController extends Controller
         $product = $offer->product;
 
         return Inertia::render('Supplier/Products/Form', [
-            'offer' => [
-                ...$offer->only(['id', 'price', 'min_quantity', 'stock', 'delivery_days']),
-                'promo_percent' => $offer->hasPromo() ? $offer->promo_percent : null,
-                'promo_ends_at' => $offer->hasPromo() ? $offer->promo_ends_at->toDateString() : null,
-                'status' => $offer->status->value,
-                'status_label' => $offer->status->label(),
-                'price_tiers' => $offer->priceTiers->map->only(['min_quantity', 'unit_price'])->values(),
-            ],
+            'offer' => ProductEditor::offerForm($offer),
             'product' => [
                 ...$product->only(['id', 'name', 'category_id', 'unit', 'description', 'image_url']),
                 'photos' => collect($product->photoPaths())->map(fn ($p) => ['path' => $p, 'url' => Storage::disk('public')->url($p)])->values(),
@@ -169,7 +161,8 @@ class ProductController extends Controller
         $editable = $product->isEditableBy($shop);
 
         $offerData = $this->validatedOffer($request, $offer);
-        $productData = $editable ? $this->validatedProduct($request) : null;
+        // Sans les champs de la fiche (envoi de l'offre seule), seule l'offre change.
+        $productData = $editable && $request->has('name') ? ProductEditor::validatedProduct($request) : null;
 
         DB::transaction(function () use ($request, $offer, $offerData, $product, $productData) {
             if ($productData !== null) {
@@ -177,10 +170,14 @@ class ProductController extends Controller
                 if ($product->status === ProductStatus::Rejected) {
                     $productData['status'] = ProductStatus::Pending;
                 }
+                $wasPublished = $product->isPublished();
                 $product->update($productData);
-                $this->savePhotos($request, $product);
+                ProductEditor::savePhotos($request, $product);
+                if ($wasPublished) {
+                    Activity::log('catalogue', "Fiche « {$product->name} » modifiée par son fournisseur");
+                }
             }
-            $this->saveOffer($offer, $offerData);
+            ProductEditor::saveOffer($offer, $offerData);
         });
 
         return redirect()->route('supplier.products.index')->with('success', 'Offre mise à jour.');
@@ -194,36 +191,13 @@ class ProductController extends Controller
         DB::transaction(function () use ($offer, $product, $shop) {
             $offer->delete();
             // Une fiche non publiée, créée par ce fournisseur et sans autre offre, disparaît avec son offre.
-            if ($product->isEditableBy($shop) && ! $product->offers()->exists()) {
+            if ($product->isEditableBy($shop) && ! $product->isPublished() && ! $product->offers()->exists()) {
                 Storage::disk('public')->delete($product->photoPaths());
                 $product->delete();
             }
         });
 
         return back()->with('success', 'Offre supprimée.');
-    }
-
-    /**
-     * Photos du produit : celles gardées (dans l'ordre choisi), puis les nouvelles.
-     * Six au maximum ; la première devient la photo principale.
-     */
-    private function savePhotos(Request $request, Product $product): void
-    {
-        $current = $product->photoPaths();
-        // « photos_sent » : le formulaire contient la zone photos (une liste vide n'est pas envoyée).
-        $keep = $request->boolean('photos_sent') || $request->hasFile('photos')
-            ? array_values(array_intersect((array) $request->input('keep', []), $current))
-            : $current;
-
-        $room = Product::MAX_PHOTOS - count($keep);
-        if (count($request->file('photos', [])) > $room) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['photos' => 'Six photos au maximum en tout.']);
-        }
-        $added = array_map(fn ($f) => $f->store('produits', 'public'), $request->file('photos', []));
-
-        Storage::disk('public')->delete(array_diff($current, $keep));
-        $all = [...$keep, ...$added];
-        $product->forceFill(['image_path' => $all[0] ?? null, 'gallery' => array_slice($all, 1) ?: null])->save();
     }
 
     private function shop(Request $request): Shop
@@ -242,81 +216,12 @@ class ProductController extends Controller
         return $shop;
     }
 
-    /** Enregistre l'offre et remplace ses paliers de prix. */
-    private function saveOffer(Offer $offer, array $data): void
-    {
-        $offer->fill(collect($data)->except('price_tiers')->all());
-        if (! $offer->exists) {
-            $offer->status ??= OfferStatus::Active;
-        }
-        $offer->save();
-        $offer->priceTiers()->delete();
-        $offer->priceTiers()->createMany($data['price_tiers'] ?? []);
-    }
-
-    private function validatedProduct(Request $request): array
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'unit' => ['required', 'string', 'max:30'],
-            'photos' => ['nullable', 'array', 'max:'.Product::MAX_PHOTOS],
-            'photos.*' => ['image', 'max:4096'],
-            'keep' => ['nullable', 'array'],
-            'keep.*' => ['string'],
-            'photos_sent' => ['nullable', 'boolean'],
-        ], [
-            'photos.max' => 'Six photos au maximum.',
-        ], [
-            'photos.*' => 'photo',
-            'name' => 'nom',
-            'category_id' => 'catégorie',
-            'unit' => 'unité',
-        ]);
-
-        $data['name'] = ContactFilter::clean($data['name']);
-        $data['description'] = ContactFilter::clean($data['description'] ?? null);
-
-        return collect($data)->except(['photos', 'keep', 'photos_sent'])->all();
-    }
-
     private function validatedOffer(Request $request, ?Offer $offer = null): array
     {
         // Le fournisseur peut mettre son offre en pause, pas lever une suspension de l'administration.
-        $statuses = $offer?->status === OfferStatus::Suspended
-            ? [OfferStatus::Suspended->value]
-            : array_map(fn ($s) => $s->value, OfferStatus::forSupplier());
+        $statuses = $offer?->status === OfferStatus::Suspended ? [OfferStatus::Suspended] : OfferStatus::forSupplier();
 
-        $data = $request->validate([
-            'price' => ['required', 'integer', 'min:1'],
-            'min_quantity' => ['required', 'integer', 'min:1'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'delivery_days' => ['required', 'integer', 'min:0', 'max:60'],
-            'status' => ['sometimes', Rule::in($statuses)],
-            'promo_percent' => ['nullable', 'required_with:promo_ends_at', 'integer', 'min:5', 'max:70'],
-            'promo_ends_at' => ['nullable', 'required_with:promo_percent', 'date', 'after_or_equal:today', 'before_or_equal:+60 days'],
-            'price_tiers' => ['nullable', 'array', 'max:5'],
-            'price_tiers.*.min_quantity' => ['required', 'integer', 'min:2', 'distinct'],
-            'price_tiers.*.unit_price' => ['required', 'integer', 'min:1', 'lt:price'],
-        ], [
-            'price_tiers.*.unit_price.lt' => 'Le prix d\'un palier doit être inférieur au prix de base.',
-            'price_tiers.*.min_quantity.distinct' => 'Deux paliers ont la même quantité.',
-            'status.in' => 'Cette offre est suspendue par DEAL TO DEAL : contactez l\'équipe.',
-        ], [
-            'price' => 'prix',
-            'min_quantity' => 'quantité minimum',
-            'delivery_days' => 'délai de livraison',
-            'promo_percent' => 'remise',
-            'promo_ends_at' => 'fin de la promotion',
-            'price_tiers.*.min_quantity' => 'quantité du palier',
-            'price_tiers.*.unit_price' => 'prix du palier',
-        ]);
-        if (! empty($data['promo_ends_at'])) {
-            $data['promo_ends_at'] = Carbon::parse($data['promo_ends_at'])->endOfDay(); // valable toute la journée
-        }
-
-        return $data;
+        return ProductEditor::validatedOffer($request, $statuses);
     }
 
     private function categoryOptions()
