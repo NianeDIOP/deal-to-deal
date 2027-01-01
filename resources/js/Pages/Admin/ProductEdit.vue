@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import PhotoManager from '@/Components/PhotoManager.vue';
@@ -23,6 +23,7 @@ const sheet = useForm({
     photos_sent: 1,
 });
 const photoBox = ref(null);
+const setStatus = (status) => router.patch(`/admin/produits/${props.product.id}`, { status }, { preserveScroll: true });
 function saveSheet() {
     sheet.post(`/admin/produits/${props.product.id}/fiche`, {
         forceFormData: true,
@@ -61,7 +62,11 @@ const tierError = (f, i) => f.errors[`price_tiers.${i}.min_quantity`] || f.error
         <div class="mb-4 flex flex-wrap items-center gap-3">
             <StatusBadge :status="product.status" :label="product.status_label" />
             <span class="text-sm text-muted">Fiche créée par <strong class="text-ink">{{ product.shop || 'DEAL TO DEAL' }}</strong></span>
-            <a :href="`/produits/${product.slug}`" target="_blank" class="ml-auto text-sm font-semibold text-navy-600 hover:underline">Voir la fiche publique ↗</a>
+            <a :href="`/produits/${product.slug}`" target="_blank" class="text-sm font-semibold text-navy-600 hover:underline">Voir la fiche publique ↗</a>
+            <div class="ml-auto flex gap-2">
+                <button v-if="product.status !== 'publie'" type="button" class="btn-primary btn-sm" @click="setStatus('publie')">Publier</button>
+                <button v-if="product.status !== 'refuse'" type="button" class="btn-danger btn-sm" @click="setStatus('refuse')">Refuser</button>
+            </div>
         </div>
 
         <form class="grid max-w-6xl gap-6 lg:grid-cols-[1fr_320px]" @submit.prevent="saveSheet">

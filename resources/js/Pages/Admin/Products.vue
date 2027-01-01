@@ -30,7 +30,7 @@ const update = (product, data) => router.patch(`/admin/produits/${product.id}`, 
         </div>
         <div class="card overflow-x-auto">
             <table v-stack class="data-table">
-                <thead><tr><th>Produit</th><th>Créée par</th><th class="text-right">Offres</th><th class="text-right">Meilleur prix</th><th>Statut</th><th>À la une</th><th></th></tr></thead>
+                <thead><tr><th>Produit</th><th>Créée par</th><th class="text-right">Offres</th><th class="text-right">Meilleur prix</th><th>Statut</th><th>À la une</th><th class="sticky right-0 z-10 bg-white shadow-[-8px_0_8px_-8px_rgba(11,42,102,0.18)]">Actions</th></tr></thead>
                 <tbody>
                     <tr v-for="p in products.data" :key="p.id">
                         <td>
@@ -41,7 +41,7 @@ const update = (product, data) => router.patch(`/admin/produits/${product.id}`, 
                                 </button>
                                 <ProductImage v-else :icon="p.category?.icon" class="h-14 w-14 shrink-0" />
                                 <span>
-                                    <span class="block min-w-56 max-w-80 font-semibold">{{ p.name }}</span>
+                                    <span class="block min-w-48 max-w-72 font-semibold">{{ p.name }}</span>
                                     <span class="text-xs text-muted">{{ p.category?.name }} · vendu à la {{ p.unit }}</span>
                                     <button v-if="p.image_urls.length" type="button" class="block text-xs font-semibold text-navy-600 hover:underline" @click="viewing = p">
                                         Voir {{ p.image_urls.length > 1 ? `les ${p.image_urls.length} photos` : 'la photo' }} en grand
@@ -55,10 +55,12 @@ const update = (product, data) => router.patch(`/admin/produits/${product.id}`, 
                         <td class="whitespace-nowrap text-right">{{ p.price ? fcfa(p.price) : '—' }}</td>
                         <td><StatusBadge :status="p.status" :label="p.status_label" /></td>
                         <td><input type="checkbox" :checked="p.is_featured" class="h-4 w-4 accent-navy-900" aria-label="Mettre à la une" @change="update(p, { is_featured: $event.target.checked })" /></td>
-                        <td class="whitespace-nowrap text-right">
-                            <Link :href="`/admin/produits/${p.id}/modifier`" class="btn-outline btn-sm mr-2">Modifier</Link>
-                            <button v-if="p.status !== 'publie'" type="button" class="btn-primary btn-sm" @click="update(p, { status: 'publie' })">Publier</button>
-                            <button v-if="p.status !== 'refuse'" type="button" class="btn-danger btn-sm ml-2" @click="update(p, { status: 'refuse' })">Refuser</button>
+                        <td class="sticky right-0 z-10 bg-white shadow-[-8px_0_8px_-8px_rgba(11,42,102,0.18)]">
+                            <div class="flex flex-col items-stretch gap-1.5">
+                                <button v-if="p.status !== 'publie'" type="button" class="btn-primary btn-sm justify-center" @click="update(p, { status: 'publie' })">Publier</button>
+                                <Link :href="`/admin/produits/${p.id}/modifier`" class="btn-outline btn-sm justify-center">Modifier</Link>
+                                <button v-if="p.status !== 'refuse'" type="button" class="btn-danger btn-sm justify-center" @click="update(p, { status: 'refuse' })">Refuser</button>
+                            </div>
                         </td>
                     </tr>
                     <tr v-if="!products.data.length"><td colspan="7" class="py-10 text-center text-muted">Aucun produit dans cette liste.</td></tr>
